@@ -55,6 +55,25 @@ h1 em,h2 em{font-style:italic;color:var(--brass);font-weight:500}
 .reveal{opacity:0;transform:translateY(34px);transition:opacity .95s var(--ease),transform .95s var(--ease);transition-delay:var(--d,0s)}
 .reveal.in{opacity:1;transform:none}
 
+/* ---------- living background ---------- */
+.bg-motion{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.bg-motion::before,.bg-motion::after{content:"";position:absolute;border-radius:50%;will-change:transform}
+.bg-motion::before{width:64vmax;height:64vmax;top:-28vmax;right:-20vmax;background:radial-gradient(circle,rgba(201,164,92,.24),rgba(201,164,92,0) 66%);animation:bgDriftA 26s ease-in-out infinite alternate}
+.bg-motion::after{width:58vmax;height:58vmax;bottom:-30vmax;left:-18vmax;background:radial-gradient(circle,rgba(23,70,49,.17),rgba(23,70,49,0) 66%);animation:bgDriftB 32s ease-in-out infinite alternate}
+@keyframes bgDriftA{from{transform:translate(0,0) scale(1)}to{transform:translate(-9vmax,7vmax) scale(1.14)}}
+@keyframes bgDriftB{from{transform:translate(0,0) scale(1.1)}to{transform:translate(8vmax,-8vmax) scale(.94)}}
+.bg-star{position:absolute;color:var(--brass);will-change:transform}
+.bg-star.s1{width:620px;height:620px;top:-220px;right:-180px;opacity:.38;animation:bgSpin 110s linear infinite}
+.bg-star.s2{width:450px;height:450px;left:-170px;bottom:-180px;color:var(--green);opacity:.24;animation:bgSpinRev 140s linear infinite}
+.bg-ring{position:absolute;width:540px;height:540px;left:-250px;top:36%;border:1px dashed rgba(168,127,66,.38);border-radius:50%;animation:bgSpinRev 95s linear infinite;will-change:transform}
+@keyframes bgSpin{to{transform:rotate(360deg)}}
+@keyframes bgSpinRev{to{transform:rotate(-360deg)}}
+@media (max-width:600px){
+  .bg-star.s1{width:420px;height:420px;top:-160px;right:-150px}
+  .bg-star.s2{width:320px;height:320px;left:-130px;bottom:-130px}
+  .bg-ring{width:380px;height:380px;left:-190px}
+}
+
 /* ---------- announcement + header ---------- */
 .announce{background:var(--green);color:var(--cream);text-align:center;font-size:12.5px;letter-spacing:.22em;text-transform:uppercase;padding:9px 16px}
 .announce b{color:var(--brass2);font-weight:600}
@@ -187,14 +206,27 @@ section{padding:104px 0 10px}
 .cat-head-row h3{font-size:clamp(30px,4vw,42px)}
 .cat-head-row::after{content:"";flex:1;height:1px;background:var(--line)}
 .cat-head-row span{font-size:12px;font-weight:700;letter-spacing:.24em;text-transform:uppercase;color:var(--brass)}
-.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:24px}
-.tile{position:relative;border-radius:999px 999px 24px 24px;overflow:hidden;aspect-ratio:4/4.6;display:block;box-shadow:var(--shadow-sm)}
-.tile img{width:100%;height:100%;object-fit:cover;transition:transform 1.1s var(--ease)}
-.tile:hover img{transform:scale(1.09)}
-.tile::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 42%,rgba(10,32,23,.78))}
-.tile-label{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:26px;text-align:center;color:var(--cream)}
-.tile-label b{font-family:var(--serif);font-size:29px;font-weight:600;display:block;line-height:1.1}
-.tile-label span{font-size:11.5px;font-weight:700;letter-spacing:.24em;text-transform:uppercase;color:var(--brass2)}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:28px}
+.tile{display:block;text-align:center}
+.tile-photo{position:relative;display:block;width:min(100%,284px);margin:0 auto;aspect-ratio:1/1;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 50% 36%,#fbf5e8,var(--cream) 74%);box-shadow:inset 0 0 0 1px var(--line),0 22px 38px -26px rgba(15,53,39,.5);transition:transform .55s var(--ease),box-shadow .55s var(--ease)}
+.tile:hover .tile-photo{transform:translateY(-6px);box-shadow:inset 0 0 0 1px var(--line),0 32px 46px -26px rgba(15,53,39,.55)}
+.tile-photo.sodas{background:radial-gradient(circle at 50% 36%,#f7f5f0,#ece9e2 78%)}
+.tile-photo.soon{background:radial-gradient(circle at 50% 36%,#f6eedd,#eee1cb 78%)}
+.tile-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.3);filter:blur(24px) saturate(1.12);opacity:.55}
+.tile-frame{position:absolute;left:50%;top:50%;height:80%;max-width:86%;transform:translate(-50%,-50%);transition:transform 1.1s var(--ease)}
+.tile-frame.wide{width:88%;height:auto;max-height:80%}
+.tile-frame img{width:100%;height:100%;object-fit:contain}
+.tile-frame.fade{
+  -webkit-mask-image:linear-gradient(to right,transparent 0,#000 7%,#000 93%,transparent 100%),linear-gradient(to bottom,transparent 0,#000 7%,#000 93%,transparent 100%);
+  -webkit-mask-composite:source-in;
+  mask-image:linear-gradient(to right,transparent 0,#000 7%,#000 93%,transparent 100%),linear-gradient(to bottom,transparent 0,#000 7%,#000 93%,transparent 100%);
+  mask-composite:intersect}
+.tile:hover .tile-frame{transform:translate(-50%,-50%) scale(1.04)}
+.tile-label{display:block;padding:24px 6px 0;text-align:center}
+.tile-label b{font-family:var(--serif);font-size:29px;font-weight:600;display:block;line-height:1.1;color:var(--green)}
+.tile-label span{display:inline-block;margin-top:7px;font-size:11.5px;font-weight:700;letter-spacing:.24em;text-transform:uppercase;color:var(--brass)}
+.tile-label span::after{content:" →";letter-spacing:0;transition:margin-left .35s var(--ease)}
+.tile:hover .tile-label span::after{margin-left:4px}
 .soon-btn{appearance:none;border:1px dashed var(--brass);background:transparent;color:var(--brass);border-radius:999px;padding:14px 24px;font-size:12.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;transition:all .35s var(--ease)}
 .soon-btn:hover{background:var(--brass);color:#fff8ea}
 .product.soon .p-photo img.p-main{filter:saturate(.85)}
@@ -405,7 +437,10 @@ footer a:hover{color:var(--cream);padding-left:6px}
 }
 @media (max-width:600px){
   .wrap{padding:0 20px}
-  .grid,.trio,.values,.tiles{grid-template-columns:1fr}
+  .grid,.trio,.values{grid-template-columns:1fr}
+  .tiles{grid-template-columns:repeat(2,1fr);gap:34px 18px}
+  .tile-label{padding-top:18px}
+  .tile-label b{font-size:24px}
   .brand .b-name{font-size:24px}
   .brand .b-sub{display:none}
   .brand .star{width:34px;height:34px}
@@ -432,12 +467,22 @@ footer a:hover{color:var(--cream);padding-left:6px}
       <path d="M32 3l4.8 17.2L51 10l-10.2 14.2L58 29l-17.2 4.8L51 48l-14.2-10.2L32 55l-4.8-17.2L13 48l10.2-14.2L6 29l17.2-4.8L13 10l14.2 10.2z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
       <circle cx="32" cy="29" r="3.2" fill="currentColor"/>
     </symbol>
+    <symbol id="star8-thin" viewBox="0 0 64 64">
+      <path d="M32 3l4.8 17.2L51 10l-10.2 14.2L58 29l-17.2 4.8L51 48l-14.2-10.2L32 55l-4.8-17.2L13 48l10.2-14.2L6 29l17.2-4.8L13 10l14.2 10.2z" fill="none" stroke="currentColor" stroke-width="0.55" stroke-linejoin="round"/>
+      <circle cx="32" cy="29" r="1.1" fill="currentColor"/>
+    </symbol>
     <symbol id="bag-icon" viewBox="0 0 24 24">
       <path d="M5 8h14l-1.2 12H6.2z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
       <path d="M8.5 10V6.5a3.5 3.5 0 0 1 7 0V10" fill="none" stroke="currentColor" stroke-width="1.9"/>
     </symbol>
   </defs>
 </svg>
+
+<div class="bg-motion" aria-hidden="true">
+  <svg class="bg-star s1"><use href="#star8-thin"/></svg>
+  <svg class="bg-star s2"><use href="#star8-thin"/></svg>
+  <span class="bg-ring"></span>
+</div>
 
 <div class="announce" data-i18n-html="announce">Order ahead · <b>Pickup at the shop</b> in Bratislava · Roasted in small batches</div>
 
@@ -525,10 +570,10 @@ footer a:hover{color:var(--cream);padding-left:6px}
         <p data-i18n="tilesNote">Order ahead, pick up at the shop. Everything is prepared when you arrive.</p>
       </div>
       <div class="tiles">
-        <a class="tile reveal" href="#/shop" data-shop-cat="drinks"><img src="assets/asset-05.svg" alt="" loading="lazy"><span class="tile-label"><b data-i18n="catDrinks">Coffee drinks</b><span data-i18n="tileShop">Shop now</span></span></a>
-        <a class="tile reveal" style="--d:.08s" href="#/shop" data-shop-cat="juices"><img src="assets/asset-06.svg" alt="" loading="lazy"><span class="tile-label"><b data-i18n="catJuices">Fresh juices</b><span data-i18n="tileShop">Shop now</span></span></a>
-        <a class="tile reveal" style="--d:.16s" href="#/shop" data-shop-cat="sodas"><img src="assets/asset-07.svg" alt="" loading="lazy"><span class="tile-label"><b data-i18n="catSodas">Sodas</b><span data-i18n="tileShop">Shop now</span></span></a>
-        <a class="tile reveal" style="--d:.24s" href="#/shop" data-shop-cat="soon"><img src="assets/asset-08.svg" alt="" loading="lazy"><span class="tile-label"><b data-i18n="catSoon">Coming soon</b><span data-i18n="tileSoon">The future</span></span></a>
+        <a class="tile reveal" href="#/shop" data-shop-cat="drinks"><span class="tile-photo"><img class="tile-bg" src="assets/asset-05.svg" alt="" loading="lazy" aria-hidden="true"><span class="tile-frame fade"><img src="assets/asset-05.svg" alt="" loading="lazy"></span></span><span class="tile-label"><b data-i18n="catDrinks">Coffee drinks</b><span data-i18n="tileShop">Shop now</span></span></a>
+        <a class="tile reveal" style="--d:.08s" href="#/shop" data-shop-cat="juices"><span class="tile-photo"><img class="tile-bg" src="assets/asset-06.svg" alt="" loading="lazy" aria-hidden="true"><span class="tile-frame fade"><img src="assets/asset-06.svg" alt="" loading="lazy"></span></span><span class="tile-label"><b data-i18n="catJuices">Fresh juices</b><span data-i18n="tileShop">Shop now</span></span></a>
+        <a class="tile reveal" style="--d:.16s" href="#/shop" data-shop-cat="sodas"><span class="tile-photo sodas"><span class="tile-frame wide"><img src="assets/asset-07.svg" alt="" loading="lazy"></span></span><span class="tile-label"><b data-i18n="catSodas">Sodas</b><span data-i18n="tileShop">Shop now</span></span></a>
+        <a class="tile reveal" style="--d:.24s" href="#/shop" data-shop-cat="soon"><span class="tile-photo soon"><span class="tile-frame"><img src="assets/asset-08.svg" alt="" loading="lazy"></span></span><span class="tile-label"><b data-i18n="catSoon">Coming soon</b><span data-i18n="tileSoon">The future</span></span></a>
       </div>
     </div>
   </section>
