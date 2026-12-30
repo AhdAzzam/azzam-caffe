@@ -138,7 +138,7 @@ section{padding:104px 0 10px}
 .hero-visual .arch{aspect-ratio:4/5}
 .arch-ring{position:absolute;inset:-16px;border:1px solid var(--brass2);border-radius:999px 999px 34px 34px;pointer-events:none;opacity:.75}
 .hero-chip{position:absolute;left:-58px;bottom:56px;display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:12px 18px 12px 12px;box-shadow:var(--shadow-sm);animation:floaty 6s ease-in-out infinite}
-.hero-chip img{width:58px;height:58px;object-fit:contain;padding:6px;background:var(--cream);border-radius:50%}
+.hero-chip img{width:58px;height:58px;object-fit:cover;object-position:50% 50%;background:var(--cream);border-radius:50%}
 .hero-chip b{font-family:var(--serif);font-size:19px;color:var(--green);display:block;line-height:1.15}
 .hero-chip span{font-size:13px;color:var(--muted)}
 .hero-chip button{appearance:none;border:none;width:38px;height:38px;border-radius:50%;background:var(--green);color:var(--cream);font-size:20px;line-height:1;display:grid;place-items:center;transition:background .3s,transform .3s var(--spring)}
@@ -166,20 +166,9 @@ section{padding:104px 0 10px}
 .product{background:var(--card);border:1px solid var(--line);border-radius:28px;padding:18px 18px 24px;display:flex;flex-direction:column;transition:transform .5s var(--ease),box-shadow .5s var(--ease),border-color .5s;animation:cardIn .8s var(--ease) both;animation-delay:var(--d,0s)}
 .product:hover{transform:translateY(-8px);box-shadow:var(--shadow);border-color:var(--cream2)}
 @keyframes cardIn{from{opacity:0;transform:translateY(34px)}to{opacity:1;transform:none}}
-.p-photo{position:relative;width:min(94%,334px);margin:2px auto 0;border-radius:50%;overflow:hidden;aspect-ratio:1/1;background:radial-gradient(circle at 50% 36%,#fbf5e8,var(--cream) 74%);box-shadow:inset 0 0 0 1px var(--line),0 22px 38px -26px rgba(15,53,39,.5)}
-.p-photo .p-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.3);filter:blur(24px) saturate(1.12);opacity:.55}
-.p-photo.cat-bags,.p-photo.cat-soon{background:radial-gradient(circle at 50% 36%,#f6eedd,#eee1cb 78%)}
-.p-photo.cat-sodas{background:radial-gradient(circle at 50% 36%,#f7f5f0,#ece9e2 78%)}
-.p-photo.cat-bags .p-bg,.p-photo.cat-soon .p-bg,.p-photo.cat-sodas .p-bg{display:none}
-.p-frame{position:absolute;left:50%;top:50%;height:77%;max-width:86%;transform:translate(-50%,-50%);transition:transform 1.1s var(--ease)}
-.p-photo.wide .p-frame{width:86%;height:auto;max-height:77%}
-.p-frame img.p-main{width:100%;height:100%;object-fit:contain}
-.p-photo.cat-drinks .p-frame,.p-photo.cat-juices .p-frame{
-  -webkit-mask-image:linear-gradient(to right,transparent 0,#000 7%,#000 93%,transparent 100%),linear-gradient(to bottom,transparent 0,#000 7%,#000 93%,transparent 100%);
-  -webkit-mask-composite:source-in;
-  mask-image:linear-gradient(to right,transparent 0,#000 7%,#000 93%,transparent 100%),linear-gradient(to bottom,transparent 0,#000 7%,#000 93%,transparent 100%);
-  mask-composite:intersect}
-.product:hover .p-frame{transform:translate(-50%,-50%) scale(1.035)}
+.p-photo{position:relative;width:min(94%,334px);margin:2px auto 0;border-radius:50%;overflow:hidden;aspect-ratio:1/1;background:var(--cream);box-shadow:inset 0 0 0 1px var(--line),0 22px 38px -26px rgba(15,53,39,.5)}
+.p-photo img.p-main{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%;transition:transform 1.1s var(--ease)}
+.product:hover .p-photo img.p-main{transform:scale(1.045)}
 .p-badge{position:absolute;z-index:2;top:9px;left:50%;transform:translateX(-50%);background:color-mix(in srgb,var(--porcelain) 92%,transparent);backdrop-filter:blur(6px);color:var(--wine);font-size:10.5px;font-weight:700;letter-spacing:.24em;text-transform:uppercase;padding:7px 15px;border-radius:999px;white-space:nowrap}
 .p-body{padding:24px 8px 0;display:flex;flex-direction:column;flex:1}
 .p-cat{font-size:11px;font-weight:700;letter-spacing:.28em;text-transform:uppercase;color:var(--brass)}
@@ -208,20 +197,10 @@ section{padding:104px 0 10px}
 .cat-head-row span{font-size:12px;font-weight:700;letter-spacing:.24em;text-transform:uppercase;color:var(--brass)}
 .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:28px}
 .tile{display:block;text-align:center}
-.tile-photo{position:relative;display:block;width:min(100%,284px);margin:0 auto;aspect-ratio:1/1;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 50% 36%,#fbf5e8,var(--cream) 74%);box-shadow:inset 0 0 0 1px var(--line),0 22px 38px -26px rgba(15,53,39,.5);transition:transform .55s var(--ease),box-shadow .55s var(--ease)}
+.tile-photo{position:relative;display:block;width:min(100%,284px);margin:0 auto;aspect-ratio:1/1;border-radius:50%;overflow:hidden;background:var(--cream);box-shadow:inset 0 0 0 1px var(--line),0 22px 38px -26px rgba(15,53,39,.5);transition:transform .55s var(--ease),box-shadow .55s var(--ease)}
 .tile:hover .tile-photo{transform:translateY(-6px);box-shadow:inset 0 0 0 1px var(--line),0 32px 46px -26px rgba(15,53,39,.55)}
-.tile-photo.sodas{background:radial-gradient(circle at 50% 36%,#f7f5f0,#ece9e2 78%)}
-.tile-photo.soon{background:radial-gradient(circle at 50% 36%,#f6eedd,#eee1cb 78%)}
-.tile-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.3);filter:blur(24px) saturate(1.12);opacity:.55}
-.tile-frame{position:absolute;left:50%;top:50%;height:80%;max-width:86%;transform:translate(-50%,-50%);transition:transform 1.1s var(--ease)}
-.tile-frame.wide{width:88%;height:auto;max-height:80%}
-.tile-frame img{width:100%;height:100%;object-fit:contain}
-.tile-frame.fade{
-  -webkit-mask-image:linear-gradient(to right,transparent 0,#000 7%,#000 93%,transparent 100%),linear-gradient(to bottom,transparent 0,#000 7%,#000 93%,transparent 100%);
-  -webkit-mask-composite:source-in;
-  mask-image:linear-gradient(to right,transparent 0,#000 7%,#000 93%,transparent 100%),linear-gradient(to bottom,transparent 0,#000 7%,#000 93%,transparent 100%);
-  mask-composite:intersect}
-.tile:hover .tile-frame{transform:translate(-50%,-50%) scale(1.04)}
+.tile-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%;transition:transform 1.1s var(--ease)}
+.tile:hover .tile-photo img{transform:scale(1.045)}
 .tile-label{display:block;padding:24px 6px 0;text-align:center}
 .tile-label b{font-family:var(--serif);font-size:29px;font-weight:600;display:block;line-height:1.1;color:var(--green)}
 .tile-label span{display:inline-block;margin-top:7px;font-size:11.5px;font-weight:700;letter-spacing:.24em;text-transform:uppercase;color:var(--brass)}
@@ -346,7 +325,7 @@ footer a:hover{color:var(--cream);padding-left:6px}
 .ship-track{height:7px;border-radius:99px;background:#fff;overflow:hidden}
 .ship-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--green2),var(--brass2));width:0;transition:width .9s var(--ease)}
 .cart-item{display:grid;grid-template-columns:74px 1fr auto;gap:18px;padding:20px 0;border-bottom:1px solid var(--line);animation:cardIn .6s var(--ease) both}
-.cart-item img{width:74px;height:74px;object-fit:contain;padding:8px;background:var(--cream);border-radius:50%}
+.cart-item img{width:74px;height:74px;object-fit:cover;object-position:50% 50%;background:var(--cream);border-radius:50%}
 .ci-name{font-family:var(--serif);font-size:22px;font-weight:600;color:var(--green);line-height:1.15}
 .ci-meta{font-size:13px;color:var(--muted);margin:4px 0 12px}
 .qty{display:inline-flex;align-items:center;gap:2px;border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--card)}
@@ -405,7 +384,7 @@ footer a:hover{color:var(--cream);padding-left:6px}
 .receipt{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px 26px;margin-bottom:8px}
 .receipt div{display:flex;justify-content:space-between;gap:16px;padding:7px 0;color:var(--muted);font-size:15px}
 .receipt .grand{border-top:1px solid var(--line);margin-top:10px;padding-top:15px;color:var(--ink);font-weight:600}
-.fly-img{position:fixed;z-index:400;border-radius:50%;object-fit:contain;padding:11%;background:var(--cream);pointer-events:none;box-shadow:var(--shadow);transition:all .95s cubic-bezier(.5,-.1,.2,1)}
+.fly-img{position:fixed;z-index:400;border-radius:50%;object-fit:cover;object-position:50% 50%;background:var(--cream);pointer-events:none;box-shadow:var(--shadow);transition:all .95s cubic-bezier(.5,-.1,.2,1)}
 .toast{position:fixed;left:50%;bottom:30px;z-index:300;transform:translate(-50%,180%);background:var(--green);color:var(--cream);font-weight:500;font-size:15px;padding:15px 28px;border-radius:999px;box-shadow:var(--shadow);max-width:92vw;text-align:center;opacity:0;visibility:hidden;transition:transform .6s var(--spring),opacity .4s,visibility .4s}
 .toast.show{transform:translate(-50%,0);opacity:1;visibility:visible}
 .bottom-nav{display:none}
@@ -570,10 +549,10 @@ footer a:hover{color:var(--cream);padding-left:6px}
         <p data-i18n="tilesNote">Order ahead, pick up at the shop. Everything is prepared when you arrive.</p>
       </div>
       <div class="tiles">
-        <a class="tile reveal" href="#/shop" data-shop-cat="drinks"><span class="tile-photo"><img class="tile-bg" src="assets/asset-05.svg" alt="" loading="lazy" aria-hidden="true"><span class="tile-frame fade"><img src="assets/asset-05.svg" alt="" loading="lazy"></span></span><span class="tile-label"><b data-i18n="catDrinks">Coffee drinks</b><span data-i18n="tileShop">Shop now</span></span></a>
-        <a class="tile reveal" style="--d:.08s" href="#/shop" data-shop-cat="juices"><span class="tile-photo"><img class="tile-bg" src="assets/asset-06.svg" alt="" loading="lazy" aria-hidden="true"><span class="tile-frame fade"><img src="assets/asset-06.svg" alt="" loading="lazy"></span></span><span class="tile-label"><b data-i18n="catJuices">Fresh juices</b><span data-i18n="tileShop">Shop now</span></span></a>
-        <a class="tile reveal" style="--d:.16s" href="#/shop" data-shop-cat="sodas"><span class="tile-photo sodas"><span class="tile-frame wide"><img src="assets/asset-07.svg" alt="" loading="lazy"></span></span><span class="tile-label"><b data-i18n="catSodas">Sodas</b><span data-i18n="tileShop">Shop now</span></span></a>
-        <a class="tile reveal" style="--d:.24s" href="#/shop" data-shop-cat="soon"><span class="tile-photo soon"><span class="tile-frame"><img src="assets/asset-08.svg" alt="" loading="lazy"></span></span><span class="tile-label"><b data-i18n="catSoon">Coming soon</b><span data-i18n="tileSoon">The future</span></span></a>
+        <a class="tile reveal" href="#/shop" data-shop-cat="drinks"><span class="tile-photo"><img src="assets/asset-05.svg" alt="" loading="lazy"></span><span class="tile-label"><b data-i18n="catDrinks">Coffee drinks</b><span data-i18n="tileShop">Shop now</span></span></a>
+        <a class="tile reveal" style="--d:.08s" href="#/shop" data-shop-cat="juices"><span class="tile-photo"><img src="assets/asset-06.svg" alt="" loading="lazy" style="object-position:50% 55%"></span><span class="tile-label"><b data-i18n="catJuices">Fresh juices</b><span data-i18n="tileShop">Shop now</span></span></a>
+        <a class="tile reveal" style="--d:.16s" href="#/shop" data-shop-cat="sodas"><span class="tile-photo"><img src="assets/asset-07.svg" alt="" loading="lazy"></span><span class="tile-label"><b data-i18n="catSodas">Sodas</b><span data-i18n="tileShop">Shop now</span></span></a>
+        <a class="tile reveal" style="--d:.24s" href="#/shop" data-shop-cat="soon"><span class="tile-photo"><img src="assets/asset-08.svg" alt="" loading="lazy"></span><span class="tile-label"><b data-i18n="catSoon">Coming soon</b><span data-i18n="tileSoon">The future</span></span></a>
       </div>
     </div>
   </section>
@@ -1068,10 +1047,10 @@ footer a:hover{color:var(--cream);padding-left:6px}
     {id:"decaf",cat:"bags",kind:"bag",price:12.90,roast:3,img:"assets/asset-17.svg",
      name:{en:"Evening Decaf",sk:"Večerná bezkofeínová"},
      notes:{en:"Cocoa · plum · Swiss Water® process",sk:"Kakao · slivka · proces Swiss Water®"}},
-    {id:"d-espresso",cat:"drinks",kind:"drink",wide:true,price:2.20,unit:"60 ml",img:"assets/asset-11.svg",
+    {id:"d-espresso",cat:"drinks",kind:"drink",pos:"55% 50%",price:2.20,unit:"60 ml",img:"assets/asset-11.svg",
      name:{en:"Espresso",sk:"Espresso"},
      notes:{en:"Double shot, pulled short — thick sweet crema",sk:"Dvojitá dávka ťahaná nakrátko — hustá sladká crema"}},
-    {id:"d-arabic",cat:"drinks",kind:"drink",wide:true,price:3.50,unit:"90 ml",badge:{en:"Signature",sk:"Signatúra"},img:"assets/asset-09.svg",
+    {id:"d-arabic",cat:"drinks",kind:"drink",pos:"80% 50%",price:3.50,unit:"90 ml",badge:{en:"Signature",sk:"Signatúra"},img:"assets/asset-09.svg",
      name:{en:"Arabic Coffee",sk:"Arabská káva"},
      notes:{en:"Simmered in the cezve with cardamom, poured small",sk:"Varená v džezve s kardamónom, podávaná v malej šálke"}},
     {id:"d-cappuccino",cat:"drinks",kind:"drink",price:3.40,unit:"180 ml",img:"assets/asset-05.svg",
@@ -1089,7 +1068,7 @@ footer a:hover{color:var(--cream);padding-left:6px}
     {id:"d-affogato",cat:"drinks",kind:"drink",price:4.90,unit:"150 ml",img:"assets/asset-21.svg",
      name:{en:"Affogato",sk:"Affogato"},
      notes:{en:"Vanilla gelato drowned in hot espresso",sk:"Vanilková zmrzlina zaliata horúcim espressom"}},
-    {id:"j-orange",cat:"juices",kind:"juice",price:3.90,unit:"300 ml",img:"assets/asset-06.svg",
+    {id:"j-orange",cat:"juices",kind:"juice",pos:"50% 55%",price:3.90,unit:"300 ml",img:"assets/asset-06.svg",
      name:{en:"Fresh Orange Juice",sk:"Čerstvá pomarančová šťava"},
      notes:{en:"Squeezed to order, nothing added",sk:"Lisovaná na objednávku, nič pridané"}},
     {id:"j-lemonmint",cat:"juices",kind:"juice",price:3.90,unit:"300 ml",img:"assets/asset-22.svg",
@@ -1147,12 +1126,6 @@ footer a:hover{color:var(--cream);padding-left:6px}
     var s = STR[lang];
     return {bags:s.catBags,drinks:s.catDrinks,juices:s.catJuices,sodas:s.catSodas,soon:s.catSoon}[p.cat];
   }
-  function arOf(p){
-    if (p.id === "d-espresso") return "900/602";
-    if (p.id === "d-arabic") return "1200/675";
-    if (p.cat === "bags") return "760/1024";
-    return "720/900";
-  }
   function productCard(p, idx){
     var s = STR[lang];
     var badge = p.badge ? '<span class="p-badge">' + esc(p.badge[lang]) + "</span>" : "";
@@ -1173,7 +1146,7 @@ footer a:hover{color:var(--cream);padding-left:6px}
       : '<div class="p-foot"><span class="p-price">' + money(p.price) + "<small>" + esc(unit) + "</small></span>" +
         '<button type="button" class="add-btn" data-add="' + p.id + '"><svg aria-hidden="true"><use href="#bag-icon"/></svg><span>' + esc(s.addToCart) + "</span></button></div>";
     return '<article class="product' + (p.kind === "soon" ? " soon" : "") + '" style="--d:' + (idx*0.07) + 's">' +
-      '<div class="p-photo cat-' + p.cat + (p.wide ? " wide" : "") + '"><img class="p-bg" src="' + p.img + '" alt="" aria-hidden="true" loading="lazy"><div class="p-frame" style="aspect-ratio:' + arOf(p) + '"><img class="p-main" src="' + p.img + '" alt="' + esc(p.name[lang]) + '" loading="lazy"></div>' + badge + "</div>" +
+      '<div class="p-photo"><img class="p-main" src="' + p.img + '" alt="' + esc(p.name[lang]) + '" loading="lazy"' + (p.pos ? ' style="object-position:' + p.pos + '"' : "") + ">" + badge + "</div>" +
       '<div class="p-body"><span class="p-cat">' + esc(catLabelOf(p)) + "</span>" +
       '<h3 class="p-name">' + esc(p.name[lang]) + "</h3>" +
       '<p class="p-notes">' + esc(p.notes[lang]) + "</p>" + meta + options + foot +
