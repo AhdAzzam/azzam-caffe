@@ -1,6 +1,6 @@
 # Azzam Caffe — Bratislava
 
-Classic coffee-house website (EN/SK) with five pages: Home, Menu, Story, Gallery and Visit.
+Coffee-brand website (EN/SK): Home, Menu, Story, Gallery and Visit, with product photos, cart and checkout (pay online or cash, pickup from the shop).
 
 The site is a single self-contained `index.html` (styles, scripts and images inlined). No build step: open `index.html` or serve the folder.
 
