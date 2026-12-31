@@ -92,14 +92,14 @@ How it is implemented:
 
 - The image fills the circle (`object-fit: cover`, `object-position: 50% 50%` unless a focal point is set) and is clipped by the circle. On hover the image scales gently to `1.045` inside the circle; the circle itself may lift.
 - Scenic photos (coffee drinks, juices, espresso, cezve) are center-cropped by the circle. If the subject is off-center, a per-product focal point (`pos` in the product data, e.g. Arabic coffee `80% 50%`) keeps it in the middle of the circle.
-- Plain-backdrop product shots (coffee bags, soda cans, the cold-brew bottle) use the square `*-sq.jpg` versions in `assets/`: the original studio backdrop is extended to a square so the whole product stays complete and centered while its own background fills the circle seamlessly. The original portrait files are kept next to them.
+- Plain-backdrop product shots (coffee bags, soda cans, the cold-brew bottle) use square versions (the `*-sq.jpg` masters in `assets/`, served as the numbered SVG wrappers listed in §9): the original studio backdrop is extended to a square so the whole product stays complete and centered while its own background fills the circle seamlessly. The original portrait files are kept next to them.
 - The same full-bleed circle applies to the small round images: hero product chip, cart thumbnails, and the fly-to-cart animation.
 - Badges (Bestseller / Signature / Coming soon) sit as a small pale pill at the top center of the circle, wine text, uppercase, letter-spacing `0.24em`.
 - Photography style: warm natural light, shallow depth, neutral studio backdrops for packaged goods, real café scenes for drinks. No cold blue light, no pure-white e-commerce cutouts except the soda cans' own backdrop.
 
 Other imagery:
 
-- Hero: arched photo of the Espresso Blend bag with brass cezve and cup (`brand-hero.jpg`) with living steam rising from the cup (see §6), a rotating circular text badge ("Azzam Coffee — Bratislava —"), and a floating product chip.
+- Hero: arched photo of the Espresso Blend bag with brass cezve and cup (`assets/asset-03.svg`, master `brand-hero.jpg`) with living steam rising from the cup (see §6), a rotating circular text badge ("Azzam Coffee — Bratislava —"), and a floating product chip.
 - Feature section: full-height cezve pouring photo beside deep-green copy.
 - Brew cards and story use rectangular/arch photos — rectangles are for editorial photography, circles are for products.
 
@@ -123,7 +123,7 @@ The background is never static:
 - **Product card:** white card, full-bleed circle photo, brass category label, serif name, muted tasting notes, roast dots (brass = on), price + green pill add button.
 - **Cart drawer:** pale ground panel sliding from the right, 3-step progress (Cart → Details → Payment), green-soft free-shipping/pickup boxes, round thumbnails, animated success ring.
 - **Announcement bar:** deep green strip, pale uppercase micro-type, brass highlight words: "Order ahead for **pickup at the shop** in Bratislava, roasted in small batches".
-- **Icons:** thin-line (1.9 stroke) outline icons only — shopping bag, logo star, chevron (`assets/chevron.svg`). No emoji as icons, no sparkle glyphs; → is the only decorative glyph.
+- **Icons:** thin-line (1.9 stroke) outline icons only — shopping bag, logo star, chevron (`assets/asset-02.svg`). No emoji as icons, no sparkle glyphs; → is the only decorative glyph.
 
 ## 8. Voice & language
 
@@ -134,15 +134,39 @@ The background is never static:
 
 ## 9. Asset inventory (`assets/`)
 
-- `favicon.svg`, `chevron.svg` — icons.
-- `brand-hero.jpg`, `cezve.jpg`, `beans.jpg`, `espresso.jpg`, `tamping.jpg` — editorial photography.
-- `bag-*.jpg` — coffee bag photos; `bag-*-sq.jpg` — square circle versions used on the site.
-- `drink-*.jpg`, `juice-*.jpg` — coffee drinks and fresh juices (scenic, center-cropped by the circle).
-- `soda-*.jpg` / `soda-*-sq.jpg` — Coca-Cola, Pepsi, Sprite, Fanta cans.
-- `soon-coldbrew.jpg` / `soon-coldbrew-sq.jpg` — future cold-brew concentrate bottle.
-- `VISUAL-IDENTITY.md` — this file.
+**The site references only the numbered files `asset-01.svg` … `asset-27.svg`** (with a `?v=` cache-bust). Those exact names are what exists in the GitHub repository (`AhdAzzam/azzam-caffe`) and on GitHub Pages — pointing `index.html` at the descriptive `.jpg` master names breaks every image on Pages with 404s (this happened on 2026-12-31). Each numbered file is an SVG wrapper embedding the master JPEG unchanged; the descriptive masters are kept alongside for editing, and a wrapper is regenerated from its master whenever a photo changes. Never rename the numbered files or revert references to master names without renaming on GitHub in the same change.
 
-Naming: lowercase, hyphenated, prefixed by category (`bag-`, `drink-`, `juice-`, `soda-`). New product photos follow the same pattern and get a `-sq` square version if the backdrop is plain.
+| Served file | Master | Subject |
+| --- | --- | --- |
+| `asset-01.svg` | `favicon.svg` | Favicon (logo star) |
+| `asset-02.svg` | `chevron.svg` | Sort-select chevron |
+| `asset-03.svg` | `brand-hero.jpg` | Hero / story arch photo |
+| `asset-04.svg` | `bag-espresso-sq.jpg` | Espresso Blend bag |
+| `asset-05.svg` | `drink-cappuccino.jpg` | Cappuccino |
+| `asset-06.svg` | `juice-orange.jpg` | Orange juice |
+| `asset-07.svg` | `soda-coke-sq.jpg` | Coca-Cola can |
+| `asset-08.svg` | `soon-coldbrew-sq.jpg` | Coming-soon cold-brew bottle |
+| `asset-09.svg` | `cezve.jpg` | Arabic coffee in cezve |
+| `asset-10.svg` | `beans.jpg` | Roasted beans |
+| `asset-11.svg` | `espresso.jpg` | Espresso cup |
+| `asset-12.svg` | `tamping.jpg` | Tamping |
+| `asset-13.svg` | `bag-arabic-sq.jpg` | Arabic Cardamom bag |
+| `asset-14.svg` | `bag-levant-sq.jpg` | Levant House Blend bag |
+| `asset-15.svg` | `bag-ethiopia-sq.jpg` | Ethiopia Yirgacheffe bag |
+| `asset-16.svg` | `bag-brazil-sq.jpg` | Brazil Cerrado bag |
+| `asset-17.svg` | `bag-decaf-sq.jpg` | Evening Decaf bag |
+| `asset-18.svg` | `drink-latte.jpg` | Caffè latte |
+| `asset-19.svg` | `drink-icedlatte.jpg` | Iced latte |
+| `asset-20.svg` | `drink-coldbrew.jpg` | Cold brew |
+| `asset-21.svg` | `drink-affogato.jpg` | Affogato |
+| `asset-22.svg` | `juice-lemonmint.jpg` | Lemon-mint juice |
+| `asset-23.svg` | `juice-pomegranate.jpg` | Pomegranate juice |
+| `asset-24.svg` | `juice-mango.jpg` | Mango juice |
+| `asset-25.svg` | `soda-pepsi-sq.jpg` | Pepsi can |
+| `asset-26.svg` | `soda-sprite-sq.jpg` | Sprite can |
+| `asset-27.svg` | `soda-fanta-sq.jpg` | Fanta can |
+
+Master naming: lowercase, hyphenated, prefixed by category (`bag-`, `drink-`, `juice-`, `soda-`); plain-backdrop products also keep a `-sq` square master and the portrait original (`bag-*.jpg`, `soda-*.jpg`, `soon-coldbrew.jpg`). A new photo gets the next free `asset-NN.svg` number, added to this table and pushed to GitHub with the page change. `VISUAL-IDENTITY.md` is this file.
 
 ## 10. Do / don't
 
