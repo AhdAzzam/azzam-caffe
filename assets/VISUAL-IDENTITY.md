@@ -109,12 +109,12 @@ The background is never static:
 
 - Two large soft radial glows (brass top-right, green bottom-left) drift and breathe on 26s/32s alternate loops.
 - A dashed brass ring rotates slowly (95s).
-- **Background stars are the brand signature, not decoration:** a few small eight-point stars (13–27px) drift and rotate very slowly (72–118s loops) at low opacity (0.12–0.17) in brass. They must stay smaller, slower and fainter than any content — a quiet signature you notice second, never sparkle noise. Fewer of them on phones.
-- **Living steam:** the hero photo's cup carries an animated steam overlay — layered soft white wisps (blurred SVG strokes, `mix-blend-mode: screen`) rising, curling and fading in staggered 5–7s loops, anchored over the cup rim and moving with the photo's parallax. It enhances the steam already in the photograph; the photo itself is never distorted. Subtle and elegant, never a smoke effect.
+- **Background stars are the brand signature, not decoration:** a few small eight-point stars (18–36px) drift and rotate very slowly (72–118s loops) at soft opacity (0.24–0.34) in brass — clearly perceptible against the pale emerald ground, including on phones. They must stay smaller and slower than any content — a quiet signature you notice second, never sparkle noise. Fewer of them on phones.
+- **Living steam:** the hero photo's cup carries an animated steam overlay — layered soft white wisps (blurred SVG strokes, `mix-blend-mode: screen`) rising, curling and fading in staggered 5–7s loops, anchored over the cup rim and moving with the photo's parallax. The photograph itself carries no steam (the original baked-in steam was removed from `brand-hero.jpg` / `asset-03.svg`), so the animated wisps are the only steam — never a frozen wisp under a moving one. Subtle and elegant, never a smoke effect.
 - A deep-green marquee under the hero scrolls upright serif phrases separated by short brass rules, pausing on hover.
 - Page changes fade/slide (0.7s), headline words rise one by one, sections reveal on scroll, product cards lift on hover, the add-to-cart image flies into the cart button, and the cart count pops. Brew guides and story values are editorial rows with hairline separators, not card grids.
 - Easing: `--ease: cubic-bezier(.22,1,.36,1)` for most motion, `--spring: cubic-bezier(.34,1.4,.4,1)` for playful pops.
-- `prefers-reduced-motion` disables animation and shows content immediately; the steam overlay is hidden entirely (the photograph's own steam remains) and the signature stars sit still. Motion must always be slow and elegant — nothing bounces hard or flashes.
+- `prefers-reduced-motion` disables animation and shows content immediately; the steam overlay is hidden entirely (the photograph has no steam of its own, so the cup simply sits still) and the signature stars sit still. Motion must always be slow and elegant — nothing bounces hard or flashes.
 
 ## 7. Components
 
@@ -173,8 +173,8 @@ Master naming: lowercase, hyphenated, prefixed by category (`bag-`, `drink-`, `j
 - ✅ Full-bleed circle photos, subject centered, product complete.
 - ✅ Pale emerald ground, deep green structure, brass accents, wine for signature moments.
 - ✅ Cormorant headlines in one solid colour, written as plain sentences; no eyebrow lines above them.
-- ✅ Slow drifting background glows and ring, gentle reveals. Small, slow, faint eight-point stars as the brand signature in the background; living steam over the hero cup.
+- ✅ Slow drifting background glows and ring, gentle reveals. Small, slow, soft eight-point stars as the brand signature in the background; living steam over the hero cup, with no static steam baked into the photo.
 - ❌ A rectangular photo floating inside an empty or blurred circle.
 - ❌ Cream or beige grounds, pure white or grey page backgrounds, black shadows, cold/blue photography.
-- ❌ New accent colors, gradient headings, large or fast sparkle/star decoration (the signature stars stay small, slow and faint), three-card icon rows, invented statistics, emoji icons.
+- ❌ New accent colors, gradient headings, large or fast sparkle/star decoration (the signature stars stay small, slow and soft), three-card icon rows, invented statistics, emoji icons.
 - ❌ Setting the wordmark in another font or recoloring the star outside brass/paper/green.
