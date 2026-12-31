@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light">
 <meta name="description" content="AZZAM — a coffee brand from Bratislava. Espresso blends and Arabic cardamom coffee, roasted in small batches.">
 <meta name="theme-color" content="#0f3527">
-<link rel="icon" href="assets/asset-01.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <title>AZZAM — Coffee Brand, Bratislava</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -62,8 +62,12 @@ h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.08;color:var(--g
 .bg-ring{position:absolute;width:540px;height:540px;left:-250px;top:36%;border:1px dashed rgba(150,112,47,.38);border-radius:50%;animation:bgSpinRev 95s linear infinite;will-change:transform}
 @keyframes bgSpin{to{transform:rotate(360deg)}}
 @keyframes bgSpinRev{to{transform:rotate(-360deg)}}
+/* eight-point stars: the brand signature, kept small, slow and faint */
+.bg-star{position:absolute;width:var(--s,20px);height:var(--s,20px);color:var(--brass);opacity:var(--o,.16);animation:starDrift var(--dur,90s) ease-in-out var(--del,0s) infinite;will-change:transform}
+@keyframes starDrift{0%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-16px) rotate(180deg)}100%{transform:translateY(0) rotate(360deg)}}
 @media (max-width:600px){
   .bg-ring{width:380px;height:380px;left:-190px}
+  .bg-star:nth-child(n+8){display:none}
 }
 
 /* ---------- announcement + header ---------- */
@@ -125,6 +129,18 @@ section{padding:104px 0 10px}
 .arch{border-radius:999px 999px 26px 26px;overflow:hidden;box-shadow:var(--shadow);position:relative}
 .arch img{width:100%;height:100%;object-fit:cover;transform:scale(1.06);will-change:transform}
 .hero-visual .arch{aspect-ratio:4/5}
+.hero-photo{position:absolute;inset:0;will-change:transform}
+.hero-photo img{transform:scale(1.08)}
+/* living steam over the cup in the hero photo */
+.steam{position:absolute;left:60%;top:30%;width:34%;height:41%;pointer-events:none;mix-blend-mode:screen}
+.steam svg{width:100%;height:100%;overflow:visible;filter:blur(4px)}
+.steam path{fill:none;stroke:rgba(255,252,244,.9);stroke-linecap:round;opacity:0;transform-origin:50% 100%;animation:steamRise var(--sd,6s) ease-in-out var(--sdel,0s) infinite;will-change:transform,opacity}
+@keyframes steamRise{
+  0%{opacity:0;transform:translateY(16px) translateX(0) scaleY(.9) rotate(-1.5deg)}
+  22%{opacity:var(--so,.5)}
+  55%{opacity:calc(var(--so,.5)*.72);transform:translateY(-8px) translateX(7px) scaleY(1) rotate(2deg)}
+  100%{opacity:0;transform:translateY(-34px) translateX(-9px) scaleY(1.08) rotate(-2.5deg)}
+}
 .arch-ring{position:absolute;inset:-16px;border:1px solid var(--brass2);border-radius:999px 999px 34px 34px;pointer-events:none;opacity:.75}
 .hero-chip{position:absolute;left:-58px;bottom:56px;display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:12px 18px 12px 12px;box-shadow:var(--shadow-sm);animation:floaty 6s ease-in-out infinite}
 .hero-chip img{width:58px;height:58px;object-fit:cover;object-position:50% 50%;background:var(--paper);border-radius:50%}
@@ -150,7 +166,7 @@ section{padding:104px 0 10px}
 .filters button:hover{border-color:var(--brass);color:var(--green);transform:translateY(-1px)}
 .filters button[aria-selected="true"]{background:var(--green);border-color:var(--green);color:var(--paper)}
 .sort-wrap{display:flex;align-items:center;gap:12px;font-size:12.5px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--faint)}
-.sort-wrap select{appearance:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:11px 38px 11px 20px;font-family:var(--sans);font-size:13.5px;font-weight:500;color:var(--green);cursor:pointer;background-image:url("assets/asset-02.svg");background-repeat:no-repeat;background-position:right 16px center}
+.sort-wrap select{appearance:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:11px 38px 11px 20px;font-family:var(--sans);font-size:13.5px;font-weight:500;color:var(--green);cursor:pointer;background-image:url("assets/chevron.svg");background-repeat:no-repeat;background-position:right 16px center}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:30px}
 .product{background:var(--card);border:1px solid var(--line);border-radius:28px;padding:18px 18px 24px;display:flex;flex-direction:column;transition:transform .5s var(--ease),box-shadow .5s var(--ease),border-color .5s;animation:cardIn .8s var(--ease) both;animation-delay:var(--d,0s)}
 .product:hover{transform:translateY(-8px);box-shadow:var(--shadow);border-color:var(--mist)}
@@ -421,6 +437,8 @@ footer a:hover{color:var(--paper);padding-left:6px}
   *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
   .reveal{opacity:1;transform:none}
   .marquee-track{animation:none}
+  .bg-star{animation:none}
+  .steam{display:none}
 }
 </style>
 
@@ -439,6 +457,15 @@ footer a:hover{color:var(--paper);padding-left:6px}
 
 <div class="bg-motion" aria-hidden="true">
   <span class="bg-ring"></span>
+  <svg class="bg-star" style="--s:22px;--o:.17;--dur:96s;left:6%;top:14%"><use href="#star8"/></svg>
+  <svg class="bg-star" style="--s:15px;--o:.13;--dur:78s;--del:-24s;left:16%;top:62%"><use href="#star8"/></svg>
+  <svg class="bg-star" style="--s:27px;--o:.15;--dur:118s;--del:-52s;left:38%;top:8%"><use href="#star8"/></svg>
+  <svg class="bg-star" style="--s:14px;--o:.12;--dur:84s;--del:-12s;left:52%;top:78%"><use href="#star8"/></svg>
+  <svg class="bg-star" style="--s:19px;--o:.16;--dur:104s;--del:-66s;left:70%;top:18%"><use href="#star8"/></svg>
+  <svg class="bg-star" style="--s:24px;--o:.14;--dur:112s;--del:-38s;left:88%;top:52%"><use href="#star8"/></svg>
+  <svg class="bg-star" style="--s:13px;--o:.12;--dur:72s;--del:-44s;left:93%;top:10%"><use href="#star8"/></svg>
+  <svg class="bg-star" style="--s:17px;--o:.13;--dur:92s;--del:-8s;left:28%;top:88%"><use href="#star8"/></svg>
+  <svg class="bg-star" style="--s:15px;--o:.12;--dur:88s;--del:-58s;left:82%;top:86%"><use href="#star8"/></svg>
 </div>
 
 <div class="announce" data-i18n-html="announce">Order ahead for <b>pickup at the shop</b> in Bratislava, roasted in small batches</div>
@@ -485,13 +512,18 @@ footer a:hover{color:var(--paper);padding-left:6px}
       </div>
       <div class="hero-visual reveal in">
         <span class="arch-ring" aria-hidden="true"></span>
-        <div class="arch"><img id="heroImg" src="assets/asset-03.svg" alt="AZZAM Espresso Blend bag beside a brass cezve and a cup of coffee" fetchpriority="high"></div>
+        <div class="arch"><div class="hero-photo" id="heroPhoto"><img id="heroImg" src="assets/brand-hero.jpg" alt="AZZAM Espresso Blend bag beside a brass cezve and a cup of coffee" fetchpriority="high"><div class="steam" aria-hidden="true"><svg viewBox="0 0 200 260" preserveAspectRatio="none">
+          <path style="--sd:7.2s;--sdel:-1.2s;--so:.34" stroke-width="17" d="M104 258 C88 214 124 188 106 146 C90 108 118 78 104 34"/>
+          <path style="--sd:5.8s;--sdel:-3.4s;--so:.5" stroke-width="9" d="M96 258 C112 220 82 196 98 156 C112 120 88 92 100 48"/>
+          <path style="--sd:6.6s;--sdel:-5.1s;--so:.42" stroke-width="6" d="M116 258 C102 226 132 202 118 164 C106 130 128 102 116 62"/>
+          <path style="--sd:5.2s;--sdel:-.4s;--so:.55" stroke-width="4" d="M88 258 C98 230 76 210 90 178 C102 150 84 124 94 88"/>
+        </svg></div></div></div>
         <svg class="hero-badge" viewBox="0 0 112 112" aria-hidden="true">
           <defs><path id="badgeCircle" d="M56 12a44 44 0 1 1 0 88 44 44 0 1 1 0-88"/></defs>
           <text><textPath href="#badgeCircle">Azzam Coffee — Bratislava —</textPath></text>
         </svg>
         <div class="hero-chip">
-          <img src="assets/asset-04.svg" alt="">
+          <img src="assets/bag-espresso-sq.jpg?v=2" alt="">
           <div><b>Espresso Blend</b><span>12,90 €, 250 g</span></div>
           <button type="button" data-add="espresso" aria-label="Add Espresso Blend to cart">+</button>
         </div>
@@ -519,10 +551,10 @@ footer a:hover{color:var(--paper);padding-left:6px}
         <p data-i18n="tilesNote">Order ahead, pick up at the shop. Everything is prepared when you arrive.</p>
       </div>
       <div class="tiles">
-        <a class="tile reveal" href="#/shop" data-shop-cat="drinks"><span class="tile-photo"><img src="assets/asset-05.svg" alt="" loading="lazy"></span><span class="tile-label"><b data-i18n="catDrinks">Coffee drinks</b><span data-i18n="tileShop">Shop now</span></span></a>
-        <a class="tile reveal" style="--d:.08s" href="#/shop" data-shop-cat="juices"><span class="tile-photo"><img src="assets/asset-06.svg" alt="" loading="lazy" style="object-position:50% 55%"></span><span class="tile-label"><b data-i18n="catJuices">Fresh juices</b><span data-i18n="tileShop">Shop now</span></span></a>
-        <a class="tile reveal" style="--d:.16s" href="#/shop" data-shop-cat="sodas"><span class="tile-photo"><img src="assets/asset-07.svg" alt="" loading="lazy"></span><span class="tile-label"><b data-i18n="catSodas">Sodas</b><span data-i18n="tileShop">Shop now</span></span></a>
-        <a class="tile reveal" style="--d:.24s" href="#/shop" data-shop-cat="soon"><span class="tile-photo"><img src="assets/asset-08.svg" alt="" loading="lazy"></span><span class="tile-label"><b data-i18n="catSoon">Coming soon</b><span data-i18n="tileSoon">The future</span></span></a>
+        <a class="tile reveal" href="#/shop" data-shop-cat="drinks"><span class="tile-photo"><img src="assets/drink-cappuccino.jpg" alt="" loading="lazy"></span><span class="tile-label"><b data-i18n="catDrinks">Coffee drinks</b><span data-i18n="tileShop">Shop now</span></span></a>
+        <a class="tile reveal" style="--d:.08s" href="#/shop" data-shop-cat="juices"><span class="tile-photo"><img src="assets/juice-orange.jpg" alt="" loading="lazy" style="object-position:50% 55%"></span><span class="tile-label"><b data-i18n="catJuices">Fresh juices</b><span data-i18n="tileShop">Shop now</span></span></a>
+        <a class="tile reveal" style="--d:.16s" href="#/shop" data-shop-cat="sodas"><span class="tile-photo"><img src="assets/soda-coke-sq.jpg?v=2" alt="" loading="lazy"></span><span class="tile-label"><b data-i18n="catSodas">Sodas</b><span data-i18n="tileShop">Shop now</span></span></a>
+        <a class="tile reveal" style="--d:.24s" href="#/shop" data-shop-cat="soon"><span class="tile-photo"><img src="assets/soon-coldbrew-sq.jpg?v=2" alt="" loading="lazy"></span><span class="tile-label"><b data-i18n="catSoon">Coming soon</b><span data-i18n="tileSoon">The future</span></span></a>
       </div>
     </div>
   </section>
@@ -530,7 +562,7 @@ footer a:hover{color:var(--paper);padding-left:6px}
   <section>
     <div class="wrap">
       <div class="feature reveal">
-        <div class="feature-media"><img src="assets/asset-09.svg" alt="Arabic coffee being poured from a cezve" loading="lazy"></div>
+        <div class="feature-media"><img src="assets/cezve.jpg" alt="Arabic coffee being poured from a cezve" loading="lazy"></div>
         <div class="feature-copy">
           <h2 data-i18n-html="featTitle">Arabic coffee, ground with cardamom</h2>
           <p data-i18n="featText">Our defining blend. Coffee and green cardamom ground together, the Levantine way — simmered slowly in the cezve, poured small, shared slowly.</p>
@@ -561,7 +593,7 @@ footer a:hover{color:var(--paper);padding-left:6px}
         </div>
         <div class="reveal" style="--d:.12s;position:relative">
           <span class="arch-ring" aria-hidden="true"></span>
-          <div class="arch"><img src="assets/asset-10.svg" alt="Freshly roasted coffee beans" loading="lazy" data-parallax></div>
+          <div class="arch"><img src="assets/beans.jpg" alt="Freshly roasted coffee beans" loading="lazy" data-parallax></div>
         </div>
       </div>
 
@@ -608,7 +640,7 @@ footer a:hover{color:var(--paper);padding-left:6px}
     <div class="wrap">
       <div class="brew-list">
         <article class="brew-row reveal">
-          <div class="b-photo"><img src="assets/asset-11.svg" alt="A cup of espresso with rich crema" loading="lazy"></div>
+          <div class="b-photo"><img src="assets/espresso.jpg" alt="A cup of espresso with rich crema" loading="lazy"></div>
           <div class="b-body">
             <h3 data-i18n="brew1T">The espresso</h3>
             <p data-i18n="brew1">18 g in, 36 g out, 25 seconds. Our Espresso Blend is built for a thick, sweet crema — pull it short and drink it standing.</p>
@@ -616,7 +648,7 @@ footer a:hover{color:var(--paper);padding-left:6px}
           </div>
         </article>
         <article class="brew-row reveal" style="--d:.1s">
-          <div class="b-photo"><img src="assets/asset-09.svg" alt="Arabic coffee simmering in a cezve" loading="lazy"></div>
+          <div class="b-photo"><img src="assets/cezve.jpg" alt="Arabic coffee simmering in a cezve" loading="lazy"></div>
           <div class="b-body">
             <h3 data-i18n="brew2T">The cezve</h3>
             <p data-i18n="brew2">One heaped teaspoon per small cup, cold water, sugar to taste. Simmer until the foam rises — never let it boil. Rest, pour, share.</p>
@@ -624,7 +656,7 @@ footer a:hover{color:var(--paper);padding-left:6px}
           </div>
         </article>
         <article class="brew-row reveal" style="--d:.2s">
-          <div class="b-photo"><img src="assets/asset-12.svg" alt="Tamping ground coffee before extraction" loading="lazy"></div>
+          <div class="b-photo"><img src="assets/tamping.jpg" alt="Tamping ground coffee before extraction" loading="lazy"></div>
           <div class="b-body">
             <h3 data-i18n="brew3T">The slow morning</h3>
             <p data-i18n="brew3">For filter and French press, reach for Ethiopia Yirgacheffe. Bloom 45 seconds, pour in slow circles, let the florals open.</p>
@@ -662,7 +694,7 @@ footer a:hover{color:var(--paper);padding-left:6px}
       <div class="split">
         <div class="reveal" style="position:relative">
           <span class="arch-ring" aria-hidden="true"></span>
-          <div class="arch"><img src="assets/asset-03.svg" alt="AZZAM coffee bag with a brass cezve" loading="lazy" data-parallax></div>
+          <div class="arch"><img src="assets/brand-hero.jpg" alt="AZZAM coffee bag with a brass cezve" loading="lazy" data-parallax></div>
         </div>
         <div class="split-copy reveal" style="--d:.12s">
           <h2 data-i18n-html="story2Title">A name we sign on every bag</h2>
@@ -957,70 +989,70 @@ footer a:hover{color:var(--paper);padding-left:6px}
   };
 
   var PRODUCTS = [
-    {id:"espresso",cat:"bags",kind:"bag",price:12.90,roast:5,badge:{en:"Bestseller",sk:"Najpredávanejšia"},img:"assets/asset-04.svg",
+    {id:"espresso",cat:"bags",kind:"bag",price:12.90,roast:5,badge:{en:"Bestseller",sk:"Najpredávanejšia"},img:"assets/bag-espresso-sq.jpg?v=2",
      name:{en:"Espresso Blend",sk:"Espresso Blend"},
      notes:{en:"Dark chocolate, toasted hazelnut, thick crema",sk:"Horká čokoláda, pražený lieskový orech, hustá crema"}},
-    {id:"arabic",cat:"bags",kind:"bag",price:13.90,roast:4,badge:{en:"Signature",sk:"Signatúra"},img:"assets/asset-13.svg",
+    {id:"arabic",cat:"bags",kind:"bag",price:13.90,roast:4,badge:{en:"Signature",sk:"Signatúra"},img:"assets/bag-arabic-sq.jpg?v=2",
      name:{en:"Arabic Cardamom",sk:"Arabská s kardamónom"},
      notes:{en:"Green cardamom, cocoa, dates",sk:"Zelený kardamón, kakao, datle"}},
-    {id:"levant",cat:"bags",kind:"bag",price:11.90,roast:3,img:"assets/asset-14.svg",
+    {id:"levant",cat:"bags",kind:"bag",price:11.90,roast:3,img:"assets/bag-levant-sq.jpg?v=2",
      name:{en:"Levant House Blend",sk:"Levant House Blend"},
      notes:{en:"Caramel, orange blossom, soft spice",sk:"Karamel, pomarančový kvet, jemné korenie"}},
-    {id:"ethiopia",cat:"bags",kind:"bag",price:14.90,roast:2,img:"assets/asset-15.svg",
+    {id:"ethiopia",cat:"bags",kind:"bag",price:14.90,roast:2,img:"assets/bag-ethiopia-sq.jpg?v=2",
      name:{en:"Ethiopia Yirgacheffe",sk:"Etiópia Yirgacheffe"},
      notes:{en:"Jasmine, bergamot, peach",sk:"Jazmín, bergamot, broskyňa"}},
-    {id:"brazil",cat:"bags",kind:"bag",price:12.50,roast:4,img:"assets/asset-16.svg",
+    {id:"brazil",cat:"bags",kind:"bag",price:12.50,roast:4,img:"assets/bag-brazil-sq.jpg?v=2",
      name:{en:"Brazil Cerrado",sk:"Brazília Cerrado"},
      notes:{en:"Milk chocolate, almond, brown sugar",sk:"Mliečna čokoláda, mandle, hnedý cukor"}},
-    {id:"decaf",cat:"bags",kind:"bag",price:12.90,roast:3,img:"assets/asset-17.svg",
+    {id:"decaf",cat:"bags",kind:"bag",price:12.90,roast:3,img:"assets/bag-decaf-sq.jpg?v=2",
      name:{en:"Evening Decaf",sk:"Večerná bezkofeínová"},
      notes:{en:"Cocoa, plum, Swiss Water® process",sk:"Kakao, slivka, proces Swiss Water®"}},
-    {id:"d-espresso",cat:"drinks",kind:"drink",pos:"55% 50%",price:2.20,unit:"60 ml",img:"assets/asset-11.svg",
+    {id:"d-espresso",cat:"drinks",kind:"drink",pos:"55% 50%",price:2.20,unit:"60 ml",img:"assets/espresso.jpg",
      name:{en:"Espresso",sk:"Espresso"},
      notes:{en:"Double shot, pulled short — thick sweet crema",sk:"Dvojitá dávka ťahaná nakrátko — hustá sladká crema"}},
-    {id:"d-arabic",cat:"drinks",kind:"drink",pos:"80% 50%",price:3.50,unit:"90 ml",badge:{en:"Signature",sk:"Signatúra"},img:"assets/asset-09.svg",
+    {id:"d-arabic",cat:"drinks",kind:"drink",pos:"80% 50%",price:3.50,unit:"90 ml",badge:{en:"Signature",sk:"Signatúra"},img:"assets/cezve.jpg",
      name:{en:"Arabic Coffee",sk:"Arabská káva"},
      notes:{en:"Simmered in the cezve with cardamom, poured small",sk:"Varená v džezve s kardamónom, podávaná v malej šálke"}},
-    {id:"d-cappuccino",cat:"drinks",kind:"drink",price:3.40,unit:"180 ml",img:"assets/asset-05.svg",
+    {id:"d-cappuccino",cat:"drinks",kind:"drink",price:3.40,unit:"180 ml",img:"assets/drink-cappuccino.jpg",
      name:{en:"Cappuccino",sk:"Cappuccino"},
      notes:{en:"Equal thirds, silk-steamed milk, cocoa dusting",sk:"Tri rovnaké tretiny, hodvábne mlieko, štipka kakaa"}},
-    {id:"d-latte",cat:"drinks",kind:"drink",price:3.90,unit:"300 ml",img:"assets/asset-18.svg",
+    {id:"d-latte",cat:"drinks",kind:"drink",price:3.90,unit:"300 ml",img:"assets/drink-latte.jpg",
      name:{en:"Caffè Latte",sk:"Caffè Latte"},
      notes:{en:"Gentle and milky, double shot underneath",sk:"Jemné a mliečne, s dvojitou dávkou naspodku"}},
-    {id:"d-icedlatte",cat:"drinks",kind:"drink",price:4.20,unit:"350 ml",img:"assets/asset-19.svg",
+    {id:"d-icedlatte",cat:"drinks",kind:"drink",price:4.20,unit:"350 ml",img:"assets/drink-icedlatte.jpg",
      name:{en:"Iced Latte",sk:"Ľadové latte"},
      notes:{en:"Double shot over cold milk and ice",sk:"Dvojitá dávka na studenom mlieku a ľade"}},
-    {id:"d-coldbrew",cat:"drinks",kind:"drink",price:4.50,unit:"300 ml",img:"assets/asset-20.svg",
+    {id:"d-coldbrew",cat:"drinks",kind:"drink",price:4.50,unit:"300 ml",img:"assets/drink-coldbrew.jpg",
      name:{en:"Cold Brew",sk:"Cold Brew"},
      notes:{en:"18-hour steep, chocolatey and smooth",sk:"18-hodinová macerácia, čokoládová a hladká"}},
-    {id:"d-affogato",cat:"drinks",kind:"drink",price:4.90,unit:"150 ml",img:"assets/asset-21.svg",
+    {id:"d-affogato",cat:"drinks",kind:"drink",price:4.90,unit:"150 ml",img:"assets/drink-affogato.jpg",
      name:{en:"Affogato",sk:"Affogato"},
      notes:{en:"Vanilla gelato drowned in hot espresso",sk:"Vanilková zmrzlina zaliata horúcim espressom"}},
-    {id:"j-orange",cat:"juices",kind:"juice",pos:"50% 55%",price:3.90,unit:"300 ml",img:"assets/asset-06.svg",
+    {id:"j-orange",cat:"juices",kind:"juice",pos:"50% 55%",price:3.90,unit:"300 ml",img:"assets/juice-orange.jpg",
      name:{en:"Fresh Orange Juice",sk:"Čerstvá pomarančová šťava"},
      notes:{en:"Squeezed to order, nothing added",sk:"Lisovaná na objednávku, nič pridané"}},
-    {id:"j-lemonmint",cat:"juices",kind:"juice",price:3.90,unit:"300 ml",img:"assets/asset-22.svg",
+    {id:"j-lemonmint",cat:"juices",kind:"juice",price:3.90,unit:"300 ml",img:"assets/juice-lemonmint.jpg",
      name:{en:"Lemon & Mint",sk:"Citrón a mäta"},
      notes:{en:"The Levantine cooler — bright and cold",sk:"Levantské osvieženie — jasné a studené"}},
-    {id:"j-pomegranate",cat:"juices",kind:"juice",price:4.50,unit:"300 ml",img:"assets/asset-23.svg",
+    {id:"j-pomegranate",cat:"juices",kind:"juice",price:4.50,unit:"300 ml",img:"assets/juice-pomegranate.jpg",
      name:{en:"Pomegranate Juice",sk:"Granátová šťava"},
      notes:{en:"Deep red, tart, pressed fresh",sk:"Sýtočervená, kyselkavá, čerstvo lisovaná"}},
-    {id:"j-mango",cat:"juices",kind:"juice",price:4.50,unit:"300 ml",img:"assets/asset-24.svg",
+    {id:"j-mango",cat:"juices",kind:"juice",price:4.50,unit:"300 ml",img:"assets/juice-mango.jpg",
      name:{en:"Mango Juice",sk:"Mangová šťava"},
      notes:{en:"Thick, golden, naturally sweet",sk:"Hustá, zlatá, prirodzene sladká"}},
-    {id:"s-coke",cat:"sodas",kind:"soda",price:1.90,unit:"330 ml",img:"assets/asset-07.svg",
+    {id:"s-coke",cat:"sodas",kind:"soda",price:1.90,unit:"330 ml",img:"assets/soda-coke-sq.jpg?v=2",
      name:{en:"Coca-Cola",sk:"Coca-Cola"},
      notes:{en:"Chilled can, served with ice and lemon",sk:"Vychladená plechovka, podávaná s ľadom a citrónom"}},
-    {id:"s-pepsi",cat:"sodas",kind:"soda",price:1.90,unit:"330 ml",img:"assets/asset-25.svg",
+    {id:"s-pepsi",cat:"sodas",kind:"soda",price:1.90,unit:"330 ml",img:"assets/soda-pepsi-sq.jpg?v=2",
      name:{en:"Pepsi",sk:"Pepsi"},
      notes:{en:"Chilled can, served with ice and lemon",sk:"Vychladená plechovka, podávaná s ľadom a citrónom"}},
-    {id:"s-sprite",cat:"sodas",kind:"soda",price:1.90,unit:"330 ml",img:"assets/asset-26.svg",
+    {id:"s-sprite",cat:"sodas",kind:"soda",price:1.90,unit:"330 ml",img:"assets/soda-sprite-sq.jpg?v=2",
      name:{en:"Sprite",sk:"Sprite"},
      notes:{en:"Lemon-lime, ice cold",sk:"Citrón a limetka, ľadovo studená"}},
-    {id:"s-fanta",cat:"sodas",kind:"soda",price:1.90,unit:"330 ml",img:"assets/asset-27.svg",
+    {id:"s-fanta",cat:"sodas",kind:"soda",price:1.90,unit:"330 ml",img:"assets/soda-fanta-sq.jpg?v=2",
      name:{en:"Fanta Orange",sk:"Fanta pomaranč"},
      notes:{en:"Sparkling orange, ice cold",sk:"Perlivý pomaranč, ľadovo studený"}},
-    {id:"soon-coldbrew",cat:"soon",kind:"soon",price:0,unit:"500 ml",badge:{en:"Coming soon",sk:"Čoskoro"},img:"assets/asset-08.svg",
+    {id:"soon-coldbrew",cat:"soon",kind:"soon",price:0,unit:"500 ml",badge:{en:"Coming soon",sk:"Čoskoro"},img:"assets/soon-coldbrew-sq.jpg?v=2",
      name:{en:"AZZAM Cold Brew Concentrate",sk:"AZZAM Cold Brew koncentrát"},
      notes:{en:"Our future coffee — one bottle, a week of cold brew at home. Dilute, pour over ice, done.",sk:"Naša budúca káva — jedna fľaša, týždeň cold brew doma. Zriediť, naliať na ľad, hotovo."}}
 
@@ -1506,10 +1538,10 @@ footer a:hover{color:var(--paper);padding-left:6px}
   function onScroll(){
     $("#header").classList.toggle("scrolled", window.scrollY > 12);
     if (!reduced){
-      var heroImg = $("#heroImg");
-      if (heroImg && route === "home"){
+      var heroPhoto = $("#heroPhoto");
+      if (heroPhoto && route === "home"){
         var y = Math.min(window.scrollY, 700);
-        heroImg.style.transform = "scale(1.08) translateY(" + (y * 0.045) + "px)";
+        heroPhoto.style.transform = "translateY(" + (y * 0.045) + "px)";
       }
       $$("[data-parallax]").forEach(function(img){
         var r = img.getBoundingClientRect();

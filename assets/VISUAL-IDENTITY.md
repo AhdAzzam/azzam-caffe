@@ -1,272 +1,156 @@
 # AZZAM — Visual Identity
 
-The complete visual identity of **AZZAM**, a coffee brand from Bratislava.
-This file is the single source of truth for how the brand looks, moves and
-speaks. The website (`../index.html`) is built directly from these rules;
-when the site and this file disagree, fix one of them — never let them drift.
+**Brand:** AZZAM Coffee, Bratislava
+**Idea:** Italian espresso discipline meets Arabic cardamom ritual.
+**Tagline in use:** "Espresso discipline with an Arabic soul."
+**Last updated:** 2026-12-31
+**Source of truth:** the design tokens at the top of `index.html` (`:root`). If this file and the site ever disagree, the site tokens win and this file gets updated.
+
+This file lives in `assets/` so it is saved to GitHub together with every image and icon the brand uses.
 
 ---
 
-## 1. Brand idea
+## 1. Logo & mark
 
-- **Name:** AZZAM (always set in capitals in the wordmark).
-- **Descriptor:** Coffee, Bratislava.
-- **Positioning:** a coffee *brand*, not an ordinary café — espresso blends
-  and Arabic cardamom coffee, roasted in small batches, ordered ahead and
-  picked up at the shop.
-- **Character:** refined, classic, quiet luxury. Levantine coffee ritual
-  (cezve, cardamom, the eight-pointed star) meeting Central-European
-  restraint (pale emerald porcelain, deep green, brass, generous space).
-- **Copy rule:** little text, chosen well. Short lines only — never
-  over-explain, never shout. Elegance is the volume.
+- **Wordmark:** `AZZAM` in Cormorant Garamond Bold, letter-spacing `0.22em`, deep green `#0f3527` on light, pale paper `#e2eae0` on dark.
+- **Descriptor under the wordmark:** `COFFEE, BRATISLAVA` in Jost SemiBold, 9.5px, letter-spacing `0.42em`, uppercase, brass `#96702f`.
+- **Mark:** an eight-point star (Levantine geometry) drawn as a thin outline with a solid center dot. Brass on light backgrounds, brass `#c9a45c` on green. On hover in the header it rotates 45°.
+- **Favicon / app icon:** brass eight-point star outline centered on a deep-green `#0f3527` rounded square (corner radius ≈ 22% of the side). File: `assets/favicon.svg`.
+- **Clear space:** keep at least the height of the star mark empty around the lockup. Never stretch, recolor outside the palette, or set the wordmark in another typeface.
+- **Footer signature:** the wordmark set huge (up to 176px) as a brass outline only (`-webkit-text-stroke: 1px rgba(201,164,92,.45)`, transparent fill) on deep green.
 
-## 2. Logo
+## 2. Color palette
 
-The logo is the **eight-pointed star** next to the wordmark.
+Pale emerald porcelain ground (green-grey, deliberately not cream or beige); deep green carries the brand; brass is the accent; wine is used sparingly for the signature/ritual moments.
 
-- Star: an outlined eight-pointed star (two rotated squares' rhythm) with a
-  solid dot at its centre, drawn with rounded line joins.
-  - viewBox `0 0 64 64`
-  - path: `M32 3l4.8 17.2L51 10l-10.2 14.2L58 29l-17.2 4.8L51 48l-14.2-10.2L32 55l-4.8-17.2L13 48l10.2-14.2L6 29l17.2-4.8L13 10l14.2 10.2z`
-  - stroke width `2.2`, centre dot `r=3.2`. The star appears only as the
-    logo (header lockup and favicon), never as scattered decoration.
-- Wordmark: **AZZAM** in Cormorant Garamond 700, letter-spacing `0.22em`,
-  deep green. Beneath it, the descriptor `COFFEE, BRATISLAVA` in Jost 600,
-  `9.5px`, letter-spacing `0.42em`, uppercase, brass.
-- Header lockup: star `40×40px` in brass, `13px` gap, wordmark `30px`.
-  On hover the star rotates `45°` over `0.8s` — the only logo animation.
-- Favicon (`asset-01.svg`): brass star outline (`#c9a45c`, stroke `2.4`) on a
-  deep-green (`#0f3527`) rounded square (`rx=14`).
-- Clear space: keep at least the height of the star empty around the lockup.
-- Never: recolour the star outside the palette, stretch it, add shadows,
-  outlines or effects, or set the wordmark in another typeface.
-
-## 3. Colour palette
-
-Pale emerald porcelain ground (green-grey, deliberately not cream or beige). Deep emerald green is the brand colour;
-brass is the accent; wine is a rare, deliberate punctuation.
-
-| Token | Hex | Role |
+| Token | Hex | Use |
 |---|---|---|
 | `--ground` | `#eef2ec` | Page background, pale emerald porcelain |
-| `--paper` | `#e2eae0` | Soft fills, text on green, photo circle backdrop |
-| `--mist` | `#cfdccf` | Deeper pale green, inactive roast dots |
-| `--green` | `#0f3527` | Primary brand colour: headings, buttons, header text, announcement/marquee bands, theme colour |
-| `--green2` | `#174631` | Green hover / gradient partner |
-| `--green-soft` | `#dbe6d8` | Pale green wash |
-| `--brass` | `#96702f` | Accent: star mark, prices' details, focus ring |
-| `--brass2` | `#c9a45c` | Light brass: rings, glows, cart count, marquee rules |
-| `--wine` | `#6d1f2c` | Product badges only — use sparingly |
+| `--paper` | `#e2eae0` | Panels, text on green, image backdrop |
+| `--mist` | `#cfdccf` | Soft fills, progress tracks, roast dots (off) |
+| `--green` | `#0f3527` | Primary brand color: headings, buttons, header/footer, marquee |
+| `--green2` | `#174631` | Hover / secondary green |
+| `--green-soft` | `#dbe6d8` | Selected states, pickup & shipping info boxes |
+| `--brass` | `#96702f` | Accent: star mark, prices' labels, focus ring |
+| `--brass2` | `#c9a45c` | Light brass on dark, badge fills, marquee rules |
+| `--wine` | `#6d1f2c` | Signature banner background, product badges, errors |
 | `--ink` | `#18261e` | Body text |
 | `--muted` | `#55645a` | Secondary text |
-| `--faint` | `#7e8d80` | Captions, inactive labels |
+| `--faint` | `#7e8d80` | Captions, uppercase micro-labels |
 | `--line` | `#c7d3c4` | Hairline borders |
 | `--card` | `#ffffff` | Card surface |
 
 Rules:
 
-- Backgrounds are the pale emerald ground or paper; never cream or beige.
-  Green appears as bands, buttons and type — never as a full dark page
-  (that was the portfolio's world, not this brand's).
-- Brass is jewellery, not paint: lines, the logo star, small labels.
-  Headings are one solid colour. If brass covers a large area, it is wrong.
-- Wine appears only on product badges (Bestseller / Signature / Coming soon).
-- Text selection: green background, pale paper text.
-- Shadows are green-tinted, never grey:
-  - `--shadow: 0 24px 50px -22px rgba(15,53,39,.35)`
-  - `--shadow-sm: 0 10px 28px -14px rgba(15,53,39,.3)`
+- The site is **light mode only** (`color-scheme: light`) on the pale emerald `--ground`. No cream or beige ground anywhere. Deep green and wine appear as full-bleed sections, never as the page background.
+- Brass is an accent, not a fill for large areas. One brass element per view is usually enough.
+- Text on green is pale paper `#e2eae0`; secondary text on green is `#cfe0d2` / `#a9c2ae`; brass on green is always the light `--brass2`.
 
-## 4. Typography
+### Packaging colorways (coffee bags, 250 g)
 
-Three typefaces, each with one job:
+Matte pouch, centered eight-point star, `AZZAM` in gold serif caps, blend name in small gold caps under it, `250 g` near the base. One color per blend:
 
-| Face | Weights | Job |
+| Blend | Pouch color |
+|---|---|
+| Espresso Blend | Deep green |
+| Arabic Cardamom | Wine / burgundy |
+| Levant House Blend | Sand |
+| Ethiopia Yirgacheffe | Terracotta |
+| Brazil Cerrado | Chocolate brown |
+| Evening Decaf | Near-black |
+| Cold Brew Concentrate (coming soon) | Dark bottle, deep-green label, gold star + wordmark |
+
+## 3. Typography
+
+| Role | Typeface | Notes |
 |---|---|---|
-| **Cormorant Garamond** (serif) | 500, 600, 700 | Display: headings, wordmark, prices, marquee |
-| **Jost** (sans) | 400, 500, 600 | Interface: body text, buttons, labels, navigation |
-| **Amiri** (Arabic serif) | 400 | Arabic words only (e.g. قهوة) as a quiet signature |
+| Display / headings | **Cormorant Garamond** 500–700 | Serif elegance; headlines are one solid colour, no italic accent word |
+| UI / body | **Jost** 400–600 | Geometric sans; body 16.5px, line-height 1.65 |
+| Arabic accents | **Amiri** | Only for short Arabic touches: قهوة عزام, the giant قهوة watermark in the wine banner |
 
-- Headings: Cormorant Garamond 600, line-height `1.08`, deep green,
-  one solid colour throughout. No italic accent word, no gradient text,
-  no eyebrow/kicker line above a heading.
-  - H1: `clamp(52px, 7vw, 92px)`
-  - Section H2: `clamp(38px, 5vw, 58px)`
-- Body: Jost, `16.5px`, line-height `1.65`, ink; secondary text in muted.
-- Buttons/nav/labels: uppercase Jost 600, letter-spacing `0.14–0.18em`,
-  `12.5–14px`.
-- Fallbacks: Georgia for the serif, system sans for Jost.
-- Languages: the site speaks **English and Slovak** (EN/SK switch in the
-  header); Arabic appears only as brand flavour, never as UI.
+Scale & habits:
 
-## 5. Shape language
+- H1 `clamp(52px, 7vw, 92px)`, section H2 `clamp(38px, 5vw, 58px)`, card titles ≈ 30px, all Cormorant SemiBold, line-height ≈ 1.08, color `--green`.
+- Buttons and micro-labels: uppercase, letter-spacing `0.14–0.24em`.
+- Prices in Cormorant Bold with a small uppercase unit under them (`12,90 €` / `250 g`). Euro format uses a comma decimal.
+- Fallbacks: Georgia for serif, system sans for Jost.
 
-Two shapes carry the whole identity:
+## 4. Shapes & layout
 
-1. **The circle** — every product lives in a circle.
-   - Product cards: photo fills a `1:1` circle completely
-     (`border-radius:50%`, `object-fit:cover`, centred `50% 50%`), up to
-     `334px` wide, pale paper backdrop, hairline inset ring, soft green shadow.
-   - The product is **centred in the circle and fills it** — the photograph
-     is composed for the circle (square source, subject in the middle),
-     never a rectangular photo dropped into a round frame with dead space.
-   - Category tiles (Coffee drinks / Fresh juices / Sodas / Coming soon)
-     use the same circular treatment, up to `284px`, label below the circle.
-   - Hero chip thumbnail and cart thumbnails: small circles, same rule.
-   - On hover the photo inside the circle scales to `1.045` over `1.1s`;
-     tiles also lift `-6px`.
-2. **The arch** — hero and story imagery sits in an arch:
-   `border-radius: 999px 999px 26px 26px`, aspect `4/5` (hero) or `4/4.6`
-   (story split), wrapped by a thin brass ring offset `-16px`
-   (`border-radius: 999px 999px 34px 34px`, brass2, 75% opacity).
+- **The circle** is the product shape (see §5).
+- **The arch** (`border-radius: 999px 999px 26px 26px`) frames hero and story photography, with a thin brass outline ring offset 16px outside it.
+- Cards: radius 28px, 1px `--line` border, `--card` surface. Feature/banner/calculator blocks: radius 36px. Buttons, filters, chips, badges: fully rounded pills (999px).
+- Content width 1200px, side padding 28px (20px on phones). Sections breathe: ≈104px top padding on desktop, 76px on mobile.
+- Shadows are soft and green-tinted, never grey/black: `0 24px 50px -22px rgba(15,53,39,.35)` (large), `0 10px 28px -14px rgba(15,53,39,.3)` (small).
+- Grids: products 3-up → 2-up (≤1020px) → 1-up (≤600px); category tiles 4-up → 2-up; on phones a floating deep-green bottom navigation bar replaces the top nav.
 
-Supporting shapes:
+## 5. Imagery — the circle rule
 
-- Cards: `28px` radius, card surface, `1px` line border.
-- Buttons, filters, badges, inputs: full pills (`999px` radius).
-- Roast level: five `7px` dots, brass for filled, mist for empty.
+**Every product and category image is a full circle: the photograph itself fills the entire circle from edge to edge, with the subject centered in it. Never a smaller rectangular picture sitting inside an empty circle, never a blurred filler behind a contained photo, never visible photo edges inside the circle.**
 
-## 6. Photography
+How it is implemented:
 
-- Warm, soft, editorial. Brass cezve, ceramic cups, coffee bags in AZZAM
-  packaging (deep green / sand / brass), beans, pouring and tamping.
-- Product shots are composed square with the product centred, so the circle
-  crop is the composition — bags, drinks, juices and sodas alike.
-- No stock-photo gloss, no people posing, no cluttered backgrounds, no
-  text baked into images except the packaging itself.
-- Coming-soon product photography is slightly desaturated (`saturate(.85)`)
-  with a dashed-brass notify button — the future looks quieter than the now.
+- The image fills the circle (`object-fit: cover`, `object-position: 50% 50%` unless a focal point is set) and is clipped by the circle. On hover the image scales gently to `1.045` inside the circle; the circle itself may lift.
+- Scenic photos (coffee drinks, juices, espresso, cezve) are center-cropped by the circle. If the subject is off-center, a per-product focal point (`pos` in the product data, e.g. Arabic coffee `80% 50%`) keeps it in the middle of the circle.
+- Plain-backdrop product shots (coffee bags, soda cans, the cold-brew bottle) use the square `*-sq.jpg` versions in `assets/`: the original studio backdrop is extended to a square so the whole product stays complete and centered while its own background fills the circle seamlessly. The original portrait files are kept next to them.
+- The same full-bleed circle applies to the small round images: hero product chip, cart thumbnails, and the fly-to-cart animation.
+- Badges (Bestseller / Signature / Coming soon) sit as a small pale pill at the top center of the circle, wine text, uppercase, letter-spacing `0.24em`.
+- Photography style: warm natural light, shallow depth, neutral studio backdrops for packaged goods, real café scenes for drinks. No cold blue light, no pure-white e-commerce cutouts except the soda cans' own backdrop.
 
-## 7. Layout
+Other imagery:
 
-- Content column: max `1200px`, `28px` side padding.
-- Sections breathe: `104px` top padding, section heads max `640px` wide
-  with `56px` below.
-- Header: sticky, ground colour at 88% with `16px` backdrop blur, `74px`
-  bar, soft shadow once scrolled. Announcement band above it: green, pale
-  uppercase text, brass highlight word, written as one plain sentence.
-- Pages: **Home / Shop / Brew / Story**, smooth transitions between them
-  (see Motion). The shop is clearly arranged by category with a photo,
-  price and *Add to cart* on every product; checkout is pickup-from-shop
-  with both payment options — online card and cash at pickup.
-- Breakpoints: `1020px`, `900px`, `600px`. On phones the category circles
-  sit in a two-by-two grid; nothing overflows horizontally, ever.
+- Hero: arched photo of the Espresso Blend bag with brass cezve and cup (`brand-hero.jpg`) with living steam rising from the cup (see §6), a rotating circular text badge ("Azzam Coffee — Bratislava —"), and a floating product chip.
+- Feature section: full-height cezve pouring photo beside deep-green copy.
+- Brew cards and story use rectangular/arch photos — rectangles are for editorial photography, circles are for products.
 
-## 8. Motion
+## 6. Motion — the living background
 
-Movement is decoration with manners — smooth everywhere, never frantic,
-never 3D. The background is alive but quiet.
+The background is never static:
 
-- **Living background** (fixed, behind everything, pointer-events none):
-  - Two soft radial glows — brass top-right, green bottom-left — drifting
-    slowly (`26s` / `32s`, ease-in-out, alternate).
-  - One dashed brass ring rotating counter-clockwise (`95s`).
-- **Easing:** `--ease: cubic-bezier(.22,1,.36,1)` for almost everything;
-  `--spring: cubic-bezier(.34,1.4,.4,1)` for small playful pops
-  (cart count, nav dot, chip button).
-- **Page transitions:** entering page fades up `26px` over `0.7s`;
-  leaving page fades up `-14px` over `0.28s`. Language switch replays a
-  gentler `0.55s` version. Scrolling is smooth (`scroll-behavior:smooth`,
-  `118px` scroll padding for the sticky header).
-- **Reveals:** elements fade up `34px` over `0.95s` when they enter,
-  staggered with per-element delays.
-- **Hero:** headline words rise one by one (`1s`, masked); the arch photo
-  parallaxes gently; a circular rotating badge (`22s` spin) reads
-  “Azzam Coffee — Bratislava —”; the product chip floats (`6s`).
-- **Marquee:** green band, upright Cormorant phrases separated by short
-  brass rules, `30s` linear loop, pauses on hover.
-- **Micro-interactions:** buttons lift `-2px` with shadow, arrows slide
-  `4px`; cards lift and deepen shadow; adding to cart flies the product
-  circle to the cart button and pops the count badge.
-- **Accessibility:** `prefers-reduced-motion` stills the background and
-  transitions. Focus is always visible: `2px` brass outline, `3px` offset.
+- Two large soft radial glows (brass top-right, green bottom-left) drift and breathe on 26s/32s alternate loops.
+- A dashed brass ring rotates slowly (95s).
+- **Background stars are the brand signature, not decoration:** a few small eight-point stars (13–27px) drift and rotate very slowly (72–118s loops) at low opacity (0.12–0.17) in brass. They must stay smaller, slower and fainter than any content — a quiet signature you notice second, never sparkle noise. Fewer of them on phones.
+- **Living steam:** the hero photo's cup carries an animated steam overlay — layered soft white wisps (blurred SVG strokes, `mix-blend-mode: screen`) rising, curling and fading in staggered 5–7s loops, anchored over the cup rim and moving with the photo's parallax. It enhances the steam already in the photograph; the photo itself is never distorted. Subtle and elegant, never a smoke effect.
+- A deep-green marquee under the hero scrolls upright serif phrases separated by short brass rules, pausing on hover.
+- Page changes fade/slide (0.7s), headline words rise one by one, sections reveal on scroll, product cards lift on hover, the add-to-cart image flies into the cart button, and the cart count pops. Brew guides and story values are editorial rows with hairline separators, not card grids.
+- Easing: `--ease: cubic-bezier(.22,1,.36,1)` for most motion, `--spring: cubic-bezier(.34,1.4,.4,1)` for playful pops.
+- `prefers-reduced-motion` disables animation and shows content immediately; the steam overlay is hidden entirely (the photograph's own steam remains) and the signature stars sit still. Motion must always be slow and elegant — nothing bounces hard or flashes.
 
-## 9. Components
+## 7. Components
 
-- **Buttons:** pill, uppercase. Primary = green with pale text; brass =
-  brass with white text; ghost = transparent green outline filling on
-  hover; paper = for use on green bands.
-- **Filters:** pill outline buttons; active = solid green, pale text.
-- **Product card:** circle photo (badge pill centred at its top), name in
-  serif, tasting notes in muted, roast dots for bags, grind choice for
-  bags, price in serif, full-width add-to-cart pill.
-- **Cart:** drawer from the side, circular thumbnails, pickup-only messaging,
-  totals, then checkout with name/email and both payment options
-  (online card / cash at pickup), ending in an order confirmation with
-  order number and receipt. The checkout is a labelled demo until real
-  payment is connected.
-- **Announcement + marquee bands:** green with pale/brass — the brand's
-  two dark moments per page, no more.
+- **Primary button:** deep-green pill, pale uppercase text; hover lightens to `--green2` and lifts 2px; arrow slides right. Variants: brass, ghost (green outline), paper (on dark).
+- **Filters / grind options:** outline pills; selected = deep green fill (filters) or `--green-soft` with green border (grind).
+- **Product card:** white card, full-bleed circle photo, brass category label, serif name, muted tasting notes, roast dots (brass = on), price + green pill add button.
+- **Cart drawer:** pale ground panel sliding from the right, 3-step progress (Cart → Details → Payment), green-soft free-shipping/pickup boxes, round thumbnails, animated success ring.
+- **Announcement bar:** deep green strip, pale uppercase micro-type, brass highlight words: "Order ahead for **pickup at the shop** in Bratislava, roasted in small batches".
+- **Icons:** thin-line (1.9 stroke) outline icons only — shopping bag, logo star, chevron (`assets/chevron.svg`). No emoji as icons, no sparkle glyphs; → is the only decorative glyph.
 
-## 10. Voice
+## 8. Voice & language
 
-- Short, calm, confident. “Order ahead, pick up at the shop.” — not
-  paragraphs of persuasion.
-- Product names are plain and proud: Espresso Blend, Arabic Cardamom,
-  Levant House Blend, Ethiopia Yirgacheffe, Brazil Cerrado, Evening Decaf.
-- Tasting notes are three beats separated by commas:
-  “Green cardamom, cocoa, dates”. Headlines are plain sentences, never
-  dot-separated fragments.
-- Slovak is a full equal language, not an afterthought translation.
+- The shop speaks **English and Slovak** (EN/SK switch in the header); product names stay in English where they are blend names, descriptions translate.
+- Tone: calm, classic, confident. Short sentences. Ritual words (cezve, cardamom, small batches, sealed at its peak) over marketing hype.
+- Service model stated everywhere: **order ahead, pick up at the shop in Bratislava**; drinks are prepared when the customer arrives; pay online or cash at pickup.
+- Arabic appears as a heritage accent (قهوة عزام), never as full UI text.
 
-## 11. Asset inventory
+## 9. Asset inventory (`assets/`)
 
-All imagery lives in this `assets/` folder as separate files, referenced
-from `../index.html` — nothing inlined. The GitHub connector pushes UTF-8
-text only, so photographs are stored as `.svg` files wrapping the original
-JPEG at its exact dimensions; they render as the full photographs.
+- `favicon.svg`, `chevron.svg` — icons.
+- `brand-hero.jpg`, `cezve.jpg`, `beans.jpg`, `espresso.jpg`, `tamping.jpg` — editorial photography.
+- `bag-*.jpg` — coffee bag photos; `bag-*-sq.jpg` — square circle versions used on the site.
+- `drink-*.jpg`, `juice-*.jpg` — coffee drinks and fresh juices (scenic, center-cropped by the circle).
+- `soda-*.jpg` / `soda-*-sq.jpg` — Coca-Cola, Pepsi, Sprite, Fanta cans.
+- `soon-coldbrew.jpg` / `soon-coldbrew-sq.jpg` — future cold-brew concentrate bottle.
+- `VISUAL-IDENTITY.md` — this file.
 
-| File | What it is | Used for |
-|---|---|---|
-| `asset-01.svg` | Favicon — brass star on green | Browser tab |
-| `asset-02.svg` | Brass chevron | Sort select arrow |
-| `asset-03.svg` | Espresso Blend bag, brass cezve, cup | Hero arch, story |
-| `asset-04.svg` | Espresso Blend bag (square, centred) | Hero chip, Espresso Blend product |
-| `asset-05.svg` | Cappuccino | Coffee-drinks tile, Cappuccino product |
-| `asset-06.svg` | Fresh orange juice | Juices tile, Orange Juice product |
-| `asset-07.svg` | Coca-Cola can (square, centred) | Sodas tile, Coca-Cola product |
-| `asset-08.svg` | Cold Brew Concentrate bottle (square) | Coming-soon tile + product |
-| `asset-09.svg` | Arabic coffee poured from cezve | Feature, brew row, Arabic Coffee product |
-| `asset-10.svg` | Freshly roasted beans | Story arch |
-| `asset-11.svg` | Espresso cup with crema | Brew row, Espresso product |
-| `asset-12.svg` | Tamping ground coffee | Brew row |
-| `asset-13.svg` | Arabic Cardamom bag (square) | Arabic Cardamom product |
-| `asset-14.svg` | Levant House Blend bag (square) | Levant House product |
-| `asset-15.svg` | Ethiopia Yirgacheffe bag (square) | Ethiopia product |
-| `asset-16.svg` | Brazil Cerrado bag (square) | Brazil product |
-| `asset-17.svg` | Evening Decaf bag (square) | Evening Decaf product |
-| `asset-18.svg` | Caffè Latte | Latte product |
-| `asset-19.svg` | Iced Latte | Iced Latte product |
-| `asset-20.svg` | Cold Brew | Cold Brew product |
-| `asset-21.svg` | Affogato | Affogato product |
-| `asset-22.svg` | Lemon & Mint | Lemon & Mint product |
-| `asset-23.svg` | Pomegranate Juice | Pomegranate product |
-| `asset-24.svg` | Mango Juice | Mango product |
-| `asset-25.svg` | Pepsi can (square, centred) | Pepsi product |
-| `asset-26.svg` | Sprite can (square, centred) | Sprite product |
-| `asset-27.svg` | Fanta Orange can (square, centred) | Fanta product |
-| `VISUAL-IDENTITY.md` | This file | The identity itself |
+Naming: lowercase, hyphenated, prefixed by category (`bag-`, `drink-`, `juice-`, `soda-`). New product photos follow the same pattern and get a `-sq` square version if the backdrop is plain.
 
-## 12. Do / Don't
+## 10. Do / don't
 
-**Do**
-
-- Keep the pale emerald ground light, the green deep, the brass rare.
-- Centre every product in its circle and let the photo fill the circle.
-- Let the background move slowly; let pages glide.
-- Write less. Headlines are plain sentences in one solid colour.
-
-**Don't**
-
-- No 3D models, no dark orange engineering look, no copying the portfolio.
-- No rectangular product photos, no dead space inside circles, no
-  over-cropped products.
-- No cream or beige ground, no gradient or italic-accent headings, no
-  eyebrow lines, no sparkle/star decoration, no three-card icon rows,
-  no invented statistics, no heavy shadows, no clutter.
-- No invented facts: product names, prices and hours stay drafts until the
-  café confirms them; no street address is shown until it is real.
-
----
-
-*AZZAM — Coffee, Bratislava. Identity as built in `index.html`;
-update this file in the same commit as any visual change.*
+- ✅ Full-bleed circle photos, subject centered, product complete.
+- ✅ Pale emerald ground, deep green structure, brass accents, wine for signature moments.
+- ✅ Cormorant headlines in one solid colour, written as plain sentences; no eyebrow lines above them.
+- ✅ Slow drifting background glows and ring, gentle reveals. Small, slow, faint eight-point stars as the brand signature in the background; living steam over the hero cup.
+- ❌ A rectangular photo floating inside an empty or blurred circle.
+- ❌ Cream or beige grounds, pure white or grey page backgrounds, black shadows, cold/blue photography.
+- ❌ New accent colors, gradient headings, large or fast sparkle/star decoration (the signature stars stay small, slow and faint), three-card icon rows, invented statistics, emoji icons.
+- ❌ Setting the wordmark in another font or recoloring the star outside brass/paper/green.
