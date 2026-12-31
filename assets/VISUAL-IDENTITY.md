@@ -12,43 +12,44 @@ This file lives in `assets/` so it is saved to GitHub together with every image 
 
 ## 1. Logo & mark
 
-- **Wordmark:** `AZZAM` in Cormorant Garamond Bold, letter-spacing `0.22em`, deep green `#0f3527` on light, pale paper `#e2eae0` on dark.
+- **Wordmark:** `AZZAM` in Cormorant Garamond Bold, letter-spacing `0.22em`, espresso brown `#3b2314` on light, warm paper `#f3e9d7` on dark.
 - **Descriptor under the wordmark:** `COFFEE, BRATISLAVA` in Jost SemiBold, 9.5px, letter-spacing `0.42em`, uppercase, brass `#96702f`.
-- **Mark:** an eight-point star (Levantine geometry) drawn as a thin outline with a solid center dot. Brass on light backgrounds, brass `#c9a45c` on green. On hover in the header it rotates 45°.
-- **Favicon / app icon:** brass eight-point star outline centered on a deep-green `#0f3527` rounded square (corner radius ≈ 22% of the side). File: `assets/favicon.svg`.
-- **Clear space:** keep at least the height of the star mark empty around the lockup. Never stretch, recolor outside the palette, or set the wordmark in another typeface.
-- **Footer signature:** the wordmark set huge (up to 176px) as a brass outline only (`-webkit-text-stroke: 1px rgba(201,164,92,.45)`, transparent fill) on deep green.
+- **Mark (adopted 2026-12-31):** an **incomplete coffee ring stain** — the trace a cup leaves on paper. The ring is thick and dark at the bottom, thins and fades toward the top, and breaks open near the top; a small brass droplet sits outside it at lower right, with a fainter speck above. On light backgrounds the ring is espresso brown `#3b2314` with a brass `#a67c3d` droplet; on brown (footer) the ring is warm paper `#f3e9d7` with a light-brass `#c9a45c` droplet. Header size 44px (38px on phones), footer 48px; on hover in the header it lifts slightly. The outline is embedded as an SVG path (`#ring-mark` symbol in `index.html`, variable stroke width baked into the filled path, top fade via a luminance mask), so it renders identically everywhere and stays readable down to favicon size.
+- **Why this mark:** the eight-point star was not accepted as the basis of the identity, and a trial of the Arabic letter ع in the logo was rejected as well. The ring stain won because it is literally coffee's own signature — no generic café symbol, no letterform — and it carries the espresso-brown colorway the owner chose from the color variants. The drifting background decoration became small ring stains and droplets to match (see §6). Product/packaging photography still shows the old star and old colorways; it is unchanged until the bags are reshot with the new mark.
+- **Favicon / app icon:** the ring stain in espresso brown `#3b2314` with its brass droplet, centered on a warm-cream `#f7f0e3` rounded square (corner radius ≈ 22% of the side) — a stain on paper, readable at 16px. Files: `assets/favicon.svg` (master) and `assets/asset-01.svg` (served, cache-busted `?v=5`).
+- **Clear space:** keep at least the height of the ring mark empty around the lockup. Never stretch it, close the gap at the top, even out the thickness, recolor outside the palette, or set the wordmark in another typeface. The imperfection is the identity.
+- **Footer signature:** the wordmark set huge (up to 176px) as a brass outline only (`-webkit-text-stroke: 1px rgba(201,164,92,.45)`, transparent fill) on espresso brown.
 
 ## 2. Color palette
 
-Pale emerald porcelain ground (green-grey, deliberately not cream or beige); deep green carries the brand; brass is the accent; wine is used sparingly for the signature/ritual moments.
+Warm cream ground — paper under a coffee cup; espresso brown carries the brand; brass is a small accent only; roasted chestnut is used sparingly for the signature/ritual moments.
 
 | Token | Hex | Use |
 |---|---|---|
-| `--ground` | `#eef2ec` | Page background, pale emerald porcelain |
-| `--paper` | `#e2eae0` | Panels, text on green, image backdrop |
-| `--mist` | `#cfdccf` | Soft fills, progress tracks, roast dots (off) |
-| `--green` | `#0f3527` | Primary brand color: headings, buttons, header/footer, marquee |
-| `--green2` | `#174631` | Hover / secondary green |
-| `--green-soft` | `#dbe6d8` | Selected states, pickup & shipping info boxes |
-| `--brass` | `#96702f` | Accent: star mark, prices' labels, focus ring |
+| `--ground` | `#f7f0e3` | Page background, warm cream |
+| `--paper` | `#f3e9d7` | Panels, text on brown, image backdrop |
+| `--mist` | `#e3d2b8` | Soft fills, progress tracks, roast dots (off) |
+| `--brown` | `#3b2314` | Primary brand color: headings, buttons, header/footer, marquee, ring-stain mark |
+| `--brown2` | `#54331e` | Hover / secondary brown |
+| `--brown-soft` | `#eadfc9` | Selected states, pickup & shipping info boxes |
+| `--brass` | `#96702f` | Small accent only: droplet in the mark, some background stains, price labels, focus ring |
 | `--brass2` | `#c9a45c` | Light brass on dark, badge fills, marquee rules |
-| `--wine` | `#6d1f2c` | Signature banner background, product badges, errors |
-| `--ink` | `#18261e` | Body text |
-| `--muted` | `#55645a` | Secondary text |
-| `--faint` | `#7e8d80` | Captions, uppercase micro-labels |
-| `--line` | `#c7d3c4` | Hairline borders |
-| `--card` | `#ffffff` | Card surface |
+| `--wine` | `#5c2a1a` | Roasted chestnut: signature banner background, product badges, errors |
+| `--ink` | `#2b1a10` | Body text |
+| `--muted` | `#6f5847` | Secondary text |
+| `--faint` | `#8a6f5a` | Captions, uppercase micro-labels |
+| `--line` | `#ddcbb0` | Hairline borders |
+| `--card` | `#fffaf1` | Card surface, warm white |
 
 Rules:
 
-- The site is **light mode only** (`color-scheme: light`) on the pale emerald `--ground`. No cream or beige ground anywhere. Deep green and wine appear as full-bleed sections, never as the page background.
-- Brass is an accent, not a fill for large areas. One brass element per view is usually enough.
-- Text on green is pale paper `#e2eae0`; secondary text on green is `#cfe0d2` / `#a9c2ae`; brass on green is always the light `--brass2`.
+- The site is **light mode only** (`color-scheme: light`) on the warm-cream `--ground` — the paper the ring stain sits on. Espresso brown and roasted chestnut appear as full-bleed sections, never as the page background. No emerald/green anywhere in the interface; green survives only inside product photography until it is reshot.
+- Brass is a small accent, not a fill for large areas: the droplet, a few background stains, hairlines and micro-labels. One brass element per view is usually enough.
+- Text on brown is warm paper `#f3e9d7`; secondary text on brown is `#e8d5b8` / `#cdb091`; brass on brown is always the light `--brass2`.
 
 ### Packaging colorways (coffee bags, 250 g)
 
-Matte pouch, centered eight-point star, `AZZAM` in gold serif caps, blend name in small gold caps under it, `250 g` near the base. One color per blend:
+Current photography (pending reshoot with the ring-stain mark): matte pouch, centered eight-point star, `AZZAM` in gold serif caps, blend name in small gold caps under it, `250 g` near the base. One color per blend:
 
 | Blend | Pouch color |
 |---|---|
@@ -66,11 +67,11 @@ Matte pouch, centered eight-point star, `AZZAM` in gold serif caps, blend name i
 |---|---|---|
 | Display / headings | **Cormorant Garamond** 500–700 | Serif elegance; headlines are one solid colour, no italic accent word |
 | UI / body | **Jost** 400–600 | Geometric sans; body 16.5px, line-height 1.65 |
-| Arabic accents | **Amiri** | Only for short Arabic touches: قهوة عزام, the giant قهوة watermark in the wine banner |
+| Arabic accents | **Amiri** | Only for short Arabic touches: قهوة عزام, the giant قهوة watermark in the roasted-chestnut banner |
 
 Scale & habits:
 
-- H1 `clamp(52px, 7vw, 92px)`, section H2 `clamp(38px, 5vw, 58px)`, card titles ≈ 30px, all Cormorant SemiBold, line-height ≈ 1.08, color `--green`.
+- H1 `clamp(52px, 7vw, 92px)`, section H2 `clamp(38px, 5vw, 58px)`, card titles ≈ 30px, all Cormorant SemiBold, line-height ≈ 1.08, color `--brown`.
 - Buttons and micro-labels: uppercase, letter-spacing `0.14–0.24em`.
 - Prices in Cormorant Bold with a small uppercase unit under them (`12,90 €` / `250 g`). Euro format uses a comma decimal.
 - Fallbacks: Georgia for serif, system sans for Jost.
@@ -81,8 +82,8 @@ Scale & habits:
 - **The arch** (`border-radius: 999px 999px 26px 26px`) frames hero and story photography, with a thin brass outline ring offset 16px outside it.
 - Cards: radius 28px, 1px `--line` border, `--card` surface. Feature/banner/calculator blocks: radius 36px. Buttons, filters, chips, badges: fully rounded pills (999px).
 - Content width 1200px, side padding 28px (20px on phones). Sections breathe: ≈104px top padding on desktop, 76px on mobile.
-- Shadows are soft and green-tinted, never grey/black: `0 24px 50px -22px rgba(15,53,39,.35)` (large), `0 10px 28px -14px rgba(15,53,39,.3)` (small).
-- Grids: products 3-up → 2-up (≤1020px) → 1-up (≤600px); category tiles 4-up → 2-up; on phones a floating deep-green bottom navigation bar replaces the top nav.
+- Shadows are soft and brown-tinted, never grey/black: `0 24px 50px -22px rgba(59,35,20,.35)` (large), `0 10px 28px -14px rgba(59,35,20,.3)` (small).
+- Grids: products 3-up → 2-up (≤1020px) → 1-up (≤600px); category tiles 4-up → 2-up; on phones a floating espresso-brown bottom navigation bar replaces the top nav.
 
 ## 5. Imagery — the circle rule
 
@@ -94,36 +95,36 @@ How it is implemented:
 - Scenic photos (coffee drinks, juices, espresso, cezve) are center-cropped by the circle. If the subject is off-center, a per-product focal point (`pos` in the product data, e.g. Arabic coffee `80% 50%`) keeps it in the middle of the circle.
 - Plain-backdrop product shots (coffee bags, soda cans, the cold-brew bottle) use square versions (the `*-sq.jpg` masters in `assets/`, served as the numbered SVG wrappers listed in §9): the original studio backdrop is extended to a square so the whole product stays complete and centered while its own background fills the circle seamlessly. The original portrait files are kept next to them.
 - The same full-bleed circle applies to the small round images: hero product chip, cart thumbnails, and the fly-to-cart animation.
-- Badges (Bestseller / Signature / Coming soon) sit as a small pale pill at the top center of the circle, wine text, uppercase, letter-spacing `0.24em`.
+- Badges (Bestseller / Signature / Coming soon) sit as a small pale pill at the top center of the circle, roasted-chestnut text, uppercase, letter-spacing `0.24em`.
 - Photography style: warm natural light, shallow depth, neutral studio backdrops for packaged goods, real café scenes for drinks. No cold blue light, no pure-white e-commerce cutouts except the soda cans' own backdrop.
 
 Other imagery:
 
 - Hero: arched photo of the Espresso Blend bag with brass cezve and cup (`assets/asset-03.svg`, master `brand-hero.jpg`) with living steam rising from the cup (see §6), a rotating circular text badge ("Azzam Coffee — Bratislava —"), and a floating product chip.
-- Feature section: full-height cezve pouring photo beside deep-green copy.
+- Feature section: full-height cezve pouring photo beside espresso-brown copy.
 - Brew cards and story use rectangular/arch photos — rectangles are for editorial photography, circles are for products.
 
 ## 6. Motion — the living background
 
 The background is never static:
 
-- Two large soft radial glows (brass top-right, green bottom-left) drift and breathe on 26s/32s alternate loops.
+- Two large soft radial glows (brass top-right, espresso brown bottom-left) drift and breathe on 26s/32s alternate loops.
 - A dashed brass ring rotates slowly (95s).
-- **Background stars are the brand signature, not decoration:** about twenty eight-point stars (14–37px) spread across the whole background, each drifting on its own path (±20–36px) and rotating a full turn on staggered 25–46s loops at soft brass opacity (0.24–0.36) with a gentle twinkle — the movement is clearly visible against the pale emerald ground, including on phones (14 of them there), yet stays calm and elegant, never sparkle noise.
+- **Background ring stains:** about twenty small incomplete ring stains and droplet clusters (roughly 18–48px) spread across the whole background in espresso brown with brass every third one, each drifting on its own path (±20–36px) and rotating a full turn on staggered 25–46s loops at soft opacity (about 0.17–0.26) with a gentle fade — the movement is clearly visible against the warm-cream ground, including on phones (14 of them there), yet stays calm and elegant, like faint traces of cups past, never sparkle noise.
 - **Living steam:** the hero photo's cup carries an animated steam overlay — layered soft white wisps (blurred SVG strokes, `mix-blend-mode: screen`) rising, curling and fading in staggered 5–7s loops, anchored over the cup rim and moving with the photo's parallax. The photograph itself carries no steam (the original baked-in steam was removed from `brand-hero.jpg` / `asset-03.svg`), so the animated wisps are the only steam — never a frozen wisp under a moving one. Subtle and elegant, never a smoke effect.
-- A deep-green marquee under the hero scrolls upright serif phrases separated by short brass rules, pausing on hover.
+- An espresso-brown marquee under the hero scrolls upright serif phrases separated by short brass rules, pausing on hover.
 - Page changes fade/slide (0.7s), headline words rise one by one, sections reveal on scroll, product cards lift on hover, the add-to-cart image flies into the cart button, and the cart count pops. Brew guides and story values are editorial rows with hairline separators, not card grids.
 - Easing: `--ease: cubic-bezier(.22,1,.36,1)` for most motion, `--spring: cubic-bezier(.34,1.4,.4,1)` for playful pops.
-- `prefers-reduced-motion` disables animation and shows content immediately; the steam overlay is hidden entirely (the photograph has no steam of its own, so the cup simply sits still) and the signature stars sit still. Motion must always be slow and elegant — nothing bounces hard or flashes.
+- `prefers-reduced-motion` disables animation and shows content immediately; the steam overlay is hidden entirely (the photograph has no steam of its own, so the cup simply sits still) and the background ring stains sit still. Motion must always be slow and elegant — nothing bounces hard or flashes.
 
 ## 7. Components
 
-- **Primary button:** deep-green pill, pale uppercase text; hover lightens to `--green2` and lifts 2px; arrow slides right. Variants: brass, ghost (green outline), paper (on dark).
-- **Filters / grind options:** outline pills; selected = deep green fill (filters) or `--green-soft` with green border (grind).
-- **Product card:** white card, full-bleed circle photo, brass category label, serif name, muted tasting notes, roast dots (brass = on), price + green pill add button.
-- **Cart drawer:** pale ground panel sliding from the right, 3-step progress (Cart → Details → Payment), green-soft free-shipping/pickup boxes, round thumbnails, animated success ring.
-- **Announcement bar:** deep green strip, pale uppercase micro-type, brass highlight words: "Order ahead for **pickup at the shop** in Bratislava, roasted in small batches".
-- **Icons:** thin-line (1.9 stroke) outline icons only — shopping bag, logo star, chevron (`assets/asset-02.svg`). No emoji as icons, no sparkle glyphs; → is the only decorative glyph.
+- **Primary button:** espresso-brown pill, warm-paper uppercase text; hover lightens to `--brown2` and lifts 2px; arrow slides right. Variants: brass, ghost (brown outline), paper (on dark).
+- **Filters / grind options:** outline pills; selected = espresso-brown fill (filters) or `--brown-soft` with brown border (grind).
+- **Product card:** white card, full-bleed circle photo, brass category label, serif name, muted tasting notes, roast dots (brass = on), price + brown pill add button.
+- **Cart drawer:** pale ground panel sliding from the right, 3-step progress (Cart → Details → Payment), brown-soft free-shipping/pickup boxes, round thumbnails, animated success ring.
+- **Announcement bar:** espresso-brown strip, warm-paper uppercase micro-type, brass highlight words: "Order ahead for **pickup at the shop** in Bratislava, roasted in small batches".
+- **Icons:** thin-line (1.9 stroke) outline icons only — shopping bag, chevron (`assets/asset-02.svg`); the ring-stain logo mark is the one solid-fill exception. No emoji as icons, no sparkle glyphs; → is the only decorative glyph.
 
 ## 8. Voice & language
 
@@ -138,7 +139,7 @@ The background is never static:
 
 | Served file | Master | Subject |
 | --- | --- | --- |
-| `asset-01.svg` | `favicon.svg` | Favicon (logo star) |
+| `asset-01.svg` | `favicon.svg` | Favicon (brown ring stain on warm cream) |
 | `asset-02.svg` | `chevron.svg` | Sort-select chevron |
 | `asset-03.svg` | `brand-hero.jpg` | Hero / story arch photo |
 | `asset-04.svg` | `bag-espresso-sq.jpg` | Espresso Blend bag |
@@ -171,10 +172,10 @@ Master naming: lowercase, hyphenated, prefixed by category (`bag-`, `drink-`, `j
 ## 10. Do / don't
 
 - ✅ Full-bleed circle photos, subject centered, product complete.
-- ✅ Pale emerald ground, deep green structure, brass accents, wine for signature moments.
+- ✅ Warm-cream ground, espresso-brown structure, brass as a small accent, roasted chestnut for signature moments.
 - ✅ Cormorant headlines in one solid colour, written as plain sentences; no eyebrow lines above them.
-- ✅ Slow drifting background glows and ring, gentle reveals. Plentiful soft eight-point stars drifting and rotating across the whole background as the brand signature; living steam over the hero cup, with no static steam baked into the photo.
+- ✅ Slow drifting background glows and ring, gentle reveals. Plentiful soft ring stains and droplets in brown and brass drifting and rotating across the whole background — the same mark as the logo, at whisper opacity; living steam over the hero cup, with no static steam baked into the photo.
 - ❌ A rectangular photo floating inside an empty or blurred circle.
-- ❌ Cream or beige grounds, pure white or grey page backgrounds, black shadows, cold/blue photography.
-- ❌ New accent colors, gradient headings, large or fast sparkle/star decoration (the signature stars stay soft brass and move calmly, however many there are), three-card icon rows, invented statistics, emoji icons.
-- ❌ Setting the wordmark in another font or recoloring the star outside brass/paper/green.
+- ❌ Emerald/green interface colors (the old identity), pure white or grey page backgrounds, black shadows, cold/blue photography.
+- ❌ New accent colors, gradient headings, large or fast sparkle/star decoration (the background stains stay soft brown/brass and move calmly, however many there are), three-card icon rows, invented statistics, emoji icons.
+- ❌ Setting the wordmark in another font, closing the ring stain's gap, evening out its thickness, or recoloring it outside espresso brown / warm paper with its brass droplet.
