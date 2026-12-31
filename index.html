@@ -10,15 +10,15 @@
 <title>AZZAM — Coffee Brand, Bratislava</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Jost:wght@400;500;600&family=Amiri:ital@0;1&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Jost:wght@400;500;600&family=Amiri&display=swap" rel="stylesheet">
 <style>
 :root{
   color-scheme:light;
-  --porcelain:#f7f2e9; --cream:#efe6d6; --cream2:#e7dbc4;
-  --green:#0f3527; --green2:#174631; --green-soft:#e3ead9;
-  --brass:#a87f42; --brass2:#c9a45c; --wine:#6d1f2c;
-  --ink:#1e2b24; --muted:#66705f; --faint:#97a08d;
-  --line:#ddd2bc; --card:#fffdf8;
+  --ground:#eef2ec; --paper:#e2eae0; --mist:#cfdccf;
+  --green:#0f3527; --green2:#174631; --green-soft:#dbe6d8;
+  --brass:#96702f; --brass2:#c9a45c; --wine:#6d1f2c;
+  --ink:#18261e; --muted:#55645a; --faint:#7e8d80;
+  --line:#c7d3c4; --card:#ffffff;
   --serif:"Cormorant Garamond",Georgia,serif;
   --sans:"Jost",-apple-system,"Segoe UI",sans-serif;
   --arabic:"Amiri",serif;
@@ -29,29 +29,26 @@
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth;scroll-padding-top:118px;overflow-x:clip}
-body{background:var(--porcelain);color:var(--ink);font-family:var(--sans);font-size:16.5px;line-height:1.65;-webkit-font-smoothing:antialiased;overflow-x:clip}
+body{background:var(--ground);color:var(--ink);font-family:var(--sans);font-size:16.5px;line-height:1.65;-webkit-font-smoothing:antialiased;overflow-x:clip}
 body.locked{overflow:hidden}
-::selection{background:var(--green);color:var(--cream)}
+::selection{background:var(--green);color:var(--paper)}
 a{color:inherit;text-decoration:none}
 img,svg{display:block}
 button{font-family:inherit;cursor:pointer}
 :focus-visible{outline:2px solid var(--brass);outline-offset:3px;border-radius:6px}
 .wrap{max-width:1200px;margin:0 auto;padding:0 28px}
 h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.08;color:var(--green)}
-h1 em,h2 em{font-style:italic;color:var(--brass);font-weight:500}
-.eyebrow{display:inline-flex;align-items:center;gap:12px;font-size:12px;font-weight:600;letter-spacing:.3em;text-transform:uppercase;color:var(--brass)}
-.eyebrow::before,.eyebrow.center::after{content:"";width:34px;height:1px;background:var(--brass2)}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:15px 32px;border-radius:999px;border:1px solid var(--green);background:var(--green);color:var(--cream);font-size:14px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;transition:background .35s,color .35s,transform .35s var(--ease),box-shadow .35s;will-change:transform}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:15px 32px;border-radius:999px;border:1px solid var(--green);background:var(--green);color:var(--paper);font-size:14px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;transition:background .35s,color .35s,transform .35s var(--ease),box-shadow .35s;will-change:transform}
 .btn:hover{background:var(--green2);transform:translateY(-2px);box-shadow:var(--shadow-sm)}
 .btn:active{transform:translateY(0) scale(.98)}
 .btn .arr{transition:transform .35s var(--ease)}
 .btn:hover .arr{transform:translateX(4px)}
-.btn-brass{background:var(--brass);border-color:var(--brass);color:#fff8ea}
+.btn-brass{background:var(--brass);border-color:var(--brass);color:#ffffff}
 .btn-brass:hover{background:var(--brass2)}
 .btn-ghost{background:transparent;color:var(--green)}
-.btn-ghost:hover{background:var(--green);color:var(--cream)}
-.btn-cream{background:var(--cream);border-color:var(--cream);color:var(--green)}
-.btn-cream:hover{background:#fff;color:var(--green)}
+.btn-ghost:hover{background:var(--green);color:var(--paper)}
+.btn-paper{background:var(--paper);border-color:var(--paper);color:var(--green)}
+.btn-paper:hover{background:#fff;color:var(--green)}
 .reveal{opacity:0;transform:translateY(34px);transition:opacity .95s var(--ease),transform .95s var(--ease);transition-delay:var(--d,0s)}
 .reveal.in{opacity:1;transform:none}
 
@@ -62,22 +59,17 @@ h1 em,h2 em{font-style:italic;color:var(--brass);font-weight:500}
 .bg-motion::after{width:58vmax;height:58vmax;bottom:-30vmax;left:-18vmax;background:radial-gradient(circle,rgba(23,70,49,.17),rgba(23,70,49,0) 66%);animation:bgDriftB 32s ease-in-out infinite alternate}
 @keyframes bgDriftA{from{transform:translate(0,0) scale(1)}to{transform:translate(-9vmax,7vmax) scale(1.14)}}
 @keyframes bgDriftB{from{transform:translate(0,0) scale(1.1)}to{transform:translate(8vmax,-8vmax) scale(.94)}}
-.bg-star{position:absolute;color:var(--brass);will-change:transform}
-.bg-star.s1{width:620px;height:620px;top:-220px;right:-180px;opacity:.38;animation:bgSpin 110s linear infinite}
-.bg-star.s2{width:450px;height:450px;left:-170px;bottom:-180px;color:var(--green);opacity:.24;animation:bgSpinRev 140s linear infinite}
-.bg-ring{position:absolute;width:540px;height:540px;left:-250px;top:36%;border:1px dashed rgba(168,127,66,.38);border-radius:50%;animation:bgSpinRev 95s linear infinite;will-change:transform}
+.bg-ring{position:absolute;width:540px;height:540px;left:-250px;top:36%;border:1px dashed rgba(150,112,47,.38);border-radius:50%;animation:bgSpinRev 95s linear infinite;will-change:transform}
 @keyframes bgSpin{to{transform:rotate(360deg)}}
 @keyframes bgSpinRev{to{transform:rotate(-360deg)}}
 @media (max-width:600px){
-  .bg-star.s1{width:420px;height:420px;top:-160px;right:-150px}
-  .bg-star.s2{width:320px;height:320px;left:-130px;bottom:-130px}
   .bg-ring{width:380px;height:380px;left:-190px}
 }
 
 /* ---------- announcement + header ---------- */
-.announce{background:var(--green);color:var(--cream);text-align:center;font-size:12.5px;letter-spacing:.22em;text-transform:uppercase;padding:9px 16px}
+.announce{background:var(--green);color:var(--paper);text-align:center;font-size:12.5px;letter-spacing:.22em;text-transform:uppercase;padding:9px 16px}
 .announce b{color:var(--brass2);font-weight:600}
-header{position:sticky;top:0;z-index:100;background:color-mix(in srgb,var(--porcelain) 88%,transparent);backdrop-filter:blur(16px);transition:box-shadow .4s,background .4s}
+header{position:sticky;top:0;z-index:100;background:color-mix(in srgb,var(--ground) 88%,transparent);backdrop-filter:blur(16px);transition:box-shadow .4s,background .4s}
 header.scrolled{box-shadow:0 14px 34px -22px rgba(15,53,39,.45)}
 .bar{display:flex;align-items:center;gap:26px;height:74px}
 .brand{display:flex;align-items:center;gap:13px;margin-right:auto}
@@ -95,7 +87,7 @@ nav.main a.active::after{transform:translateX(-50%) scale(1)}
 .lang-switch{display:flex;gap:2px}
 .lang-btn{appearance:none;border:none;background:transparent;padding:8px 7px;font-size:12.5px;font-weight:600;letter-spacing:.14em;color:var(--faint);transition:color .3s}
 .lang-btn.on{color:var(--green);text-decoration:underline;text-underline-offset:5px;text-decoration-color:var(--brass)}
-.cart-btn{position:relative;display:inline-flex;align-items:center;gap:10px;height:46px;padding:0 22px;border-radius:999px;border:1px solid var(--green);background:var(--green);color:var(--cream);font-size:13px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;transition:background .3s,transform .3s var(--ease)}
+.cart-btn{position:relative;display:inline-flex;align-items:center;gap:10px;height:46px;padding:0 22px;border-radius:999px;border:1px solid var(--green);background:var(--green);color:var(--paper);font-size:13px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;transition:background .3s,transform .3s var(--ease)}
 .cart-btn:hover{background:var(--green2);transform:translateY(-1px)}
 .cart-btn svg{width:17px;height:17px}
 .cart-count{min-width:21px;height:21px;padding:0 5px;border-radius:999px;background:var(--brass2);color:var(--green);display:grid;place-items:center;font-size:11.5px;font-weight:700;transform:scale(0);transition:transform .45s var(--spring)}
@@ -113,7 +105,7 @@ main.lang-anim{animation:pageIn .55s var(--ease) both}
 section{padding:104px 0 10px}
 .sec-head{max-width:640px;margin-bottom:56px}
 .sec-head.center{margin-left:auto;margin-right:auto;text-align:center}
-.sec-head h2{font-size:clamp(38px,5vw,58px);margin:18px 0 14px}
+.sec-head h2{font-size:clamp(38px,5vw,58px);margin:0 0 14px}
 .sec-head p{color:var(--muted);font-size:17px}
 
 /* ---------- hero ---------- */
@@ -122,36 +114,33 @@ section{padding:104px 0 10px}
   radial-gradient(560px 380px at 88% 8%,rgba(201,164,92,.2),transparent 65%),
   radial-gradient(480px 420px at -6% 88%,rgba(23,70,49,.12),transparent 65%)}
 .hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:70px;align-items:center;position:relative}
-.hero h1{font-size:clamp(52px,7vw,92px);margin:26px 0 24px;letter-spacing:.005em}
+.hero h1{font-size:clamp(52px,7vw,92px);margin:0 0 24px;letter-spacing:.005em}
 .hero h1 .w{display:inline-block;overflow:hidden;vertical-align:bottom;padding-bottom:.1em;margin-bottom:-.1em}
 .hero h1 .w>span{display:inline-block;animation:wordUp 1s var(--ease) both;animation-delay:var(--wd,0s)}
 @keyframes wordUp{from{transform:translateY(112%)}to{transform:none}}
 .hero .lede{font-size:19px;color:var(--muted);max-width:30em}
 .hero .lede b{color:var(--green);font-weight:600}
 .hero-actions{display:flex;gap:14px;flex-wrap:wrap;margin-top:40px}
-.hero-proof{display:flex;gap:38px;flex-wrap:wrap;margin-top:52px;padding-top:30px;border-top:1px solid var(--line)}
-.hero-proof div b{font-family:var(--serif);font-size:30px;font-weight:700;color:var(--green);display:block;line-height:1.1}
-.hero-proof div span{font-size:11.5px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--faint)}
 .hero-visual{position:relative;justify-self:center;width:min(470px,100%)}
 .arch{border-radius:999px 999px 26px 26px;overflow:hidden;box-shadow:var(--shadow);position:relative}
 .arch img{width:100%;height:100%;object-fit:cover;transform:scale(1.06);will-change:transform}
 .hero-visual .arch{aspect-ratio:4/5}
 .arch-ring{position:absolute;inset:-16px;border:1px solid var(--brass2);border-radius:999px 999px 34px 34px;pointer-events:none;opacity:.75}
 .hero-chip{position:absolute;left:-58px;bottom:56px;display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:12px 18px 12px 12px;box-shadow:var(--shadow-sm);animation:floaty 6s ease-in-out infinite}
-.hero-chip img{width:58px;height:58px;object-fit:cover;object-position:50% 50%;background:var(--cream);border-radius:50%}
+.hero-chip img{width:58px;height:58px;object-fit:cover;object-position:50% 50%;background:var(--paper);border-radius:50%}
 .hero-chip b{font-family:var(--serif);font-size:19px;color:var(--green);display:block;line-height:1.15}
 .hero-chip span{font-size:13px;color:var(--muted)}
-.hero-chip button{appearance:none;border:none;width:38px;height:38px;border-radius:50%;background:var(--green);color:var(--cream);font-size:20px;line-height:1;display:grid;place-items:center;transition:background .3s,transform .3s var(--spring)}
+.hero-chip button{appearance:none;border:none;width:38px;height:38px;border-radius:50%;background:var(--green);color:var(--paper);font-size:20px;line-height:1;display:grid;place-items:center;transition:background .3s,transform .3s var(--spring)}
 .hero-chip button:hover{background:var(--brass);transform:scale(1.12) rotate(90deg)}
-.hero-badge{position:absolute;right:14px;top:26px;width:104px;height:104px;background:color-mix(in srgb,var(--porcelain) 88%,transparent);backdrop-filter:blur(6px);border-radius:50%;animation:spinSlow 22s linear infinite}
+.hero-badge{position:absolute;right:14px;top:26px;width:104px;height:104px;background:color-mix(in srgb,var(--ground) 88%,transparent);backdrop-filter:blur(6px);border-radius:50%;animation:spinSlow 22s linear infinite}
 .hero-badge text{font-size:11.5px;font-weight:600;letter-spacing:.3em;fill:var(--green);text-transform:uppercase;font-family:var(--sans)}
 @keyframes spinSlow{to{transform:rotate(360deg)}}
 @keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
-.marquee{margin-top:84px;background:var(--green);color:var(--cream);overflow:hidden;padding:18px 0;position:relative}
+.marquee{margin-top:84px;background:var(--green);color:var(--paper);overflow:hidden;padding:18px 0;position:relative}
 .marquee-track{display:flex;gap:0;width:max-content;animation:marquee 30s linear infinite}
 .marquee:hover .marquee-track{animation-play-state:paused}
-.marquee-track span{display:inline-flex;align-items:center;gap:34px;padding-right:34px;font-family:var(--serif);font-size:21px;font-style:italic;white-space:nowrap}
-.marquee-track i{color:var(--brass2);font-style:normal;font-size:14px}
+.marquee-track span{display:inline-flex;align-items:center;gap:34px;padding-right:34px;font-family:var(--serif);font-size:21px;white-space:nowrap}
+.marquee-track i{width:30px;height:1px;background:var(--brass2);flex:none}
 @keyframes marquee{to{transform:translateX(-50%)}}
 
 /* ---------- products ---------- */
@@ -159,24 +148,24 @@ section{padding:104px 0 10px}
 .filters{display:flex;flex-wrap:wrap;gap:8px}
 .filters button{appearance:none;border:1px solid var(--line);background:transparent;border-radius:999px;padding:11px 22px;font-size:12.5px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);transition:all .35s var(--ease)}
 .filters button:hover{border-color:var(--brass);color:var(--green);transform:translateY(-1px)}
-.filters button[aria-selected="true"]{background:var(--green);border-color:var(--green);color:var(--cream)}
+.filters button[aria-selected="true"]{background:var(--green);border-color:var(--green);color:var(--paper)}
 .sort-wrap{display:flex;align-items:center;gap:12px;font-size:12.5px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--faint)}
 .sort-wrap select{appearance:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:11px 38px 11px 20px;font-family:var(--sans);font-size:13.5px;font-weight:500;color:var(--green);cursor:pointer;background-image:url("assets/asset-02.svg");background-repeat:no-repeat;background-position:right 16px center}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:30px}
 .product{background:var(--card);border:1px solid var(--line);border-radius:28px;padding:18px 18px 24px;display:flex;flex-direction:column;transition:transform .5s var(--ease),box-shadow .5s var(--ease),border-color .5s;animation:cardIn .8s var(--ease) both;animation-delay:var(--d,0s)}
-.product:hover{transform:translateY(-8px);box-shadow:var(--shadow);border-color:var(--cream2)}
+.product:hover{transform:translateY(-8px);box-shadow:var(--shadow);border-color:var(--mist)}
 @keyframes cardIn{from{opacity:0;transform:translateY(34px)}to{opacity:1;transform:none}}
-.p-photo{position:relative;width:min(94%,334px);margin:2px auto 0;border-radius:50%;overflow:hidden;aspect-ratio:1/1;background:var(--cream);box-shadow:inset 0 0 0 1px var(--line),0 22px 38px -26px rgba(15,53,39,.5)}
+.p-photo{position:relative;width:min(94%,334px);margin:2px auto 0;border-radius:50%;overflow:hidden;aspect-ratio:1/1;background:var(--paper);box-shadow:inset 0 0 0 1px var(--line),0 22px 38px -26px rgba(15,53,39,.5)}
 .p-photo img.p-main{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%;transition:transform 1.1s var(--ease)}
 .product:hover .p-photo img.p-main{transform:scale(1.045)}
-.p-badge{position:absolute;z-index:2;top:9px;left:50%;transform:translateX(-50%);background:color-mix(in srgb,var(--porcelain) 92%,transparent);backdrop-filter:blur(6px);color:var(--wine);font-size:10.5px;font-weight:700;letter-spacing:.24em;text-transform:uppercase;padding:7px 15px;border-radius:999px;white-space:nowrap}
+.p-badge{position:absolute;z-index:2;top:9px;left:50%;transform:translateX(-50%);background:color-mix(in srgb,var(--ground) 92%,transparent);backdrop-filter:blur(6px);color:var(--wine);font-size:10.5px;font-weight:700;letter-spacing:.24em;text-transform:uppercase;padding:7px 15px;border-radius:999px;white-space:nowrap}
 .p-body{padding:24px 8px 0;display:flex;flex-direction:column;flex:1}
 .p-cat{font-size:11px;font-weight:700;letter-spacing:.28em;text-transform:uppercase;color:var(--brass)}
 .p-name{font-size:30px;margin:7px 0 6px}
 .p-notes{color:var(--muted);font-size:15px}
 .p-meta{display:flex;align-items:center;gap:16px;margin:16px 0 4px;font-size:12.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
 .roast{display:inline-flex;gap:4px;align-items:center}
-.roast i{width:7px;height:7px;border-radius:50%;background:var(--cream2)}
+.roast i{width:7px;height:7px;border-radius:50%;background:var(--mist)}
 .roast i.on{background:var(--brass)}
 .grinds{display:flex;gap:7px;flex-wrap:wrap;margin:18px 0 22px}
 .grinds button{appearance:none;border:1px solid var(--line);background:transparent;border-radius:999px;padding:8px 15px;font-size:12px;font-weight:600;letter-spacing:.08em;color:var(--muted);transition:all .3s var(--ease)}
@@ -185,7 +174,7 @@ section{padding:104px 0 10px}
 .p-foot{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:auto;padding-top:20px;border-top:1px solid var(--line)}
 .p-price{font-family:var(--serif);font-size:29px;font-weight:700;color:var(--green);line-height:1}
 .p-price small{display:block;font-family:var(--sans);font-size:11px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--faint);margin-top:5px}
-.add-btn{appearance:none;border:none;border-radius:999px;background:var(--green);color:var(--cream);padding:14px 26px;font-size:12.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;display:inline-flex;align-items:center;gap:9px;transition:background .35s,transform .35s var(--spring)}
+.add-btn{appearance:none;border:none;border-radius:999px;background:var(--green);color:var(--paper);padding:14px 26px;font-size:12.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;display:inline-flex;align-items:center;gap:9px;transition:background .35s,transform .35s var(--spring)}
 .add-btn:hover{background:var(--brass);transform:translateY(-2px)}
 .add-btn:active{transform:scale(.96)}
 .add-btn.added{background:var(--brass)}
@@ -197,7 +186,7 @@ section{padding:104px 0 10px}
 .cat-head-row span{font-size:12px;font-weight:700;letter-spacing:.24em;text-transform:uppercase;color:var(--brass)}
 .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:28px}
 .tile{display:block;text-align:center}
-.tile-photo{position:relative;display:block;width:min(100%,284px);margin:0 auto;aspect-ratio:1/1;border-radius:50%;overflow:hidden;background:var(--cream);box-shadow:inset 0 0 0 1px var(--line),0 22px 38px -26px rgba(15,53,39,.5);transition:transform .55s var(--ease),box-shadow .55s var(--ease)}
+.tile-photo{position:relative;display:block;width:min(100%,284px);margin:0 auto;aspect-ratio:1/1;border-radius:50%;overflow:hidden;background:var(--paper);box-shadow:inset 0 0 0 1px var(--line),0 22px 38px -26px rgba(15,53,39,.5);transition:transform .55s var(--ease),box-shadow .55s var(--ease)}
 .tile:hover .tile-photo{transform:translateY(-6px);box-shadow:inset 0 0 0 1px var(--line),0 32px 46px -26px rgba(15,53,39,.55)}
 .tile-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%;transition:transform 1.1s var(--ease)}
 .tile:hover .tile-photo img{transform:scale(1.045)}
@@ -207,7 +196,7 @@ section{padding:104px 0 10px}
 .tile-label span::after{content:" →";letter-spacing:0;transition:margin-left .35s var(--ease)}
 .tile:hover .tile-label span::after{margin-left:4px}
 .soon-btn{appearance:none;border:1px dashed var(--brass);background:transparent;color:var(--brass);border-radius:999px;padding:14px 24px;font-size:12.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;transition:all .35s var(--ease)}
-.soon-btn:hover{background:var(--brass);color:#fff8ea}
+.soon-btn:hover{background:var(--brass);color:#ffffff}
 .product.soon .p-photo img.p-main{filter:saturate(.85)}
 .pickup-box{background:var(--green-soft);border-radius:18px;padding:20px 22px;margin-bottom:8px;color:var(--green)}
 .pickup-box b{font-family:var(--serif);font-size:22px;display:block;margin-bottom:4px}
@@ -216,70 +205,65 @@ section{padding:104px 0 10px}
 .shop-note .ar{font-family:var(--arabic);color:var(--brass);font-size:19px}
 
 /* ---------- featured / split ---------- */
-.feature{background:var(--green);color:var(--cream);border-radius:36px;overflow:hidden;display:grid;grid-template-columns:1fr 1fr;margin-top:20px}
+.feature{background:var(--green);color:var(--paper);border-radius:36px;overflow:hidden;display:grid;grid-template-columns:1fr 1fr;margin-top:20px}
 .feature-media{position:relative;min-height:480px}
 .feature-media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .feature-media::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 55%,rgba(15,53,39,.55))}
 .feature-copy{padding:clamp(38px,5.5vw,72px);display:flex;flex-direction:column;justify-content:center;position:relative}
-.feature-copy h2{color:var(--cream);font-size:clamp(38px,4.6vw,56px);margin:18px 0 16px}
-.feature-copy h2 em{color:var(--brass2)}
+.feature-copy h2{color:var(--paper);font-size:clamp(38px,4.6vw,56px);margin:0 0 16px}
 .feature-copy p{color:#cfe0d2;font-size:17.5px;max-width:32em}
 .feature-list{list-style:none;margin:30px 0 38px;display:grid;gap:14px}
 .feature-list li{display:flex;gap:14px;align-items:baseline;color:#e6efe4;font-size:16px}
-.feature-list li::before{content:"✦";color:var(--brass2);font-size:13px}
+.feature-list li::before{content:"";width:18px;height:1px;background:var(--brass2);flex:none;margin-top:.72em}
 .feature-actions{display:flex;align-items:center;gap:24px;flex-wrap:wrap}
-.feature-price{font-family:var(--serif);font-size:34px;font-weight:700;color:var(--cream)}
+.feature-price{font-family:var(--serif);font-size:34px;font-weight:700;color:var(--paper)}
 .feature-price small{font-family:var(--sans);font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;color:#9db8a5;display:block}
 
 /* ---------- brew / story ---------- */
-.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:30px}
-.brew-card{background:var(--card);border:1px solid var(--line);border-radius:28px;overflow:hidden;transition:transform .5s var(--ease),box-shadow .5s var(--ease)}
-.brew-card:hover{transform:translateY(-8px);box-shadow:var(--shadow)}
-.brew-card .b-photo{aspect-ratio:4/2.9;overflow:hidden}
-.brew-card .b-photo img{width:100%;height:100%;object-fit:cover;transition:transform 1.1s var(--ease)}
-.brew-card:hover .b-photo img{transform:scale(1.08)}
-.brew-card .b-body{padding:28px 30px 32px}
-.brew-card h3{font-size:29px;margin-bottom:8px}
-.brew-card p{color:var(--muted);font-size:15.5px}
+.brew-list{border-top:1px solid var(--line)}
+.brew-row{display:grid;grid-template-columns:minmax(260px,420px) 1fr;gap:56px;align-items:center;padding:44px 0;border-bottom:1px solid var(--line)}
+.brew-row .b-photo{aspect-ratio:4/3;overflow:hidden;border-radius:22px}
+.brew-row .b-photo img{width:100%;height:100%;object-fit:cover;transition:transform 1.1s var(--ease)}
+.brew-row:hover .b-photo img{transform:scale(1.04)}
+.brew-row h3{font-size:36px;margin-bottom:10px}
+.brew-row p{color:var(--muted);font-size:17px;max-width:34em}
 .brew-spec{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
 .brew-spec span{border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:12px;font-weight:600;letter-spacing:.1em;color:var(--green)}
-.calc{background:var(--cream);border:1px solid var(--line);border-radius:36px;padding:clamp(36px,5vw,64px);display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center;margin-top:64px}
-.calc h2{font-size:clamp(34px,4.4vw,50px);margin:16px 0 12px}
+.calc{background:var(--paper);border:1px solid var(--line);border-radius:36px;padding:clamp(36px,5vw,64px);display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center;margin-top:64px}
+.calc h2{font-size:clamp(34px,4.4vw,50px);margin:0 0 12px}
 .calc p{color:var(--muted)}
 .calc-panel{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:34px;box-shadow:var(--shadow-sm)}
 .calc-row{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px}
 .calc-row label{font-size:12px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--faint)}
 .calc-row output{font-family:var(--serif);font-size:32px;font-weight:700;color:var(--green)}
-input[type=range]{width:100%;appearance:none;height:4px;border-radius:99px;background:linear-gradient(90deg,var(--brass) var(--fill,30%),var(--cream2) var(--fill,30%));cursor:pointer}
-input[type=range]::-webkit-slider-thumb{appearance:none;width:26px;height:26px;border-radius:50%;background:var(--green);border:3px solid var(--porcelain);box-shadow:0 4px 14px rgba(15,53,39,.4);transition:transform .25s var(--spring)}
+input[type=range]{width:100%;appearance:none;height:4px;border-radius:99px;background:linear-gradient(90deg,var(--brass) var(--fill,30%),var(--mist) var(--fill,30%));cursor:pointer}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:26px;height:26px;border-radius:50%;background:var(--green);border:3px solid var(--ground);box-shadow:0 4px 14px rgba(15,53,39,.4);transition:transform .25s var(--spring)}
 input[type=range]::-webkit-slider-thumb:hover{transform:scale(1.2)}
-input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--green);border:3px solid var(--porcelain)}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--green);border:3px solid var(--ground)}
 .ratio-btns{display:flex;gap:8px;margin:26px 0}
 .ratio-btns button{flex:1;appearance:none;border:1px solid var(--line);background:transparent;border-radius:16px;padding:13px 6px;font-weight:600;color:var(--muted);transition:all .3s var(--ease)}
 .ratio-btns button small{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);margin-top:2px}
-.ratio-btns button.on{background:var(--green);border-color:var(--green);color:var(--cream)}
+.ratio-btns button.on{background:var(--green);border-color:var(--green);color:var(--paper)}
 .ratio-btns button.on small{color:var(--brass2)}
-.calc-result{display:flex;justify-content:space-between;align-items:center;background:var(--green);color:var(--cream);border-radius:18px;padding:20px 24px}
+.calc-result{display:flex;justify-content:space-between;align-items:center;background:var(--green);color:var(--paper);border-radius:18px;padding:20px 24px}
 .calc-result span{font-size:12px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:#b9d2bf}
 .calc-result b{font-family:var(--serif);font-size:36px}
 .split{display:grid;grid-template-columns:1fr 1fr;gap:70px;align-items:center}
 .split .arch{aspect-ratio:4/4.6}
-.split-copy h2{font-size:clamp(38px,5vw,58px);margin:18px 0 18px}
+.split-copy h2{font-size:clamp(38px,5vw,58px);margin:0 0 18px}
 .split-copy p{color:var(--muted);font-size:17.5px;margin-bottom:16px}
-.values{display:grid;grid-template-columns:repeat(3,1fr);gap:30px;margin-top:20px}
-.value{text-align:center;padding:44px 30px;background:var(--card);border:1px solid var(--line);border-radius:28px;transition:transform .5s var(--ease),box-shadow .5s}
-.value:hover{transform:translateY(-6px);box-shadow:var(--shadow-sm)}
-.value .v-ar{font-family:var(--arabic);font-size:36px;color:var(--brass);line-height:1.2}
-.value h3{font-size:28px;margin:12px 0 8px}
-.value p{color:var(--muted);font-size:15.5px}
+.values{margin-top:72px;border-top:1px solid var(--line)}
+.value{display:grid;grid-template-columns:180px 220px 1fr;gap:36px;align-items:baseline;padding:34px 0;border-bottom:1px solid var(--line)}
+.value .v-ar{font-family:var(--arabic);font-size:34px;color:var(--brass);line-height:1.2}
+.value h3{font-size:30px}
+.value p{color:var(--muted);font-size:16.5px;max-width:38em}
 .banner{margin-top:104px;background:var(--wine);color:#f6e8e4;border-radius:36px;padding:clamp(44px,6vw,76px);text-align:center;position:relative;overflow:hidden}
 .banner::before{content:"قهوة";position:absolute;right:2%;bottom:-.32em;font-family:var(--arabic);font-size:clamp(130px,20vw,230px);line-height:1;color:rgba(246,232,228,.08);pointer-events:none}
-.banner h2{color:#fbf3ec;font-size:clamp(38px,5.4vw,62px);max-width:16ch;margin:18px auto 16px;position:relative}
-.banner h2 em{color:var(--brass2)}
+.banner h2{color:#f7f3ee;font-size:clamp(38px,5.4vw,62px);max-width:16ch;margin:0 auto 16px;position:relative}
 .banner p{color:#e8cfc8;max-width:44ch;margin:0 auto 36px;position:relative}
 .banner .btn{position:relative}
 .page-head{padding:76px 0 0;text-align:center;position:relative}
-.page-head h1{font-size:clamp(48px,7vw,84px);margin:22px 0 16px}
+.page-head h1{font-size:clamp(48px,7vw,84px);margin:0 0 16px}
 .page-head p{color:var(--muted);font-size:18px;max-width:38em;margin:0 auto}
 </style>
 </head>
@@ -288,29 +272,29 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 /* ---------- footer ---------- */
 footer{margin-top:120px;background:var(--green);color:#cfe0d2;overflow:hidden}
 .foot-top{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:48px;padding:76px 28px 56px;max-width:1200px;margin:0 auto}
-.foot-brand .b-name{font-family:var(--serif);font-size:38px;font-weight:700;letter-spacing:.22em;color:var(--cream)}
+.foot-brand .b-name{font-family:var(--serif);font-size:38px;font-weight:700;letter-spacing:.22em;color:var(--paper)}
 .foot-brand p{margin-top:14px;max-width:30ch;color:#a9c2ae}
 .foot-brand .ar{font-family:var(--arabic);font-size:22px;color:var(--brass2)}
 footer h4{font-size:12px;font-weight:700;letter-spacing:.3em;text-transform:uppercase;color:var(--brass2);margin-bottom:20px}
 footer ul{list-style:none;display:grid;gap:12px}
 footer a{color:#cfe0d2;transition:color .3s,padding-left .35s var(--ease)}
-footer a:hover{color:var(--cream);padding-left:6px}
+footer a:hover{color:var(--paper);padding-left:6px}
 .foot-giant{font-family:var(--serif);font-weight:700;letter-spacing:.18em;text-align:center;font-size:clamp(58px,13vw,176px);line-height:.92;color:transparent;-webkit-text-stroke:1px rgba(201,164,92,.45);padding:10px 16px 0;white-space:nowrap;user-select:none}
-.foot-bar{border-top:1px solid rgba(239,230,214,.16);padding:22px 28px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:#8fae97;max-width:1200px;margin:0 auto}
+.foot-bar{border-top:1px solid rgba(226,234,224,.16);padding:22px 28px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:#8fae97;max-width:1200px;margin:0 auto}
 
 /* ---------- cart drawer + checkout ---------- */
 .scrim{position:fixed;inset:0;z-index:230;background:rgba(10,32,23,.55);backdrop-filter:blur(5px);opacity:0;pointer-events:none;transition:opacity .45s}
 .scrim.show{opacity:1;pointer-events:auto}
-.drawer{position:fixed;top:0;right:0;bottom:0;z-index:240;width:min(480px,96vw);background:var(--porcelain);display:flex;flex-direction:column;transform:translateX(104%);transition:transform .65s var(--ease);box-shadow:-34px 0 80px rgba(10,32,23,.4);border-radius:30px 0 0 30px}
+.drawer{position:fixed;top:0;right:0;bottom:0;z-index:240;width:min(480px,96vw);background:var(--ground);display:flex;flex-direction:column;transform:translateX(104%);transition:transform .65s var(--ease);box-shadow:-34px 0 80px rgba(10,32,23,.4);border-radius:30px 0 0 30px}
 .drawer.open{transform:none}
 .drawer-head{padding:30px 32px 0}
 .drawer-head-row{display:flex;align-items:center;justify-content:space-between;gap:16px}
 .drawer-head h3{font-size:36px}
 .icon-btn{appearance:none;width:44px;height:44px;flex:none;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--green);display:grid;place-items:center;transition:all .4s var(--ease)}
-.icon-btn:hover{background:var(--green);color:var(--cream);transform:rotate(90deg)}
+.icon-btn:hover{background:var(--green);color:var(--paper);transform:rotate(90deg)}
 .icon-btn svg{width:16px;height:16px}
 .steps-bar{display:flex;gap:8px;margin:24px 0 4px}
-.steps-bar span{flex:1;height:4px;border-radius:99px;background:var(--cream2);overflow:hidden;position:relative}
+.steps-bar span{flex:1;height:4px;border-radius:99px;background:var(--mist);overflow:hidden;position:relative}
 .steps-bar span::after{content:"";position:absolute;inset:0;background:var(--brass);transform:scaleX(0);transform-origin:left;transition:transform .7s var(--ease)}
 .steps-bar span.done::after{transform:scaleX(1)}
 .steps-labels{display:flex;justify-content:space-between;font-size:11px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--faint);margin-bottom:6px}
@@ -323,21 +307,20 @@ footer a:hover{color:var(--cream);padding-left:6px}
 .ship-progress p{font-size:14.5px;color:var(--green);margin-bottom:11px}
 .ship-progress b{font-weight:700}
 .ship-track{height:7px;border-radius:99px;background:#fff;overflow:hidden}
-.ship-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--green2),var(--brass2));width:0;transition:width .9s var(--ease)}
+.ship-fill{height:100%;border-radius:99px;background:var(--brass2);width:0;transition:width .9s var(--ease)}
 .cart-item{display:grid;grid-template-columns:74px 1fr auto;gap:18px;padding:20px 0;border-bottom:1px solid var(--line);animation:cardIn .6s var(--ease) both}
-.cart-item img{width:74px;height:74px;object-fit:cover;object-position:50% 50%;background:var(--cream);border-radius:50%}
+.cart-item img{width:74px;height:74px;object-fit:cover;object-position:50% 50%;background:var(--paper);border-radius:50%}
 .ci-name{font-family:var(--serif);font-size:22px;font-weight:600;color:var(--green);line-height:1.15}
 .ci-meta{font-size:13px;color:var(--muted);margin:4px 0 12px}
 .qty{display:inline-flex;align-items:center;gap:2px;border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--card)}
 .qty button{appearance:none;border:none;background:transparent;width:32px;height:32px;border-radius:50%;font-size:17px;color:var(--green);display:grid;place-items:center;transition:background .25s,color .25s}
-.qty button:hover{background:var(--green);color:var(--cream)}
+.qty button:hover{background:var(--green);color:var(--paper)}
 .qty .q-num{min-width:28px;text-align:center;font-weight:600}
 .ci-right{text-align:right;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end}
 .ci-total{font-family:var(--serif);font-size:22px;font-weight:700;color:var(--green)}
 .ci-remove{appearance:none;border:none;background:none;font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);transition:color .3s;padding:4px}
 .ci-remove:hover{color:var(--wine)}
 .cart-empty{text-align:center;padding:64px 10px}
-.cart-empty .star{width:64px;height:64px;margin:0 auto 22px;color:var(--brass2);animation:spinSlow 16s linear infinite}
 .cart-empty h4{font-family:var(--serif);font-size:30px;color:var(--green);margin-bottom:8px}
 .cart-empty p{color:var(--muted);margin-bottom:30px}
 .totals{margin-top:26px;display:grid;gap:11px;font-size:15.5px}
@@ -365,14 +348,14 @@ footer a:hover{color:var(--cream);padding-left:6px}
 .choice span{font-size:13px;color:var(--muted)}
 .choice.on{border-color:var(--green);background:var(--green-soft);box-shadow:inset 0 0 0 1px var(--green)}
 .pay-note{font-size:12.5px;color:var(--faint);text-align:center;margin-top:14px}
-.spinner{width:19px;height:19px;border-radius:50%;border:2.5px solid rgba(239,230,214,.35);border-top-color:var(--cream);animation:spin .7s linear infinite;display:none}
+.spinner{width:19px;height:19px;border-radius:50%;border:2.5px solid rgba(226,234,224,.35);border-top-color:var(--paper);animation:spin .7s linear infinite;display:none}
 .btn.loading .spinner{display:block}
 @keyframes spin{to{transform:rotate(360deg)}}
 .success{text-align:center;padding:34px 6px 10px}
 .success-ring{width:104px;height:104px;margin:0 auto 28px;position:relative}
 .success-ring svg{width:100%;height:100%;transform:rotate(-90deg)}
 .success-ring circle{fill:none;stroke-width:2.5}
-.success-ring .track{stroke:var(--cream2)}
+.success-ring .track{stroke:var(--mist)}
 .success-ring .prog{stroke:var(--brass);stroke-linecap:round;stroke-dasharray:302;stroke-dashoffset:302;animation:ringDraw 1.1s .15s var(--ease) forwards}
 @keyframes ringDraw{to{stroke-dashoffset:0}}
 .success-check{position:absolute;inset:0;display:grid;place-items:center;color:var(--green)}
@@ -384,20 +367,21 @@ footer a:hover{color:var(--cream);padding-left:6px}
 .receipt{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px 26px;margin-bottom:8px}
 .receipt div{display:flex;justify-content:space-between;gap:16px;padding:7px 0;color:var(--muted);font-size:15px}
 .receipt .grand{border-top:1px solid var(--line);margin-top:10px;padding-top:15px;color:var(--ink);font-weight:600}
-.fly-img{position:fixed;z-index:400;border-radius:50%;object-fit:cover;object-position:50% 50%;background:var(--cream);pointer-events:none;box-shadow:var(--shadow);transition:all .95s cubic-bezier(.5,-.1,.2,1)}
-.toast{position:fixed;left:50%;bottom:30px;z-index:300;transform:translate(-50%,180%);background:var(--green);color:var(--cream);font-weight:500;font-size:15px;padding:15px 28px;border-radius:999px;box-shadow:var(--shadow);max-width:92vw;text-align:center;opacity:0;visibility:hidden;transition:transform .6s var(--spring),opacity .4s,visibility .4s}
+.fly-img{position:fixed;z-index:400;border-radius:50%;object-fit:cover;object-position:50% 50%;background:var(--paper);pointer-events:none;box-shadow:var(--shadow);transition:all .95s cubic-bezier(.5,-.1,.2,1)}
+.toast{position:fixed;left:50%;bottom:30px;z-index:300;transform:translate(-50%,180%);background:var(--green);color:var(--paper);font-weight:500;font-size:15px;padding:15px 28px;border-radius:999px;box-shadow:var(--shadow);max-width:92vw;text-align:center;opacity:0;visibility:hidden;transition:transform .6s var(--spring),opacity .4s,visibility .4s}
 .toast.show{transform:translate(-50%,0);opacity:1;visibility:visible}
 .bottom-nav{display:none}
 
 @media (max-width:1020px){
-  .grid,.trio,.values,.tiles{grid-template-columns:repeat(2,1fr)}
+  .grid,.tiles{grid-template-columns:repeat(2,1fr)}
   .foot-top{grid-template-columns:1fr 1fr}
   .hero-chip{left:-8px}
   .hero-badge{display:none}
 }
 @media (max-width:900px){
   nav.main{display:none}
-  .hero-grid,.split,.calc,.feature{grid-template-columns:1fr}
+  .hero-grid,.split,.calc,.feature,.brew-row{grid-template-columns:1fr}
+  .brew-row{gap:24px;padding:36px 0}
   .feature-media{min-height:340px}
   .feature-media::after{background:linear-gradient(180deg,transparent 55%,rgba(15,53,39,.5))}
   .hero{padding-top:44px}
@@ -406,7 +390,7 @@ footer a:hover{color:var(--cream);padding-left:6px}
   .bottom-nav{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:12px;right:12px;bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:110;background:color-mix(in srgb,var(--green) 94%,transparent);backdrop-filter:blur(16px);border-radius:26px;padding:8px;box-shadow:var(--shadow)}
   .bottom-nav a{display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 2px;border-radius:19px;font-size:10px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#9db8a5;transition:all .4s var(--ease)}
   .bottom-nav a svg{width:20px;height:20px;transition:transform .4s var(--spring)}
-  .bottom-nav a.active{background:var(--cream);color:var(--green)}
+  .bottom-nav a.active{background:var(--paper);color:var(--green)}
   .bottom-nav a.active svg{transform:translateY(-1px) scale(1.12)}
   .toast{bottom:calc(102px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
   .cart-btn .cart-label{display:none}
@@ -416,7 +400,8 @@ footer a:hover{color:var(--cream);padding-left:6px}
 }
 @media (max-width:600px){
   .wrap{padding:0 20px}
-  .grid,.trio,.values{grid-template-columns:1fr}
+  .grid{grid-template-columns:1fr}
+  .value{grid-template-columns:1fr;gap:6px;padding:28px 0}
   .tiles{grid-template-columns:repeat(2,1fr);gap:34px 18px}
   .tile-label{padding-top:18px}
   .tile-label b{font-size:24px}
@@ -424,7 +409,6 @@ footer a:hover{color:var(--cream);padding-left:6px}
   .brand .b-sub{display:none}
   .brand .star{width:34px;height:34px}
   .bar{gap:14px;height:66px}
-  .hero-proof{gap:24px}
   .hero-chip{bottom:22px;left:8px;padding:10px 14px 10px 10px}
   .field-row,.choice-grid{grid-template-columns:1fr}
   .foot-top{grid-template-columns:1fr;padding:56px 20px 40px}
@@ -446,10 +430,6 @@ footer a:hover{color:var(--cream);padding-left:6px}
       <path d="M32 3l4.8 17.2L51 10l-10.2 14.2L58 29l-17.2 4.8L51 48l-14.2-10.2L32 55l-4.8-17.2L13 48l10.2-14.2L6 29l17.2-4.8L13 10l14.2 10.2z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
       <circle cx="32" cy="29" r="3.2" fill="currentColor"/>
     </symbol>
-    <symbol id="star8-thin" viewBox="0 0 64 64">
-      <path d="M32 3l4.8 17.2L51 10l-10.2 14.2L58 29l-17.2 4.8L51 48l-14.2-10.2L32 55l-4.8-17.2L13 48l10.2-14.2L6 29l17.2-4.8L13 10l14.2 10.2z" fill="none" stroke="currentColor" stroke-width="0.55" stroke-linejoin="round"/>
-      <circle cx="32" cy="29" r="1.1" fill="currentColor"/>
-    </symbol>
     <symbol id="bag-icon" viewBox="0 0 24 24">
       <path d="M5 8h14l-1.2 12H6.2z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
       <path d="M8.5 10V6.5a3.5 3.5 0 0 1 7 0V10" fill="none" stroke="currentColor" stroke-width="1.9"/>
@@ -458,18 +438,16 @@ footer a:hover{color:var(--cream);padding-left:6px}
 </svg>
 
 <div class="bg-motion" aria-hidden="true">
-  <svg class="bg-star s1"><use href="#star8-thin"/></svg>
-  <svg class="bg-star s2"><use href="#star8-thin"/></svg>
   <span class="bg-ring"></span>
 </div>
 
-<div class="announce" data-i18n-html="announce">Order ahead · <b>Pickup at the shop</b> in Bratislava · Roasted in small batches</div>
+<div class="announce" data-i18n-html="announce">Order ahead for <b>pickup at the shop</b> in Bratislava, roasted in small batches</div>
 
 <header id="header">
   <div class="wrap bar">
     <a class="brand" href="#/" aria-label="AZZAM — home">
       <svg class="star" aria-hidden="true"><use href="#star8"/></svg>
-      <span><span class="b-name">AZZAM</span><span class="b-sub">Coffee · Bratislava</span></span>
+      <span><span class="b-name">AZZAM</span><span class="b-sub">Coffee, Bratislava</span></span>
     </a>
     <nav class="main" aria-label="Pages">
       <a href="#/" data-nav="home" data-i18n="navHome">Home</a>
@@ -498,17 +476,11 @@ footer a:hover{color:var(--cream);padding-left:6px}
   <div class="hero">
     <div class="wrap hero-grid">
       <div>
-        <p class="eyebrow" data-i18n="heroEyebrow">A coffee brand · Bratislava</p>
         <h1 id="heroTitle"></h1>
         <p class="lede" data-i18n-html="lede">Italian espresso discipline meets Arabic cardamom ritual. <b>Small-batch roasted in Bratislava</b>, sealed at its peak, shipped to your door.</p>
         <div class="hero-actions">
           <a class="btn" href="#/shop"><span data-i18n="heroCta1">Shop the coffee</span><span class="arr" aria-hidden="true">→</span></a>
           <a class="btn btn-ghost" href="#/story" data-i18n="heroCta2">Our story</a>
-        </div>
-        <div class="hero-proof">
-          <div><b>6</b><span data-i18n="proof1">Blends &amp; origins</span></div>
-          <div><b>48 h</b><span data-i18n="proof2">Roast to dispatch</span></div>
-          <div><b>250 g</b><span data-i18n="proof3">Sealed fresh</span></div>
         </div>
       </div>
       <div class="hero-visual reveal in">
@@ -516,11 +488,11 @@ footer a:hover{color:var(--cream);padding-left:6px}
         <div class="arch"><img id="heroImg" src="assets/asset-03.svg" alt="AZZAM Espresso Blend bag beside a brass cezve and a cup of coffee" fetchpriority="high"></div>
         <svg class="hero-badge" viewBox="0 0 112 112" aria-hidden="true">
           <defs><path id="badgeCircle" d="M56 12a44 44 0 1 1 0 88 44 44 0 1 1 0-88"/></defs>
-          <text><textPath href="#badgeCircle">Azzam Coffee · Bratislava ·</textPath></text>
+          <text><textPath href="#badgeCircle">Azzam Coffee — Bratislava —</textPath></text>
         </svg>
         <div class="hero-chip">
           <img src="assets/asset-04.svg" alt="">
-          <div><b>Espresso Blend</b><span>12,90 € · 250 g</span></div>
+          <div><b>Espresso Blend</b><span>12,90 €, 250 g</span></div>
           <button type="button" data-add="espresso" aria-label="Add Espresso Blend to cart">+</button>
         </div>
       </div>
@@ -531,9 +503,8 @@ footer a:hover{color:var(--cream);padding-left:6px}
   <section>
     <div class="wrap">
       <div class="sec-head center reveal">
-        <p class="eyebrow center" data-i18n="bestEyebrow">The collection</p>
-        <h2 data-i18n-html="bestTitle">Bestsellers, <em>fresh from the roaster</em></h2>
-        <p data-i18n="bestNote">Choose your grind — whole bean, espresso, or fine for the cezve. We seal it the day it ships.</p>
+        <h2 data-i18n-html="bestTitle">Bestsellers, fresh from the roaster</h2>
+        <p data-i18n="bestNote">Choose your grind — whole bean, espresso, or fine for the cezve. Sealed fresh for pickup. Prices are a draft, to be confirmed.</p>
       </div>
       <div class="grid" id="bestGrid"></div>
       <p class="shop-note"><a href="#/shop" style="color:var(--green);font-weight:600;text-decoration:underline;text-underline-offset:5px;text-decoration-color:var(--brass)" data-i18n="seeAll">See the full menu</a> <span aria-hidden="true">→</span></p>
@@ -544,8 +515,7 @@ footer a:hover{color:var(--cream);padding-left:6px}
   <section>
     <div class="wrap">
       <div class="sec-head center reveal">
-        <p class="eyebrow center" data-i18n="tilesEyebrow">More than coffee bags</p>
-        <h2 data-i18n-html="tilesTitle">Drinks, juices <em>&amp; sodas</em></h2>
+        <h2 data-i18n-html="tilesTitle">Drinks, juices &amp; sodas</h2>
         <p data-i18n="tilesNote">Order ahead, pick up at the shop. Everything is prepared when you arrive.</p>
       </div>
       <div class="tiles">
@@ -562,8 +532,7 @@ footer a:hover{color:var(--cream);padding-left:6px}
       <div class="feature reveal">
         <div class="feature-media"><img src="assets/asset-09.svg" alt="Arabic coffee being poured from a cezve" loading="lazy"></div>
         <div class="feature-copy">
-          <p class="eyebrow" data-i18n="featEyebrow">The signature</p>
-          <h2 data-i18n-html="featTitle">Arabic coffee, <em>ground with cardamom</em></h2>
+          <h2 data-i18n-html="featTitle">Arabic coffee, ground with cardamom</h2>
           <p data-i18n="featText">Our defining blend. Coffee and green cardamom ground together, the Levantine way — simmered slowly in the cezve, poured small, shared slowly.</p>
           <ul class="feature-list">
             <li data-i18n="feat1">Cardamom ground with the beans, never added after</li>
@@ -571,7 +540,7 @@ footer a:hover{color:var(--cream);padding-left:6px}
             <li data-i18n="feat3">Notes of cocoa, dates and warm spice</li>
           </ul>
           <div class="feature-actions">
-            <button type="button" class="btn btn-cream" data-add="arabic" data-grind="cezve"><span data-i18n="featCta">Add to cart</span><span class="arr" aria-hidden="true">→</span></button>
+            <button type="button" class="btn btn-paper" data-add="arabic" data-grind="cezve"><span data-i18n="featCta">Add to cart</span><span class="arr" aria-hidden="true">→</span></button>
             <span class="feature-price">13,90 €<small>250 g</small></span>
           </div>
         </div>
@@ -583,8 +552,7 @@ footer a:hover{color:var(--cream);padding-left:6px}
     <div class="wrap">
       <div class="split">
         <div class="split-copy reveal">
-          <p class="eyebrow" data-i18n="storyEyebrow">The house of Azzam</p>
-          <h2 data-i18n-html="storyTitle">Two traditions in <em>every bag</em></h2>
+          <h2 data-i18n-html="storyTitle">Two traditions in every bag</h2>
           <p data-i18n="storyText1">AZZAM began with a simple question: why choose between the two-minute espresso at an Italian bar and the unhurried Arabic coffee at a Levantine table?</p>
           <p data-i18n="storyText2">We roast in Bratislava in small batches, blend with intention, and seal every bag within hours — so both traditions arrive at your door at their peak.</p>
           <div class="hero-actions" style="margin-top:30px">
@@ -598,10 +566,9 @@ footer a:hover{color:var(--cream);padding-left:6px}
       </div>
 
       <div class="banner reveal">
-        <p class="eyebrow center" style="color:var(--brass2)" data-i18n="subEyebrow">Never run dry</p>
-        <h2 data-i18n-html="subTitle">Fresh coffee, <em>on your rhythm</em></h2>
+        <h2 data-i18n-html="subTitle">Fresh coffee, on your rhythm</h2>
         <p data-i18n="subText">Order and pay online, or pay cash at pickup. Drinks are prepared when you arrive; bags are roasted to order.</p>
-        <a class="btn btn-cream" href="#/shop"><span data-i18n="subCta">Build your order</span><span class="arr" aria-hidden="true">→</span></a>
+        <a class="btn btn-paper" href="#/shop"><span data-i18n="subCta">Build your order</span><span class="arr" aria-hidden="true">→</span></a>
       </div>
     </div>
   </section>
@@ -611,8 +578,7 @@ footer a:hover{color:var(--cream);padding-left:6px}
 <div class="page" id="page-shop">
   <div class="page-head">
     <div class="wrap">
-      <p class="eyebrow center" data-i18n="shopEyebrow">The collection</p>
-      <h1 data-i18n-html="shopTitle">Shop <em>AZZAM</em></h1>
+      <h1 data-i18n-html="shopTitle">Shop AZZAM</h1>
       <p data-i18n="shopNote">Coffee bags, coffee drinks, fresh juices and sodas — order ahead, pick up at the shop in Bratislava.</p>
     </div>
   </div>
@@ -625,7 +591,7 @@ footer a:hover{color:var(--cream);padding-left:6px}
         </label>
       </div>
       <div class="grid" id="shopGrid"></div>
-      <p class="shop-note"><span class="ar" aria-hidden="true">قهوة</span> · <span data-i18n="shopFoot">Pickup only — drinks are prepared when you arrive, bags are roasted to order.</span></p>
+      <p class="shop-note"><span class="ar" aria-hidden="true">قهوة</span>, <span data-i18n="shopFoot">Pickup only — drinks are prepared when you arrive, bags are roasted to order. Menu prices are a draft, to be confirmed.</span></p>
     </div>
   </section>
 </div>
@@ -634,15 +600,14 @@ footer a:hover{color:var(--cream);padding-left:6px}
 <div class="page" id="page-brew">
   <div class="page-head">
     <div class="wrap">
-      <p class="eyebrow center" data-i18n="brewEyebrow">Brew guides</p>
-      <h1 data-i18n-html="brewTitle">Brew it <em>properly</em></h1>
+      <h1 data-i18n-html="brewTitle">Brew it properly</h1>
       <p data-i18n="brewNote">Three rituals, three of our coffees. Short guides, exact numbers, no guesswork.</p>
     </div>
   </div>
   <section style="padding-top:64px">
     <div class="wrap">
-      <div class="trio">
-        <article class="brew-card reveal">
+      <div class="brew-list">
+        <article class="brew-row reveal">
           <div class="b-photo"><img src="assets/asset-11.svg" alt="A cup of espresso with rich crema" loading="lazy"></div>
           <div class="b-body">
             <h3 data-i18n="brew1T">The espresso</h3>
@@ -650,7 +615,7 @@ footer a:hover{color:var(--cream);padding-left:6px}
             <div class="brew-spec"><span>18 g → 36 g</span><span>25 s</span><span>93 °C</span></div>
           </div>
         </article>
-        <article class="brew-card reveal" style="--d:.1s">
+        <article class="brew-row reveal" style="--d:.1s">
           <div class="b-photo"><img src="assets/asset-09.svg" alt="Arabic coffee simmering in a cezve" loading="lazy"></div>
           <div class="b-body">
             <h3 data-i18n="brew2T">The cezve</h3>
@@ -658,7 +623,7 @@ footer a:hover{color:var(--cream);padding-left:6px}
             <div class="brew-spec"><span>7 g / cup</span><span data-i18n="brew2b">Never boiled</span><span>Cardamom</span></div>
           </div>
         </article>
-        <article class="brew-card reveal" style="--d:.2s">
+        <article class="brew-row reveal" style="--d:.2s">
           <div class="b-photo"><img src="assets/asset-12.svg" alt="Tamping ground coffee before extraction" loading="lazy"></div>
           <div class="b-body">
             <h3 data-i18n="brew3T">The slow morning</h3>
@@ -670,8 +635,7 @@ footer a:hover{color:var(--cream);padding-left:6px}
 
       <div class="calc reveal">
         <div>
-          <p class="eyebrow" data-i18n="calcEyebrow">Ratio calculator</p>
-          <h2 data-i18n-html="calcTitle">How much water for <em>your coffee?</em></h2>
+          <h2 data-i18n-html="calcTitle">How much water for your coffee?</h2>
           <p data-i18n="calcText">Slide to your dose, pick a strength, and we will do the maths. Works for filter, French press and moka.</p>
         </div>
         <div class="calc-panel">
@@ -689,8 +653,7 @@ footer a:hover{color:var(--cream);padding-left:6px}
 <div class="page" id="page-story">
   <div class="page-head">
     <div class="wrap">
-      <p class="eyebrow center" data-i18n="storyPageEyebrow">Our story</p>
-      <h1 data-i18n-html="storyPageTitle">From the Levant, <em>roasted in Bratislava</em></h1>
+      <h1 data-i18n-html="storyPageTitle">From the Levant, roasted in Bratislava</h1>
       <p data-i18n="storyPageNote">A family name, two coffee traditions, one small roastery with exacting standards.</p>
     </div>
   </div>
@@ -702,29 +665,22 @@ footer a:hover{color:var(--cream);padding-left:6px}
           <div class="arch"><img src="assets/asset-03.svg" alt="AZZAM coffee bag with a brass cezve" loading="lazy" data-parallax></div>
         </div>
         <div class="split-copy reveal" style="--d:.12s">
-          <p class="eyebrow" data-i18n="story2Eyebrow">Why Azzam</p>
-          <h2 data-i18n-html="story2Title">A name we <em>sign on every bag</em></h2>
+          <h2 data-i18n-html="story2Title">A name we sign on every bag</h2>
           <p data-i18n="story2Text1">In Arabic, coffee is never just a drink — it is hospitality itself, poured for guests before a word is spoken. In Italy, it is precision: grams, seconds, degrees.</p>
           <p data-i18n="story2Text2">AZZAM holds both. We source traceable lots, roast them dark enough for crema and gently enough for cardamom, and put our family name on the front — because we answer for what is inside.</p>
-          <div class="hero-proof" style="margin-top:36px">
-            <div><b>100%</b><span data-i18n="proof4">Arabica lots</span></div>
-            <div><b>Small</b><span data-i18n="proof5">Batch roasting</span></div>
-            <div><b>SK</b><span data-i18n="proof6">Roasted in Slovakia</span></div>
-          </div>
         </div>
       </div>
 
       <div class="values">
-        <div class="value reveal"><span class="v-ar" aria-hidden="true">أصالة</span><h3 data-i18n="val1T">Classic</h3><p data-i18n="val1">Brass, porcelain and patience. Nothing here chases a trend.</p></div>
+        <div class="value reveal"><span class="v-ar" aria-hidden="true">أصالة</span><h3 data-i18n="val1T">Classic</h3><p data-i18n="val1">Brass, emerald and patience. Nothing here chases a trend.</p></div>
         <div class="value reveal" style="--d:.1s"><span class="v-ar" aria-hidden="true">رواق</span><h3 data-i18n="val2T">Slow</h3><p data-i18n="val2">The cezve sets the pace. Good coffee refuses to be hurried.</p></div>
         <div class="value reveal" style="--d:.2s"><span class="v-ar" aria-hidden="true">ضيافة</span><h3 data-i18n="val3T">Shared</h3><p data-i18n="val3">One cezve, two cups. Coffee tastes better across a table.</p></div>
       </div>
 
       <div class="banner reveal">
-        <p class="eyebrow center" style="color:var(--brass2)" data-i18n="wholeEyebrow">For cafés &amp; offices</p>
-        <h2 data-i18n-html="wholeTitle">Serve AZZAM <em>at your place</em></h2>
+        <h2 data-i18n-html="wholeTitle">Serve AZZAM at your place</h2>
         <p data-i18n="wholeText">Wholesale bags, staff training on both rituals, and a roast profile tuned to your machine.</p>
-        <a class="btn btn-cream" href="mailto:hello@azzam.coffee?subject=Wholesale%20—%20AZZAM%20Coffee"><span data-i18n="wholeCta">Write to us</span><span class="arr" aria-hidden="true">→</span></a>
+        <a class="btn btn-paper" href="mailto:hello@azzam.coffee?subject=Wholesale%20—%20AZZAM%20Coffee"><span data-i18n="wholeCta">Write to us</span><span class="arr" aria-hidden="true">→</span></a>
       </div>
     </div>
   </section>
@@ -760,7 +716,7 @@ footer a:hover{color:var(--cream);padding-left:6px}
       <h4 data-i18n="footVisit">Roastery</h4>
       <ul>
         <li>Bratislava, Slovakia</li>
-        <li data-i18n="footHours">Mon – Sat · 7:30 – 19:00</li>
+        <li data-i18n="footHours">Opening hours to be confirmed</li>
         <li data-i18n="footShip">Pickup at the shop</li>
       </ul>
     </div>
@@ -768,7 +724,7 @@ footer a:hover{color:var(--cream);padding-left:6px}
   <div class="foot-giant" aria-hidden="true">AZZAM</div>
   <div class="foot-bar">
     <span>© AZZAM Coffee</span>
-    <span data-i18n="footTag">Espresso · Arabic Coffee · Bratislava</span>
+    <span data-i18n="footTag">Espresso, Arabic Coffee, Bratislava</span>
   </div>
 </footer>
 
@@ -809,13 +765,13 @@ footer a:hover{color:var(--cream);padding-left:6px}
         <div class="field"><label for="fEmail">Email</label><input id="fEmail" type="email" autocomplete="email" placeholder="you@example.com"></div>
         <h4 class="form-sec" data-i18n="coPickupTitle">Pickup</h4>
         <div class="pickup-box">
-          <b data-i18n="coPickupPlace">AZZAM shop · Bratislava</b>
+          <b data-i18n="coPickupPlace">AZZAM shop, Bratislava</b>
           <p data-i18n="coPickupWhen">Order ahead and pick up at the shop — drinks are prepared when you arrive, coffee bags are roasted to order.</p>
         </div>
         <div class="field"><label for="fNote" data-i18n="coNote">Note for us (optional)</label><input id="fNote" type="text" placeholder="—"></div>
         <h4 class="form-sec" data-i18n="coPayment">Payment</h4>
         <div class="choice-grid" id="payChoices">
-          <button type="button" class="choice on" data-pay="card"><b data-i18n="coCard">Online payment</b><span>Visa · Mastercard · Apple Pay</span></button>
+          <button type="button" class="choice on" data-pay="card"><b data-i18n="coCard">Online payment</b><span>Visa, Mastercard, Apple Pay</span></button>
           <button type="button" class="choice" data-pay="cod"><b data-i18n="coCod">Cash at pickup</b><span data-i18n="coCodNote">Pay at the shop</span></button>
         </div>
         <div id="cardFields">
@@ -863,75 +819,61 @@ footer a:hover{color:var(--cream);padding-left:6px}
 
   var STR = {
     en:{
-      announce:'Order ahead · <b>Pickup at the shop</b> in Bratislava · Roasted in small batches',
+      announce:'Order ahead for <b>pickup at the shop</b> in Bratislava, roasted in small batches',
       navHome:"Home", navShop:"Shop", navBrew:"Brew", navStory:"Story", cart:"Cart",
-      heroEyebrow:"A coffee brand · Bratislava",
-      heroWords:["Espresso","discipline.","Arabic","soul."], heroAccentFrom:2,
+      heroWords:["Espresso","discipline","with","an","Arabic","soul."],
       lede:"Italian espresso discipline meets Arabic cardamom ritual. <b>Small-batch roasted in Bratislava</b> — order ahead and pick up at the shop.",
       heroCta1:"Shop the coffee", heroCta2:"Our story",
-      proof1:"Blends & origins", proof2:"Roast to pickup", proof3:"Sealed fresh",
-      marquee:["Roasted in Bratislava","Arabic cardamom, ground together","Sealed within hours","Order ahead, pick up at the shop","Small batches only"],
-      bestEyebrow:"The collection", bestTitle:"Bestsellers, <em>fresh from the roaster</em>",
-      bestNote:"Choose your grind — whole bean, espresso, or fine for the cezve. Sealed fresh for pickup.",
-      seeAll:"See the full menu",
-      featEyebrow:"The signature", featTitle:"Arabic coffee, <em>ground with cardamom</em>",
+      marquee:["Roasted in Bratislava","Arabic cardamom, ground together","Sealed within hours","Order ahead, pick up at the shop","Small batches only"], bestTitle:"Bestsellers, fresh from the roaster",
+      bestNote:"Choose your grind — whole bean, espresso, or fine for the cezve. Sealed fresh for pickup. Prices are a draft, to be confirmed.",
+      seeAll:"See the full menu", featTitle:"Arabic coffee, ground with cardamom",
       featText:"Our defining blend. Coffee and green cardamom ground together, the Levantine way — simmered slowly in the cezve, poured small, shared slowly.",
       feat1:"Cardamom ground with the beans, never added after",
       feat2:"Fine cezve grind, ready to simmer",
       feat3:"Notes of cocoa, dates and warm spice",
-      featCta:"Add to cart",
-      storyEyebrow:"The house of Azzam", storyTitle:"Two traditions in <em>every bag</em>",
+      featCta:"Add to cart", storyTitle:"Two traditions in every bag",
       storyText1:"AZZAM began with a simple question: why choose between the two-minute espresso at an Italian bar and the unhurried Arabic coffee at a Levantine table?",
       storyText2:"We roast in Bratislava in small batches, blend with intention, and seal every bag within hours — so both traditions are at their peak when you pick them up.",
-      storyCta:"Brew it properly",
-      subEyebrow:"Order ahead", subTitle:"Skip the queue, <em>pick up fresh</em>",
+      storyCta:"Brew it properly", subTitle:"Skip the queue, pick up fresh",
       subText:"Order and pay online, or pay cash at pickup. Drinks are prepared when you arrive; bags are roasted to order.",
-      subCta:"Build your order",
-      shopEyebrow:"The collection", shopTitle:"Shop <em>AZZAM</em>",
+      subCta:"Build your order", shopTitle:"Shop AZZAM",
       shopNote:"Coffee bags, coffee drinks, fresh juices and sodas — order ahead, pick up at the shop in Bratislava.",
       sortLabel:"Sort",
-      sorts:{featured:"Featured",low:"Price · low to high",high:"Price · high to low",roast:"Roast · darkest first"},
-      shopFoot:"Pickup only — drinks are prepared when you arrive, bags are roasted to order.",
-      catAll:"Everything", catBags:"Coffee bags", catDrinks:"Coffee drinks", catJuices:"Fresh juices", catSodas:"Sodas", catSoon:"Coming soon",
-      tilesEyebrow:"More than coffee bags", tilesTitle:"Drinks, juices <em>& sodas</em>",
+      sorts:{featured:"Featured",low:"Price, low to high",high:"Price, high to low",roast:"Roast, darkest first"},
+      shopFoot:"Pickup only — drinks are prepared when you arrive, bags are roasted to order. Menu prices are a draft, to be confirmed.",
+      catAll:"Everything", catBags:"Coffee bags", catDrinks:"Coffee drinks", catJuices:"Fresh juices", catSodas:"Sodas", catSoon:"Coming soon", tilesTitle:"Drinks, juices & sodas",
       tilesNote:"Order ahead, pick up at the shop. Everything is prepared when you arrive.",
       tileShop:"Shop now", tileSoon:"The future", comingSoon:"Coming soon", notifyMe:"Notify me", soonPrice:"Soon",
       roastLabel:"Roast", addToCart:"Add to cart", added:"Added",
-      grinds:{whole:"Whole bean",espresso:"Espresso",cezve:"Cezve fine"},
-      brewEyebrow:"Brew guides", brewTitle:"Brew it <em>properly</em>",
+      grinds:{whole:"Whole bean",espresso:"Espresso",cezve:"Cezve fine"}, brewTitle:"Brew it properly",
       brewNote:"Three rituals, three of our coffees. Short guides, exact numbers, no guesswork.",
       brew1T:"The espresso", brew1:"18 g in, 36 g out, 25 seconds. Our Espresso Blend is built for a thick, sweet crema — pull it short and drink it standing.",
       brew2T:"The cezve", brew2:"One heaped teaspoon per small cup, cold water, sugar to taste. Simmer until the foam rises — never let it boil. Rest, pour, share.",
       brew2b:"Never boiled",
       brew3T:"The slow morning", brew3:"For filter and French press, reach for Ethiopia Yirgacheffe. Bloom 45 seconds, pour in slow circles, let the florals open.",
-      brew3b:"Bloom 45 s",
-      calcEyebrow:"Ratio calculator", calcTitle:"How much water for <em>your coffee?</em>",
+      brew3b:"Bloom 45 s", calcTitle:"How much water for your coffee?",
       calcText:"Slide to your dose, pick a strength, and we will do the maths. Works for filter, French press and moka.",
       calcDose:"Coffee dose", calcWater:"Water",
-      ratios:[["Strong","1 : 12",12],["Balanced","1 : 15",15],["Gentle","1 : 17",17]],
-      storyPageEyebrow:"Our story", storyPageTitle:"From the Levant, <em>roasted in Bratislava</em>",
-      storyPageNote:"A family name, two coffee traditions, one small roastery with exacting standards.",
-      story2Eyebrow:"Why Azzam", story2Title:"A name we <em>sign on every bag</em>",
+      ratios:[["Strong","1 : 12",12],["Balanced","1 : 15",15],["Gentle","1 : 17",17]], storyPageTitle:"From the Levant, roasted in Bratislava",
+      storyPageNote:"A family name, two coffee traditions, one small roastery with exacting standards.", story2Title:"A name we sign on every bag",
       story2Text1:"In Arabic, coffee is never just a drink — it is hospitality itself, poured for guests before a word is spoken. In Italy, it is precision: grams, seconds, degrees.",
       story2Text2:"AZZAM holds both. We source traceable lots, roast them dark enough for crema and gently enough for cardamom, and put our family name on the front — because we answer for what is inside.",
-      proof4:"Arabica lots", proof5:"Batch roasting", proof6:"Roasted in Slovakia",
-      val1T:"Classic", val1:"Brass, porcelain and patience. Nothing here chases a trend.",
+      val1T:"Classic", val1:"Brass, emerald and patience. Nothing here chases a trend.",
       val2T:"Slow", val2:"The cezve sets the pace. Good coffee refuses to be hurried.",
-      val3T:"Shared", val3:"One cezve, two cups. Coffee tastes better across a table.",
-      wholeEyebrow:"For cafés & offices", wholeTitle:"Serve AZZAM <em>at your place</em>",
+      val3T:"Shared", val3:"One cezve, two cups. Coffee tastes better across a table.", wholeTitle:"Serve AZZAM at your place",
       wholeText:"Wholesale bags, staff training on both rituals, and a roast profile tuned to your machine.",
       wholeCta:"Write to us",
       footAbout:"A coffee brand from Bratislava — Italian espresso discipline, Arabic cardamom ritual.",
       footShop:"Shop", footAll:"Everything", footBrand:"Brand", footVisit:"Roastery",
-      footHours:"Mon – Sat · 7:30 – 19:00", footShip:"Pickup at the shop",
-      footTag:"Espresso · Arabic Coffee · Bratislava",
+      footHours:"Opening hours to be confirmed", footShip:"Pickup at the shop",
+      footTag:"Espresso, Arabic Coffee, Bratislava",
       drawerTitle:"Your cart", stepCart:"Cart", stepCheckout:"Checkout", stepDone:"Done",
-      pickupInfo:"<b>Pickup at the shop</b> · Bratislava — drinks prepared when you arrive.",
+      pickupInfo:"<b>Pickup at the shop</b>, Bratislava — drinks prepared when you arrive.",
       cartEmptyT:"Your cart is empty", cartEmpty:"The roaster is warm. Add a bag or two.",
       browseCoffee:"Browse coffee", remove:"Remove",
       subtotal:"Subtotal", delivery:"Pickup", total:"Total", free:"Free", pickupFree:"At the shop",
       toCheckout:"Checkout", backToCart:"← Back to cart", keepShopping:"Keep shopping",
-      coContact:"Contact", coName:"Full name", coPickupTitle:"Pickup", coPickupPlace:"AZZAM shop · Bratislava",
+      coContact:"Contact", coName:"Full name", coPickupTitle:"Pickup", coPickupPlace:"AZZAM shop, Bratislava",
       coPickupWhen:"Order ahead and pick up at the shop — drinks are prepared when you arrive, coffee bags are roasted to order.",
       coNote:"Note for us (optional)",
       coPayment:"Payment", coCard:"Online payment", coCod:"Cash at pickup", coCodNote:"Pay at the shop",
@@ -945,75 +887,61 @@ footer a:hover{color:var(--cream);padding-left:6px}
       titles:{home:"AZZAM — Coffee Brand, Bratislava",shop:"Shop — AZZAM Coffee",brew:"Brew Guides — AZZAM Coffee",story:"Our Story — AZZAM Coffee"}
     },
     sk:{
-      announce:'Objednajte vopred · <b>Osobný odber v obchode</b> v Bratislave · Pražené v malých dávkach',
+      announce:'Objednajte vopred na <b>osobný odber v obchode</b> v Bratislave, pražené v malých dávkach',
       navHome:"Domov", navShop:"Obchod", navBrew:"Príprava", navStory:"Príbeh", cart:"Košík",
-      heroEyebrow:"Značka kávy · Bratislava",
-      heroWords:["Disciplína","espressa.","Arabská","duša."], heroAccentFrom:2,
+      heroWords:["Disciplína","espressa","s","arabskou","dušou."],
       lede:"Talianska disciplína espressa sa stretáva s arabským rituálom kardamónu. <b>Pražené v malých dávkach v Bratislave</b> — objednajte vopred a vyzdvihnite v obchode.",
       heroCta1:"Nakúpiť kávu", heroCta2:"Náš príbeh",
-      proof1:"Zmesi a pôvody", proof2:"Od praženia po odber", proof3:"Uzavreté čerstvé",
-      marquee:["Pražené v Bratislave","Arabský kardamón mletý spolu","Uzavreté v priebehu hodín","Objednajte vopred, vyzdvihnite v obchode","Len malé dávky"],
-      bestEyebrow:"Kolekcia", bestTitle:"Najpredávanejšie, <em>čerstvé z pražiarne</em>",
-      bestNote:"Vyberte si mletie — celé zrná, espresso alebo jemné na džezvu. Uzavreté čerstvé na odber.",
-      seeAll:"Pozrieť celé menu",
-      featEyebrow:"Signatúra", featTitle:"Arabská káva, <em>mletá s kardamónom</em>",
+      marquee:["Pražené v Bratislave","Arabský kardamón mletý spolu","Uzavreté v priebehu hodín","Objednajte vopred, vyzdvihnite v obchode","Len malé dávky"], bestTitle:"Najpredávanejšie, čerstvé z pražiarne",
+      bestNote:"Vyberte si mletie — celé zrná, espresso alebo jemné na džezvu. Uzavreté čerstvé na odber. Ceny sú návrh, ešte ich potvrdíme.",
+      seeAll:"Pozrieť celé menu", featTitle:"Arabská káva, mletá s kardamónom",
       featText:"Naša definujúca zmes. Káva a zelený kardamón mleté spolu, po levantsky — pomaly varená v džezve, podávaná v malej šálke, zdieľaná pomaly.",
       feat1:"Kardamón mletý spolu so zrnami, nikdy dodatočne",
       feat2:"Jemné mletie na džezvu, pripravené na varenie",
       feat3:"Tóny kakaa, datlí a teplého korenia",
-      featCta:"Pridať do košíka",
-      storyEyebrow:"Dom Azzam", storyTitle:"Dve tradície v <em>každom vrecku</em>",
+      featCta:"Pridať do košíka", storyTitle:"Dve tradície v každom vrecku",
       storyText1:"AZZAM vznikol z jednoduchej otázky: prečo si vyberať medzi dvojminútovým espressom pri talianskom bare a neuponáhľanou arabskou kávou pri levantskom stole?",
       storyText2:"Pražíme v Bratislave v malých dávkach, miešame s úmyslom a každé vrecko uzavrieme v priebehu hodín — aby obe tradície boli na vrchole, keď si ich vyzdvihnete.",
-      storyCta:"Pripraviť správne",
-      subEyebrow:"Objednajte vopred", subTitle:"Preskočte rad, <em>vyzdvihnite čerstvé</em>",
+      storyCta:"Pripraviť správne", subTitle:"Preskočte rad, vyzdvihnite čerstvé",
       subText:"Objednajte a zaplaťte online, alebo hotovosťou pri odbere. Nápoje pripravíme, keď prídete; vrecká pražíme na objednávku.",
-      subCta:"Zostaviť objednávku",
-      shopEyebrow:"Kolekcia", shopTitle:"Obchod <em>AZZAM</em>",
+      subCta:"Zostaviť objednávku", shopTitle:"Obchod AZZAM",
       shopNote:"Vrecká kávy, kávové nápoje, čerstvé šťavy a limonády — objednajte vopred, vyzdvihnite v obchode v Bratislave.",
       sortLabel:"Radiť",
-      sorts:{featured:"Odporúčané",low:"Cena · od najnižšej",high:"Cena · od najvyššej",roast:"Praženie · najtmavšie prvé"},
-      shopFoot:"Len osobný odber — nápoje pripravíme, keď prídete, vrecká pražíme na objednávku.",
-      catAll:"Všetko", catBags:"Vrecká kávy", catDrinks:"Kávové nápoje", catJuices:"Čerstvé šťavy", catSodas:"Limonády", catSoon:"Čoskoro",
-      tilesEyebrow:"Viac než vrecká kávy", tilesTitle:"Nápoje, šťavy <em>a limonády</em>",
+      sorts:{featured:"Odporúčané",low:"Cena, od najnižšej",high:"Cena, od najvyššej",roast:"Praženie, najtmavšie prvé"},
+      shopFoot:"Len osobný odber — nápoje pripravíme, keď prídete, vrecká pražíme na objednávku. Ceny v menu sú návrh, ešte ich potvrdíme.",
+      catAll:"Všetko", catBags:"Vrecká kávy", catDrinks:"Kávové nápoje", catJuices:"Čerstvé šťavy", catSodas:"Limonády", catSoon:"Čoskoro", tilesTitle:"Nápoje, šťavy a limonády",
       tilesNote:"Objednajte vopred, vyzdvihnite v obchode. Všetko pripravíme, keď prídete.",
       tileShop:"Nakúpiť", tileSoon:"Budúcnosť", comingSoon:"Čoskoro", notifyMe:"Upozorniť ma", soonPrice:"Čoskoro",
       roastLabel:"Praženie", addToCart:"Do košíka", added:"Pridané",
-      grinds:{whole:"Celé zrná",espresso:"Espresso",cezve:"Jemné na džezvu"},
-      brewEyebrow:"Sprievodcovia prípravou", brewTitle:"Pripraviť <em>správne</em>",
+      grinds:{whole:"Celé zrná",espresso:"Espresso",cezve:"Jemné na džezvu"}, brewTitle:"Pripraviť správne",
       brewNote:"Tri rituály, tri naše kávy. Krátki sprievodcovia, presné čísla, žiadne hádanie.",
       brew1T:"Espresso", brew1:"18 g dnu, 36 g von, 25 sekúnd. Naša Espresso Blend je stavaná na hustú sladkú cremu — ťahajte nakrátko a pite postojačky.",
       brew2T:"Džezva", brew2:"Jedna kopcovitá lyžička na malú šálku, studená voda, cukor podľa chuti. Varte, kým pena nevystúpi — nikdy nenechajte zovrieť. Odpočiňte, nalejte, zdieľajte.",
       brew2b:"Nikdy nie vriaca",
       brew3T:"Pomalé ráno", brew3:"Na filter a french press siahnite po Ethiopia Yirgacheffe. Bloom 45 sekúnd, nalievajte pomalými kruhmi, nechajte kvety otvoriť.",
-      brew3b:"Bloom 45 s",
-      calcEyebrow:"Kalkulačka pomeru", calcTitle:"Koľko vody na <em>vašu kávu?</em>",
+      brew3b:"Bloom 45 s", calcTitle:"Koľko vody na vašu kávu?",
       calcText:"Posuňte na svoju dávku, vyberte silu a matematiku nechajte na nás. Funguje pre filter, french press aj moku.",
       calcDose:"Dávka kávy", calcWater:"Voda",
-      ratios:[["Silná","1 : 12",12],["Vyvážená","1 : 15",15],["Jemná","1 : 17",17]],
-      storyPageEyebrow:"Náš príbeh", storyPageTitle:"Z Levanty, <em>pražené v Bratislave</em>",
-      storyPageNote:"Rodinné meno, dve kávové tradície, jedna malá pražiareň s prísnymi štandardmi.",
-      story2Eyebrow:"Prečo Azzam", story2Title:"Meno, ktoré <em>podpisujeme na každé vrecko</em>",
+      ratios:[["Silná","1 : 12",12],["Vyvážená","1 : 15",15],["Jemná","1 : 17",17]], storyPageTitle:"Z Levanty, pražené v Bratislave",
+      storyPageNote:"Rodinné meno, dve kávové tradície, jedna malá pražiareň s prísnymi štandardmi.", story2Title:"Meno, ktoré podpisujeme na každé vrecko",
       story2Text1:"V arabčine káva nikdy nie je len nápoj — je to samotná pohostinnosť, nalievaná hosťom skôr, než padne slovo. V Taliansku je to presnosť: gramy, sekundy, stupne.",
       story2Text2:"AZZAM drží obe. Nakupujeme sledovateľné loty, pražíme dosť tmavo na cremu a dosť jemne na kardamón a na prednú stranu dávame rodinné meno — pretože za obsah ručíme.",
-      proof4:"Loty arabiky", proof5:"Praženie v dávkach", proof6:"Pražené na Slovensku",
-      val1T:"Klasika", val1:"Mosadz, porcelán a trpezlivosť. Nič tu nenaháňa trendy.",
+      val1T:"Klasika", val1:"Mosadz, smaragd a trpezlivosť. Nič tu nenaháňa trendy.",
       val2T:"Pomaly", val2:"Tempo určuje džezva. Dobrá káva sa nedá uponáhľať.",
-      val3T:"Zdieľané", val3:"Jedna džezva, dve šálky. Káva chutí lepšie cez stôl.",
-      wholeEyebrow:"Pre kaviarne a kancelárie", wholeTitle:"Podávajte AZZAM <em>u vás</em>",
+      val3T:"Zdieľané", val3:"Jedna džezva, dve šálky. Káva chutí lepšie cez stôl.", wholeTitle:"Podávajte AZZAM u vás",
       wholeText:"Veľkoobchodné vrecká, školenie personálu v oboch rituáloch a profil praženia ladený na váš stroj.",
       wholeCta:"Napíšte nám",
       footAbout:"Značka kávy z Bratislavy — talianska disciplína espressa, arabský rituál kardamónu.",
       footShop:"Obchod", footAll:"Všetko", footBrand:"Značka", footVisit:"Pražiareň",
-      footHours:"Po – So · 7:30 – 19:00", footShip:"Osobný odber v obchode",
-      footTag:"Espresso · Arabská káva · Bratislava",
+      footHours:"Otváracie hodiny potvrdíme čoskoro", footShip:"Osobný odber v obchode",
+      footTag:"Espresso, Arabská káva, Bratislava",
       drawerTitle:"Váš košík", stepCart:"Košík", stepCheckout:"Pokladňa", stepDone:"Hotovo",
-      pickupInfo:"<b>Osobný odber v obchode</b> · Bratislava — nápoje pripravíme, keď prídete.",
+      pickupInfo:"<b>Osobný odber v obchode</b>, Bratislava — nápoje pripravíme, keď prídete.",
       cartEmptyT:"Váš košík je prázdny", cartEmpty:"Pražiareň je teplá. Pridajte vrecko či dve.",
       browseCoffee:"Pozrieť kávu", remove:"Odstrániť",
       subtotal:"Medzisúčet", delivery:"Odber", total:"Spolu", free:"Zdarma", pickupFree:"V obchode",
       toCheckout:"K pokladni", backToCart:"← Späť do košíka", keepShopping:"Pokračovať v nákupe",
-      coContact:"Kontakt", coName:"Celé meno", coPickupTitle:"Osobný odber", coPickupPlace:"Obchod AZZAM · Bratislava",
+      coContact:"Kontakt", coName:"Celé meno", coPickupTitle:"Osobný odber", coPickupPlace:"Obchod AZZAM, Bratislava",
       coPickupWhen:"Objednajte vopred a vyzdvihnite v obchode — nápoje pripravíme, keď prídete, vrecká pražíme na objednávku.",
       coNote:"Poznámka pre nás (voliteľné)",
       coPayment:"Platba", coCard:"Online platba", coCod:"Hotovosť pri odbere", coCodNote:"Zaplatíte v obchode",
@@ -1031,22 +959,22 @@ footer a:hover{color:var(--cream);padding-left:6px}
   var PRODUCTS = [
     {id:"espresso",cat:"bags",kind:"bag",price:12.90,roast:5,badge:{en:"Bestseller",sk:"Najpredávanejšia"},img:"assets/asset-04.svg",
      name:{en:"Espresso Blend",sk:"Espresso Blend"},
-     notes:{en:"Dark chocolate · toasted hazelnut · thick crema",sk:"Horká čokoláda · pražený lieskový orech · hustá crema"}},
+     notes:{en:"Dark chocolate, toasted hazelnut, thick crema",sk:"Horká čokoláda, pražený lieskový orech, hustá crema"}},
     {id:"arabic",cat:"bags",kind:"bag",price:13.90,roast:4,badge:{en:"Signature",sk:"Signatúra"},img:"assets/asset-13.svg",
      name:{en:"Arabic Cardamom",sk:"Arabská s kardamónom"},
-     notes:{en:"Green cardamom · cocoa · dates",sk:"Zelený kardamón · kakao · datle"}},
+     notes:{en:"Green cardamom, cocoa, dates",sk:"Zelený kardamón, kakao, datle"}},
     {id:"levant",cat:"bags",kind:"bag",price:11.90,roast:3,img:"assets/asset-14.svg",
      name:{en:"Levant House Blend",sk:"Levant House Blend"},
-     notes:{en:"Caramel · orange blossom · soft spice",sk:"Karamel · pomarančový kvet · jemné korenie"}},
+     notes:{en:"Caramel, orange blossom, soft spice",sk:"Karamel, pomarančový kvet, jemné korenie"}},
     {id:"ethiopia",cat:"bags",kind:"bag",price:14.90,roast:2,img:"assets/asset-15.svg",
      name:{en:"Ethiopia Yirgacheffe",sk:"Etiópia Yirgacheffe"},
-     notes:{en:"Jasmine · bergamot · peach",sk:"Jazmín · bergamot · broskyňa"}},
+     notes:{en:"Jasmine, bergamot, peach",sk:"Jazmín, bergamot, broskyňa"}},
     {id:"brazil",cat:"bags",kind:"bag",price:12.50,roast:4,img:"assets/asset-16.svg",
      name:{en:"Brazil Cerrado",sk:"Brazília Cerrado"},
-     notes:{en:"Milk chocolate · almond · brown sugar",sk:"Mliečna čokoláda · mandle · hnedý cukor"}},
+     notes:{en:"Milk chocolate, almond, brown sugar",sk:"Mliečna čokoláda, mandle, hnedý cukor"}},
     {id:"decaf",cat:"bags",kind:"bag",price:12.90,roast:3,img:"assets/asset-17.svg",
      name:{en:"Evening Decaf",sk:"Večerná bezkofeínová"},
-     notes:{en:"Cocoa · plum · Swiss Water® process",sk:"Kakao · slivka · proces Swiss Water®"}},
+     notes:{en:"Cocoa, plum, Swiss Water® process",sk:"Kakao, slivka, proces Swiss Water®"}},
     {id:"d-espresso",cat:"drinks",kind:"drink",pos:"55% 50%",price:2.20,unit:"60 ml",img:"assets/asset-11.svg",
      name:{en:"Espresso",sk:"Espresso"},
      notes:{en:"Double shot, pulled short — thick sweet crema",sk:"Dvojitá dávka ťahaná nakrátko — hustá sladká crema"}},
@@ -1283,7 +1211,7 @@ footer a:hover{color:var(--cream);padding-left:6px}
     var s = STR[lang], t = cartTotals(), box = $("#cartContent");
     var keys = Object.keys(cart);
     if (!keys.length){
-      box.innerHTML = '<div class="cart-empty"><svg class="star" aria-hidden="true"><use href="#star8"/></svg>' +
+      box.innerHTML = '<div class="cart-empty">' +
         "<h4>" + esc(s.cartEmptyT) + "</h4><p>" + esc(s.cartEmpty) + "</p>" +
         '<button type="button" class="btn" id="emptyBrowse">' + esc(s.browseCoffee) + "</button></div>";
       var b = $("#emptyBrowse");
@@ -1294,7 +1222,7 @@ footer a:hover{color:var(--cream);padding-left:6px}
         return '<div class="cart-item" style="animation-delay:' + (i*0.07) + 's">' +
           '<img src="' + p.img + '" alt="">' +
           "<div><div class=\"ci-name\">" + esc(p.name[lang]) + "</div>" +
-          '<div class="ci-meta">' + (p.kind === "bag" ? "250 g · " + esc(s.grinds[grind]) : esc(p.unit)) + " · " + money(p.price) + "</div>" +
+          '<div class="ci-meta">' + (p.kind === "bag" ? "250 g, " + esc(s.grinds[grind]) : esc(p.unit)) + " — " + money(p.price) + "</div>" +
           '<span class="qty"><button type="button" data-dec="' + k + '" aria-label="−">−</button>' +
           '<span class="q-num">' + cart[k] + '</span>' +
           '<button type="button" data-inc="' + k + '" aria-label="+">+</button></span></div>' +
@@ -1335,11 +1263,11 @@ footer a:hover{color:var(--cream);padding-left:6px}
     var primary = $("#drawerPrimary"), label = $("#drawerPrimaryLabel"), back = $("#drawerBack");
     primary.classList.remove("loading"); primary.disabled = false;
     if (drawerStep === 1){
-      label.textContent = s.toCheckout + (t.count ? " · " + money(t.total) : "");
+      label.textContent = s.toCheckout + (t.count ? " — " + money(t.total) : "");
       primary.style.display = t.count ? "" : "none";
       back.textContent = s.keepShopping;
     } else if (drawerStep === 2){
-      label.textContent = (payMethod === "card" ? s.payNow : s.toCheckout.replace("Checkout","Confirm order").replace("K pokladni","Potvrdiť objednávku")) + " · " + money(t.total);
+      label.textContent = (payMethod === "card" ? s.payNow : s.toCheckout.replace("Checkout","Confirm order").replace("K pokladni","Potvrdiť objednávku")) + " — " + money(t.total);
       primary.style.display = "";
       back.textContent = s.backToCart;
     } else {
@@ -1453,7 +1381,7 @@ footer a:hover{color:var(--cream);padding-left:6px}
     $("#orderNo").textContent = s.orderLabel + " " + o.no;
     var payLabel = o.payMethod === "card" ? s.paidCard : s.payCod;
     var rows = o.items.map(function(it){
-      return "<div><span>" + it.qty + " × " + esc(it.name) + (it.grind !== "std" ? " · " + esc(s.grinds[it.grind]) : "") + "</span><span>" + money(it.price * it.qty) + "</span></div>";
+      return "<div><span>" + it.qty + " × " + esc(it.name) + (it.grind !== "std" ? ", " + esc(s.grinds[it.grind]) : "") + "</span><span>" + money(it.price * it.qty) + "</span></div>";
     }).join("");
     rows += "<div><span>" + esc(s.delivery) + "</span><span>" + esc(s.pickupFree) + "</span></div>";
     rows += "<div><span>" + esc(s.coPayment) + "</span><span>" + esc(payLabel) + "</span></div>";
@@ -1466,12 +1394,12 @@ footer a:hover{color:var(--cream);padding-left:6px}
     var s = STR[lang];
     $("#heroTitle").innerHTML = s.heroWords.map(function(w,i){
       var inner = '<span class="w"><span style="--wd:' + (0.08 + i*0.12) + 's">' + esc(w) + "</span></span>";
-      return i >= s.heroAccentFrom ? "<em>" + inner + "</em>" : inner;
+      return inner;
     }).join(" ");
   }
   function renderMarquee(){
     var items = STR[lang].marquee.map(function(t){
-      return "<span>" + esc(t) + ' <i aria-hidden="true">✦</i></span>';
+      return "<span>" + esc(t) + ' <i aria-hidden="true"></i></span>';
     }).join("");
     $("#marqueeTrack").innerHTML = items + items;
   }
