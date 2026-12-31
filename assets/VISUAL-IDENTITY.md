@@ -15,7 +15,7 @@ This file lives in `assets/` so it is saved to GitHub together with every image 
 - **Wordmark:** `AZZAM` in Cormorant Garamond Bold, letter-spacing `0.22em`, espresso brown `#3b2314` on light, warm paper `#f3e9d7` on dark.
 - **Descriptor under the wordmark:** `COFFEE, BRATISLAVA` in Jost SemiBold, 9.5px, letter-spacing `0.42em`, uppercase, brass `#96702f`.
 - **Mark (adopted 2026-12-31):** an **incomplete coffee ring stain** — the trace a cup leaves on paper. The ring is thick and dark at the bottom, thins and fades toward the top, and breaks open near the top; a small brass droplet sits outside it at lower right, with a fainter speck above. On light backgrounds the ring is espresso brown `#3b2314` with a brass `#a67c3d` droplet; on brown (footer) the ring is warm paper `#f3e9d7` with a light-brass `#c9a45c` droplet. Header size 44px (38px on phones), footer 48px; on hover in the header it lifts slightly. The outline is embedded as an SVG path (`#ring-mark` symbol in `index.html`, variable stroke width baked into the filled path, top fade via a luminance mask), so it renders identically everywhere and stays readable down to favicon size.
-- **Why this mark:** the eight-point star was not accepted as the basis of the identity, and a trial of the Arabic letter ع in the logo was rejected as well. The ring stain won because it is literally coffee's own signature — no generic café symbol, no letterform — and it carries the espresso-brown colorway the owner chose from the color variants. The drifting background decoration became small ring stains and droplets to match (see §6). On 2026-12-31 the same mark replaced the star on all packaging photography — every coffee bag, the cold-brew bottle label, and the hero/story bag — printed in warm paper with a brass droplet on dark pouches, espresso brown with a brass droplet on the warm-cream pouch.
+- **Why this mark:** the eight-point star was not accepted as the basis of the identity, and a trial of the Arabic letter ع in the logo was rejected as well. The ring stain won because it is literally coffee's own signature — no generic café symbol, no letterform — and it carries the espresso-brown colorway the owner chose from the color variants. The drifting background decoration became small ring stains and droplets to match (see §6). On 2026-12-31 the same mark replaced the star on all packaging photography, and later that day the owner chose the final packaging system: exactly the first three bag concepts proposed (a second set of three was shown and not taken) — 01 Matte Cream, 02 Deep Espresso Brown, 03 Cream with Tide Line — two blends per design, tones varied per blend (see §2). The hero/story bag is Concept 01.
 - **Favicon / app icon:** the ring stain in espresso brown `#3b2314` with its brass droplet, centered on a warm-cream `#f7f0e3` rounded square (corner radius ≈ 22% of the side) — a stain on paper, readable at 16px. Files: `assets/favicon.svg` (master) and `assets/asset-01.svg` (served, cache-busted `?v=5`).
 - **Clear space:** keep at least the height of the ring mark empty around the lockup. Never stretch it, close the gap at the top, even out the thickness, recolor outside the palette, or set the wordmark in another typeface. The imperfection is the identity.
 - **Footer signature:** the wordmark set huge (up to 176px) as a brass outline only (`-webkit-text-stroke: 1px rgba(201,164,92,.45)`, transparent fill) on espresso brown.
@@ -47,19 +47,23 @@ Rules:
 - Brass is a small accent, not a fill for large areas: the droplet, a few background stains, hairlines and micro-labels. One brass element per view is usually enough.
 - Text on brown is warm paper `#f3e9d7`; secondary text on brown is `#e8d5b8` / `#cdb091`; brass on brown is always the light `--brass2`.
 
-### Packaging colorways (coffee bags, 250 g)
+### Packaging system (coffee bags, 250 g) — adopted 2026-12-31
 
-Matte pouch, centered incomplete ring-stain mark (warm paper + brass droplet on dark pouches; espresso brown + brass droplet on the cream pouch), `AZZAM` in gold serif caps under it, blend name in small gold caps, `250 g` near the base. Every colorway lives inside the espresso-brown / warm-cream / brass family — no emerald, no star, anywhere on packaging:
+Three designs only, chosen by the owner from the first concept board (a second set of three was proposed and not taken); two blends share each design, with the brown/cream tone varied per blend so no two bags are identical. Every bag carries `AZZAM`, `BRATISLAVA`, the blend name, its tasting notes and `250g / WHOLE BEAN`, all readable in the circular product photo. No emerald, no star, anywhere on packaging.
 
-| Blend | Pouch color |
-|---|---|
-| Espresso Blend | Espresso brown |
-| Arabic Cardamom | Roasted chestnut |
-| Levant House Blend | Warm cream, espresso-brown print |
-| Ethiopia Yirgacheffe | Caramel cinnamon brown |
-| Brazil Cerrado | Chocolate brown |
-| Evening Decaf | Near-black espresso brown |
-| Cold Brew Concentrate (coming soon) | Dark bottle, espresso-brown label, ring stain + gold wordmark |
+- **01 · Matte Cream** — matte cream pouch dominated by one very large incomplete ring stain in the upper half (thick and dark at the bottom of the ring, fading and breaking open near the top), `AZZAM` in large dark-brown serif capitals below it, blend name and notes under, `250g` near the base.
+- **02 · Deep Espresso Brown** — deep dark-brown pouch, one huge warm-cream ring stain cropped by the top and right edges, `AZZAM` printed vertically down the left side with vertical `BRATISLAVA` beside it, blend name and notes lower left, `250g` lower right.
+- **03 · Cream with Tide Line** — matte cream pouch, small ring stain centered in the upper third, `AZZAM` in large dark-brown serif capitals, blend name below, and the bottom quarter filled by a dark-brown tide line with an irregular wavy shoreline edge carrying the notes and `250g` in cream.
+
+| Blend | Design | Tone |
+|---|---|---|
+| Espresso Blend | 01 · Matte Cream | Warm cream, espresso-brown ring (also the hero/story bag) |
+| Ethiopia Yirgacheffe | 01 · Matte Cream | Deeper honey cream, caramel-cinnamon ring |
+| Arabic Cardamom | 02 · Deep Espresso Brown | Roasted chestnut |
+| Evening Decaf | 02 · Deep Espresso Brown | Near-black espresso brown |
+| Levant House Blend | 03 · Cream with Tide Line | Warm cream, roasted-chestnut tide |
+| Brazil Cerrado | 03 · Cream with Tide Line | Deeper sand cream, chocolate-brown tide |
+| Cold Brew Concentrate (coming soon) | — | Dark bottle, espresso-brown label, ring stain + gold wordmark |
 
 ## 3. Typography
 
@@ -100,7 +104,7 @@ How it is implemented:
 
 Other imagery:
 
-- Hero: arched photo of the espresso-brown Espresso Blend bag (ring-stain mark) with brass cezve and cup against a deep espresso-brown wall and marble table (`assets/asset-03.svg`, master `brand-hero.jpg`) with living steam rising from the cup (see §6), a rotating circular text badge ("Azzam Coffee — Bratislava —"), and a floating product chip.
+- Hero: arched photo of the Concept 01 matte-cream Espresso Blend bag (large ring stain) with brass cezve and cup against a deep espresso-brown wall and marble table (`assets/asset-03.svg`, master `brand-hero.jpg`) with living steam rising from the cup (see §6; steam overlay anchored at left 54% / top 34%, width 28%, height 30% to sit on this cup), a rotating circular text badge ("Azzam Coffee — Bratislava —"), and a floating product chip.
 - Feature section: full-height cezve pouring photo beside espresso-brown copy.
 - Brew cards and story use rectangular/arch photos — rectangles are for editorial photography, circles are for products.
 
