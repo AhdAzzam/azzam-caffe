@@ -785,6 +785,8 @@ a.bar-btn{text-decoration:none}
 .invoice-form input:focus{outline:none;border-color:var(--brass);box-shadow:0 0 0 4px rgba(201,164,92,.2)}
 .invoice-form .seg{margin-top:0}
 .invoice-form .seg button{min-height:46px;font-size:13.5px;padding:10px 6px}
+.invoice-form .seg button:disabled{opacity:.5;cursor:not-allowed}
+.invoice-form .seg button[aria-selected="true"]:disabled{opacity:1}
 .inv-warn{background:#f7e3c8;border:1.5px solid #e3b96e;border-radius:12px;padding:12px 14px;
   font-size:13.5px;font-weight:600;color:#5d3a08;margin-top:16px;line-height:1.5}
 .inv-note{font-size:13px;color:var(--muted);margin-top:12px;line-height:1.55}
@@ -1798,6 +1800,7 @@ a.bar-btn{text-decoration:none}
       invPrint:"Print invoice", invDownload:"Download", printDirect:"Print invoice", posPlaceTable:"Place order · pay · print invoice", invMissing:"Seller address / IČO / DIČ / IČ DPH are still missing — fill them in before using this as a tax document.",
       invEkasa:"A fiscal receipt (pokladničný doklad) must be issued by the eKasa register itself, with its QR code and document UID. This printout is the invoice document for the order.",
       invPrintHint:"Print sends the invoice straight to the printer — only the invoice prints. Download saves a print-ready file instead.",
+      invTableDefaults:"Table orders always print as an 80 mm VAT invoice — this cannot be changed.",
       tablesTitle:"Table QR codes",
       tablesNote:"One code for each of the 20 tables. A guest scans it, the menu opens with their table number, and every order carries that number to the shop.",
       tablesHint:"Print this sheet from your browser at 100%, cut along the dashed line, one card per table.",
@@ -1990,6 +1993,7 @@ a.bar-btn{text-decoration:none}
       invPrint:"Vytlačiť faktúru", invDownload:"Stiahnuť", printDirect:"Vytlačiť faktúru", posPlaceTable:"Odoslať · zaplatiť · vytlačiť faktúru", invMissing:"Chýba adresa / IČO / DIČ / IČ DPH dodávateľa — doplňte ich pred použitím ako daňový doklad.",
       invEkasa:"Pokladničný doklad musí vydať samotná pokladnica eKasa s QR kódom a UID dokladu. Tento výtlačok je faktúra k objednávke.",
       invPrintHint:"Tlač pošle faktúru rovno na tlačiareň — vytlačí sa len faktúra. Stiahnutie namiesto toho uloží súbor pripravený na tlač.",
+      invTableDefaults:"Objednávky k stolu sa vždy tlačia ako bloček 80 mm s DPH — nedá sa to zmeniť.",
       tablesTitle:"QR kódy na stoly",
       tablesNote:"Jeden kód pre každý z 20 stolov. Hosť ho naskenuje, menu sa otvorí s číslom jeho stola a každá objednávka nesie toto číslo do obchodu.",
       tablesHint:"Hárok vytlačte z prehliadača na 100 %, vystrihnite pozdĺž prerušovanej čiary, jedna kartička na stôl.",
@@ -3886,8 +3890,10 @@ a.bar-btn{text-decoration:none}
         ? s.posPlaced.replace("{no}", order.no).replace("{where}", whereLabel)
         : s.posFailed);
       if (sent) fetchRemoteOrders(true);
-      /* Table order: placed and paid on this ticket, so the invoice
-         goes straight to the printer — no preview in between. */
+      /* Table order: placed and paid on this ticket, so Place order
+         gives the invoice at once — always the fixed 80 mm VAT
+         invoice, straight to the printer, no preview or settings
+         in between. */
       if (order.table) printOrderDirect(order);
     }
     if (!ORDERS.endpoint){ done(false); return; }
@@ -3931,6 +3937,12 @@ a.bar-btn{text-decoration:none}
   }
   var invOrder = null, invSeller = null, invCustomer = null;
   var invMode = "served", invFormat = "a4", invVat = true;
+  /* Fixed defaults that staff cannot change: the business is a VAT
+     payer, and a table order is always served in the café and always
+     prints as an 80 mm VAT invoice. Saved preferences from another
+     order (A4, no VAT, takeaway) must never leak into a table
+     invoice, so prepareInvoice forces these and the form locks them. */
+  var invDefaultsLocked = false;
   var INV_SETTINGS_KEY = "azzam-invoice-settings";
   function loadInvSettings(){
     try { return JSON.parse(sessionStorage.getItem(INV_SETTINGS_KEY) || "null") || {}; }
@@ -3938,24 +3950,42 @@ a.bar-btn{text-decoration:none}
   }
   function saveInvSettings(){
     try {
-      sessionStorage.setItem(INV_SETTINGS_KEY, JSON.stringify(
-        {seller:invSeller, vat:invVat, format:invFormat}));
+      var saved = loadInvSettings();
+      sessionStorage.setItem(INV_SETTINGS_KEY, JSON.stringify({
+        seller:invSeller, vat:true,
+        /* A locked table invoice must not overwrite the format
+           preference kept for counter / pickup orders. */
+        format:invDefaultsLocked
+          ? (saved.format === "receipt" || saved.format === "a4" ? saved.format : "a4")
+          : invFormat}));
     } catch (e) {}
   }
   function prepareInvoice(order, direct){
     var saved = loadInvSettings();
     invOrder = order;
+    invDefaultsLocked = !!order.table;
     invSeller = {name:INVOICE.seller.name, address:INVOICE.seller.address,
                  ico:INVOICE.seller.ico, dic:INVOICE.seller.dic, icDph:INVOICE.seller.icDph};
     if (saved.seller) ["name","address","ico","dic","icDph"].forEach(function(k){
       if (typeof saved.seller[k] === "string") invSeller[k] = saved.seller[k];
     });
     invCustomer = {name:order.name || "", address:"", ico:"", dic:"", icDph:""};
-    invMode = orderSource(order) === "pickup" ? "takeaway" : "served";
-    invVat = typeof saved.vat === "boolean" ? saved.vat : INVOICE.vatPayer;
-    invFormat = saved.format === "receipt" || saved.format === "a4"
-      ? saved.format
-      : (direct && order.table ? "receipt" : "a4");
+    invMode = invDefaultsLocked ? "served"
+      : orderSource(order) === "pickup" ? "takeaway" : "served";
+    invVat = true;
+    invFormat = invDefaultsLocked ? "receipt"
+      : saved.format === "receipt" || saved.format === "a4" ? saved.format : "a4";
+  }
+  /* Last line of defence before anything renders or prints: re-apply
+     the fixed defaults even if state was touched after prepare. */
+  function enforceInvoiceDefaults(){
+    if (!invOrder) return;
+    invVat = true;
+    if (invOrder.table){
+      invDefaultsLocked = true;
+      invMode = "served";
+      invFormat = "receipt";
+    }
   }
   function openInvoice(id){
     var order = null;
@@ -3969,8 +3999,8 @@ a.bar-btn{text-decoration:none}
     $("#invoiceOverlay").scrollTop = 0;
   }
   /* Direct printing: the sheet is copied into the print area and the
-     browser print dialog opens at once — only the invoice prints,
-     at A4 or 80 mm according to the chosen format. */
+     browser print dialog opens at once — only the invoice prints.
+     A table order always comes out as the 80 mm VAT invoice. */
   function populatePrintArea(){
     var sheet = $("#invoiceSheet");
     $("#invoicePrintArea").innerHTML =
@@ -3978,6 +4008,7 @@ a.bar-btn{text-decoration:none}
   }
   function printInvoiceNow(){
     if (!invOrder) return;
+    enforceInvoiceDefaults();
     renderInvoiceSheet();
     populatePrintArea();
     document.body.classList.add("print-invoice");
@@ -4001,8 +4032,10 @@ a.bar-btn{text-decoration:none}
       return '<input type="text" autocomplete="off" data-inv="' + group + "|" + key +
         '" value="' + esc(value) + '" placeholder="' + esc(label) + '" aria-label="' + esc(label) + '">';
     }
+    enforceInvoiceDefaults();
     var missing = !invSeller.address || !invSeller.ico || !invSeller.dic ||
                   (invVat && !invSeller.icDph);
+    var lockAttr = invDefaultsLocked ? " disabled" : "";
     $("#invoiceForm").innerHTML =
       "<h4>" + esc(s.invSeller) + "</h4>" +
       field("seller","name",s.invSellerName,invSeller.name) +
@@ -4017,14 +4050,15 @@ a.bar-btn{text-decoration:none}
       field("customer","dic",s.invCustDic,invCustomer.dic) +
       field("customer","icDph",s.invCustIcDph,invCustomer.icDph) +
       '<div class="seg" role="tablist">' +
-      '<button type="button" role="tab" data-inv-mode="served" aria-selected="' + (invMode === "served") + '">' + esc(s.invServed) + "</button>" +
-      '<button type="button" role="tab" data-inv-mode="takeaway" aria-selected="' + (invMode === "takeaway") + '">' + esc(s.invTakeaway) + "</button></div>" +
+      '<button type="button" role="tab" data-inv-mode="served"' + lockAttr + ' aria-selected="' + (invMode === "served") + '">' + esc(s.invServed) + "</button>" +
+      '<button type="button" role="tab" data-inv-mode="takeaway"' + lockAttr + ' aria-selected="' + (invMode === "takeaway") + '">' + esc(s.invTakeaway) + "</button></div>" +
       '<div class="seg" role="tablist" style="margin-top:10px">' +
-      '<button type="button" role="tab" data-inv-format="a4" aria-selected="' + (invFormat === "a4") + '">' + esc(s.invFormatA4) + "</button>" +
-      '<button type="button" role="tab" data-inv-format="receipt" aria-selected="' + (invFormat === "receipt") + '">' + esc(s.invFormatReceipt) + "</button></div>" +
+      '<button type="button" role="tab" data-inv-format="a4"' + lockAttr + ' aria-selected="' + (invFormat === "a4") + '">' + esc(s.invFormatA4) + "</button>" +
+      '<button type="button" role="tab" data-inv-format="receipt"' + lockAttr + ' aria-selected="' + (invFormat === "receipt") + '">' + esc(s.invFormatReceipt) + "</button></div>" +
       '<div class="seg" role="tablist" style="margin-top:10px">' +
-      '<button type="button" role="tab" data-inv-vat="1" aria-selected="' + invVat + '">' + esc(s.invVatPayer) + "</button>" +
-      '<button type="button" role="tab" data-inv-vat="0" aria-selected="' + !invVat + '">' + esc(s.invNoVat) + "</button></div>" +
+      '<button type="button" role="tab" data-inv-vat="1" disabled aria-selected="' + invVat + '">' + esc(s.invVatPayer) + "</button>" +
+      '<button type="button" role="tab" data-inv-vat="0" disabled aria-selected="' + !invVat + '">' + esc(s.invNoVat) + "</button></div>" +
+      (invDefaultsLocked ? '<p class="inv-note">' + esc(s.invTableDefaults) + "</p>" : "") +
       '<p class="inv-warn" id="invWarn"' + (missing ? "" : " hidden") + ">" + esc(s.invMissing) + "</p>" +
       '<p class="inv-note">' + esc(s.invEkasa) + "</p>" +
       '<p class="inv-note">' + esc(s.invPrintHint) + "</p>";
@@ -4040,13 +4074,20 @@ a.bar-btn{text-decoration:none}
       });
     });
     $$("[data-inv-mode]").forEach(function(b){
-      b.addEventListener("click", function(){ invMode = b.getAttribute("data-inv-mode"); renderInvoiceForm(); renderInvoiceSheet(); });
+      b.addEventListener("click", function(){
+        if (invDefaultsLocked) return;
+        invMode = b.getAttribute("data-inv-mode"); renderInvoiceForm(); renderInvoiceSheet();
+      });
     });
     $$("[data-inv-format]").forEach(function(b){
-      b.addEventListener("click", function(){ invFormat = b.getAttribute("data-inv-format"); saveInvSettings(); renderInvoiceForm(); renderInvoiceSheet(); });
+      b.addEventListener("click", function(){
+        if (invDefaultsLocked) return;
+        invFormat = b.getAttribute("data-inv-format"); saveInvSettings(); renderInvoiceForm(); renderInvoiceSheet();
+      });
     });
+    /* VAT payer is a fixed default — the toggle is locked on. */
     $$("[data-inv-vat]").forEach(function(b){
-      b.addEventListener("click", function(){ invVat = b.getAttribute("data-inv-vat") === "1"; saveInvSettings(); renderInvoiceForm(); renderInvoiceSheet(); });
+      b.addEventListener("click", function(){ invVat = true; });
     });
   }
   function invDate(ts){
@@ -4055,6 +4096,7 @@ a.bar-btn{text-decoration:none}
   }
   function renderInvoiceSheet(){
     if (!invOrder) return;
+    enforceInvoiceDefaults();
     var o = invOrder, s = STR[lang];
     var round2 = function(n){ return Math.round(n * 100) / 100; };
     var lines = (o.items || []).map(function(it){
@@ -4135,6 +4177,8 @@ a.bar-btn{text-decoration:none}
      fallback for screens where the browser blocks direct printing. */
   $("#invoiceDownload").addEventListener("click", function(){
     if (!invOrder) return;
+    enforceInvoiceDefaults();
+    renderInvoiceSheet();
     var sheet = $("#invoiceSheet");
     var css = "body{font-family:Arial,Helvetica,sans-serif;color:#1c1c1c;margin:0;padding:" +
       (invFormat === "receipt" ? "2mm" : "10mm") + "}" +
