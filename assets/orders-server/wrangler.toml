@@ -41,5 +41,7 @@ crons = ["17 3 * * *"]
 #   npx wrangler secret put STAFF_KEY    (see orders, move them forward)
 #   npx wrangler secret put ADMIN_KEY    (+ cancel, clear finished, QR sheet)
 #   npx wrangler secret put OWNER_KEY    (+ move back/reopen, delete)
+#   npx wrangler secret put TABLE_TOKEN_SECRET  (signs table QR links;
+#               rotating it invalidates printed cards — reprint after)
 # Later, for Comgate, the merchant credentials go in the same way
 # (COMGATE_MERCHANT / COMGATE_SECRET) — never into the website.

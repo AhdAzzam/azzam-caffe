@@ -7,6 +7,16 @@ import worker from "./worker.js";
 const STAFF_KEY = "test-staff-key-0123456789abcdef";
 const ADMIN_KEY = "test-admin-key-0123456789abcdef";
 const OWNER_KEY = "test-owner-key-0123456789abcdef";
+const TABLE_TOKEN_SECRET = "test-table-token-secret-0123456789";
+/* Same signing the Worker uses, so tests can mint a genuine table link. */
+async function tableToken(n, secret) {
+  const key = await crypto.subtle.importKey("raw",
+    new TextEncoder().encode(secret || TABLE_TOKEN_SECRET),
+    { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const sig = await crypto.subtle.sign("HMAC", key,
+    new TextEncoder().encode("azzam-table:" + n));
+  return Buffer.from(sig).toString("base64url").slice(0, 16);
+}
 const ORIGIN = "https://ahdazzam.github.io";
 
 /* Minimal D1 stand-in covering exactly the statements worker.js prepares. */
@@ -77,6 +87,7 @@ function makeEnv(overrides) {
     STAFF_KEY,
     ADMIN_KEY,
     OWNER_KEY,
+    TABLE_TOKEN_SECRET,
     ALLOWED_ORIGINS: ORIGIN,
   }, overrides || {});
 }
@@ -102,7 +113,7 @@ function check(name, cond, extra) {
 }
 
 const tableOrder = {
-  id: "otest000000000001", lang: "en", table: 7, name: "", email: "", phone: "",
+  id: "otest000000000001", lang: "en", table: 7, tableToken: await tableToken(7), name: "", email: "", phone: "",
   note: "Less sugar please", pickup: null, pickupMode: "table",
   items: [
     { id: "d-arabic", name: "Arabic Coffee", variant: "Less sugar", grind: "std",
@@ -262,11 +273,11 @@ check("admin gets all 20 table codes", r.status === 200 && r.data.role === "admi
   typeof r.data.tables["1"] === "string" && typeof r.data.tables["20"] === "string");
 r = await call(env, "GET", "/admin/table-qr", { key: OWNER_KEY });
 check("owner gets the QR sheet too", r.status === 200 && r.data.role === "owner");
-check("generated codes are 33x33 packed matrices, distinct per table", (() => {
+check("generated codes are 37x37 packed matrices, distinct per table", (() => {
   const seen = new Set();
   for (let n = 1; n <= 20; n++) {
     const raw = Buffer.from(r.data.tables[String(n)], "base64");
-    if (raw.length !== 137) return false; /* 33*33 bits, padded */
+    if (raw.length !== 172) return false; /* 37*37 bits, padded */
     const bits = [...raw].map((b) => b.toString(2).padStart(8, "0")).join("");
     if (!bits.startsWith("11111110")) return false; /* finder pattern row */
     if (seen.has(bits)) return false;
@@ -274,6 +285,25 @@ check("generated codes are 33x33 packed matrices, distinct per table", (() => {
   }
   return seen.size === 20;
 })());
+
+console.log("signed table links");
+const goodToken = await tableToken(7);
+r = await call(env, "GET", "/table/verify?table=7&t=" + goodToken);
+check("genuine table link verifies", r.status === 200 && r.data.table === 7);
+r = await call(env, "GET", "/table/verify?table=7&t=guessed-token-0000");
+check("guessed token refused", r.status === 403 && r.data.error === "invalid_table_link");
+r = await call(env, "GET", "/table/verify?table=8&t=" + goodToken);
+check("token for another table refused", r.status === 403 && r.data.error === "invalid_table_link");
+r = await call(env, "POST", "/orders", { body: { ...tableOrder, id: "otest000000003001", tableToken: undefined } });
+check("table order without token refused", r.status === 403 && r.data.error === "invalid_table_link");
+r = await call(env, "POST", "/orders", { body: { ...tableOrder, id: "otest000000003002", tableToken: "guessed-token-0000" } });
+check("table order with guessed token refused", r.status === 403 && r.data.error === "invalid_table_link");
+const noTokenSecretEnv = makeEnv({ TABLE_TOKEN_SECRET: undefined });
+r = await call(noTokenSecretEnv, "GET", "/admin/table-qr", { key: ADMIN_KEY });
+check("QR sheet without token secret fails closed 503",
+  r.status === 503 && r.data.error === "server_not_configured");
+r = await call(noTokenSecretEnv, "POST", "/orders", { body: { ...tableOrder, id: "otest000000003003" } });
+check("table order without token secret fails closed 503", r.status === 503);
 
 console.log("fail-closed + stub + limits");
 const noKeyEnv = makeEnv({ STAFF_KEY: undefined, ADMIN_KEY: undefined, OWNER_KEY: undefined });

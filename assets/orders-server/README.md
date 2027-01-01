@@ -71,6 +71,9 @@ npx wrangler d1 execute azzam-orders --remote --file=./schema.sql
 npx wrangler secret put STAFF_KEY
 npx wrangler secret put ADMIN_KEY
 npx wrangler secret put OWNER_KEY
+npx wrangler secret put TABLE_TOKEN_SECRET   # signs the table QR links;
+# without it the QR sheet and table orders fail closed (503). Rotating
+# it invalidates every printed card — reprint the sheet afterwards.
 
 # 5. Deploy — note the printed address, e.g.
 #    https://azzam-orders.ahdazzam01.workers.dev  (the live address)
@@ -111,7 +114,8 @@ with the admin (or owner) key.
 | `POST /orders/status` | staff+ | Body `{"id": …, "status": …}`. Forward moves `new → preparing → ready → done` need staff; `cancelled` from any active state needs **admin**; moving back one step (`preparing → new`, `ready → preparing`, `done → ready`) or reopening (`cancelled → new`) needs **owner**. |
 | `DELETE /orders/finished` | admin+ | Delete all `done`/`cancelled` orders. |
 | `POST /orders/delete` | owner | Body `{"id": …}`. Delete that one order outright. |
-| `GET /admin/table-qr` | admin+ | The 20 table QR codes for the `#/tables` sheet, generated on the server from each table's link. They are stored nowhere — not in the page, not in this repository; the staff key gets `403 insufficient_role`. |
+| `GET /admin/table-qr` | admin+ | The 20 table QR codes for the `#/tables` sheet, generated on the server. Each code carries a token signed with `TABLE_TOKEN_SECRET`; the codes are stored nowhere — not in the page, not in this repository — and cannot be recreated from public code. The staff key gets `403 insufficient_role`. |
+| `GET /table/verify?table=N&t=…` | guest | Verifies a table link's signed token before the site enters table mode. Table orders must carry the same token (`tableToken`); unsigned or guessed links get `403 invalid_table_link`. |
 | `GET /health` | anyone | Liveness + database + which access keys are configured (`keysConfigured`, booleans only). |
 | `POST /payments/comgate` | — | **Stub:** `501 comgate_not_configured` until the merchant account exists. |
 
@@ -135,7 +139,9 @@ or wrong key `401 access_key_required`.
   the Comgate merchant secret) exist only as Cloudflare Worker secrets;
   `wrangler.toml` carries no secret, `.dev.vars` is gitignored, and the
   table QR codes are generated on the server rather than stored in any
-  file. Browser calls are accepted only from the exact origins in
+  file, and each carries an unguessable HMAC-signed token
+  (`TABLE_TOKEN_SECRET`) that the server verifies before accepting a
+  table order — knowing a table number is not enough to order to it. Browser calls are accepted only from the exact origins in
   `ALLOWED_ORIGINS` (no wildcard), responses carry `Cache-Control:
   no-store`, and key comparison is constant-time.
 - **Fail closed.** If no access key at all (or the D1 binding) is missing,

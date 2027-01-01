@@ -3,4 +3,5 @@
 STAFF_KEY=replace-with-a-long-random-key-for-local-testing
 ADMIN_KEY=replace-with-a-different-long-random-key
 OWNER_KEY=replace-with-another-different-long-random-key
+TABLE_TOKEN_SECRET=replace-with-a-long-random-signing-secret
 ALLOWED_ORIGINS=https://ahdazzam.github.io,http://localhost:8000,http://127.0.0.1:8000

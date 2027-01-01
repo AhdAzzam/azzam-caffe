@@ -1204,7 +1204,9 @@ footer a:hover{color:var(--paper);padding-left:6px}
   var PAYMENT = { provider:"Comgate", createPaymentEndpoint:"", currency:"EUR" };
 
   /* Table ordering + orders board.
-     Each table card's QR code opens this page as ?table=N#/shop (N = 1..20);
+     Each table card's QR code opens this page as ?table=N&t=<token>#/shop
+     (N = 1..20), the token signed by the orders server; table mode only
+     starts after the server verifies it, and table orders carry it back.
      the table number then travels with the order. The QR codes themselves
      are not in this page: the matrices live on the orders server and the
      #/tables sheet only renders them after an admin or owner key is
@@ -1382,6 +1384,7 @@ footer a:hover{color:var(--paper);padding-left:6px}
       tablesTitle:"Table QR codes",
       tablesNote:"One code for each of the 20 tables. A guest scans it, the menu opens with their table number, and every order carries that number to the shop.",
       tablesHint:"Print this sheet from your browser at 100%, cut along the dashed line, one card per table.",
+      tableLinkInvalid:"This table link could not be verified — please scan the card on your table, or order for pickup.",
       ordersLockedT:"Orders are locked",
       ordersLockedP:"Enter your staff, admin or owner key above. No orders are shown until the server accepts the key.",
       tablesAccess:"Table QR access",
@@ -1548,6 +1551,7 @@ footer a:hover{color:var(--paper);padding-left:6px}
       tablesTitle:"QR kódy na stoly",
       tablesNote:"Jeden kód pre každý z 20 stolov. Hosť ho naskenuje, menu sa otvorí s číslom jeho stola a každá objednávka nesie toto číslo do obchodu.",
       tablesHint:"Hárok vytlačte z prehliadača na 100 %, vystrihnite pozdĺž prerušovanej čiary, jedna kartička na stôl.",
+      tableLinkInvalid:"Tento odkaz na stôl sa nepodarilo overiť — naskenujte kartičku na vašom stole alebo objednajte na odber.",
       ordersLockedT:"Objednávky sú zamknuté",
       ordersLockedP:"Zadajte vyššie kľúč personálu, admina alebo majiteľa. Kým server kľúč neprijme, žiadne objednávky sa nezobrazia.",
       tablesAccess:"Prístup ku QR kódom",
@@ -1771,15 +1775,35 @@ footer a:hover{color:var(--paper);padding-left:6px}
   var pickupMode = "asap";
   var modalId = null, modalOpts = {}, modalGrind = "whole", modalQty = 1, modalOpener = null;
 
-  /* ---------- table mode (from the table QR codes: ?table=N#/shop) ---------- */
-  var tableNo = null;
+  /* ---------- table mode (from the signed table QR codes:
+     ?table=N&t=<token>#/shop). Table mode only starts after the orders
+     server verifies the token — a guessed table number, or an old
+     unsigned link, stays in pickup mode and the server refuses table
+     orders without a valid token too. ---------- */
+  var tableNo = null, tableToken = "";
   function parseTable(){
     var m = /[?&]table=(\d{1,2})/.exec(location.search) || /[?&]table=(\d{1,2})/.exec(location.hash);
     if (!m) return null;
     var n = parseInt(m[1], 10);
     return (n >= 1 && n <= ORDERS.tables) ? n : null;
   }
-  tableNo = parseTable();
+  function parseTableToken(){
+    var m = /[?&]t=([A-Za-z0-9_-]{8,64})/.exec(location.search) || /[?&]t=([A-Za-z0-9_-]{8,64})/.exec(location.hash);
+    return m ? m[1] : "";
+  }
+  (function verifyTableLink(){
+    var n = parseTable(), token = parseTableToken();
+    if (!n) return;
+    if (!token || !ORDERS.endpoint){ setTimeout(function(){ toast(STR[lang].tableLinkInvalid); }, 600); return; }
+    fetchWithTimeout(ordersBase() + "/table/verify?table=" + n + "&t=" + encodeURIComponent(token),
+      {method:"GET"}, 12000)
+      .then(function(r){ if (!r.ok) throw new Error("invalid"); return r.json(); })
+      .then(function(){
+        tableNo = n; tableToken = token;
+        applyLang();
+      })
+      .catch(function(){ toast(STR[lang].tableLinkInvalid); });
+  })();
   function renderTableMode(){
     var s = STR[lang];
     var clear = $("#tableClear");
@@ -1805,7 +1829,7 @@ footer a:hover{color:var(--paper);padding-left:6px}
     }
   }
   $("#tableClear").addEventListener("click", function(){
-    tableNo = null;
+    tableNo = null; tableToken = "";
     try {
       var url = location.pathname + location.hash;
       history.replaceState(null, "", url);
@@ -2363,6 +2387,7 @@ footer a:hover{color:var(--paper);padding-left:6px}
       email: $("#fEmail").value.trim(),
       phone: $("#fPhone").value.trim(),
       table: tableNo,
+      tableToken: tableNo ? tableToken : null,
       pickup: tableNo ? null : pickupLabel(),
       pickupMode: tableNo ? "table" : pickupMode,
       note: $("#fNote").value.trim(),
@@ -2451,6 +2476,7 @@ footer a:hover{color:var(--paper);padding-left:6px}
       no: "AZ-" + Math.floor(1000 + Math.random() * 9000),
       ts: Date.now(), status: "new", lang: lang,
       table: tableNo,
+      tableToken: tableNo ? tableToken : null,
       name: $("#fName").value.trim(),
       email: $("#fEmail").value.trim(),
       phone: $("#fPhone").value.trim(),
@@ -3069,7 +3095,7 @@ footer a:hover{color:var(--paper);padding-left:6px}
   /* The codes are not in this page. They are fetched from the orders
      server, which only answers an admin or owner key; a staff key gets
      a refusal and a guest sees only the locked panel. */
-  var tableQrData = null, tablesState = "locked";
+  var tableQrData = null, tableQrSize = 37, tablesState = "locked";
   function ordersBase(){ return ORDERS.endpoint.replace(/\/orders\/?$/, ""); }
   function fetchTableQr(){
     if (!ORDERS.endpoint){ tablesState = "failed"; renderTables(); return; }
@@ -3084,6 +3110,7 @@ footer a:hover{color:var(--paper);padding-left:6px}
     }).then(function(data){
       if (!data || !data.tables) throw {status:0, code:"bad_response"};
       tableQrData = data.tables;
+      if (data.size) tableQrSize = data.size;
       if (data.role) setAccessRole(data.role);
       staffKeyRejected = false;
       tablesState = "ready";
@@ -3113,16 +3140,17 @@ footer a:hover{color:var(--paper);padding-left:6px}
     clear.hidden = !hasKey;
   }
   function qrSVG(n){
+    var N = tableQrSize;
     var raw = atob(tableQrData[n]), bits = "", i, r, c;
     for (i = 0; i < raw.length; i++){
       var b = raw.charCodeAt(i).toString(2);
       bits += ("00000000" + b).slice(-8);
     }
     var d = "";
-    for (r = 0; r < 33; r++){
+    for (r = 0; r < N; r++){
       var run = -1;
-      for (c = 0; c <= 33; c++){
-        var on = c < 33 && bits.charAt(r * 33 + c) === "1";
+      for (c = 0; c <= N; c++){
+        var on = c < N && bits.charAt(r * N + c) === "1";
         if (on && run < 0) run = c;
         if (!on && run >= 0){
           d += "M" + run + " " + r + "h" + (c - run) + "v1h" + (run - c) + "z";
@@ -3130,8 +3158,8 @@ footer a:hover{color:var(--paper);padding-left:6px}
         }
       }
     }
-    return '<svg viewBox="-4 -4 41 41" role="img" aria-label="QR — Table ' + n + '">' +
-      '<rect x="-4" y="-4" width="41" height="41" fill="#ffffff"/>' +
+    return '<svg viewBox="-4 -4 ' + (N + 8) + " " + (N + 8) + '" role="img" aria-label="QR — Table ' + n + '">' +
+      '<rect x="-4" y="-4" width="' + (N + 8) + '" height="' + (N + 8) + '" fill="#ffffff"/>' +
       '<path d="' + d + '" fill="#3b2314"/></svg>';
   }
   function renderTables(){

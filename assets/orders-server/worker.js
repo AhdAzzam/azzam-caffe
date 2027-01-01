@@ -15,6 +15,8 @@
  *   POST   /orders/delete     Delete one order outright (owner key only).
  *   GET    /admin/table-qr    The 20 table QR codes (admin key or
  *                             higher) — never shipped in the page.
+ *   GET    /table/verify      Check a table link's signed token before
+ *                             the site enters table mode.
  *   GET    /health            Liveness + database check.
  *   POST   /payments/comgate  Stub for now: answers 501 until the Comgate
  *                             merchant account exists. See README.md.
@@ -28,6 +30,12 @@
  *               see/print the table QR sheet.
  *   OWNER_KEY   Admin, plus move an order back / reopen it and delete
  *               an order outright — fixing mistakes.
+ *   TABLE_TOKEN_SECRET
+ *               Signs each table QR link (?table=N&t=<token>). Without
+ *               a valid token the server refuses table orders, so the
+ *               codes cannot be recreated from public code or guessed
+ *               from the table number. Rotating it invalidates every
+ *               printed card — reprint the sheet after a rotation.
  *
  * Vars (wrangler.toml):
  *   ALLOWED_ORIGINS  Comma-separated site origins allowed to call this API,
@@ -54,12 +62,16 @@ const ACTIVE = ["new", "preparing", "ready"];
 const ROLE_LEVEL = { staff: 1, admin: 2, owner: 3 };
 const ROLE_SECRETS = [["owner", "OWNER_KEY"], ["admin", "ADMIN_KEY"], ["staff", "STAFF_KEY"]];
 
-/* Table QR codes are generated here, on the server, from each table's
-   link — the matrices are not stored in this file, the page, or the
-   repository, and GET /admin/table-qr only answers an admin/owner key.
-   Byte mode, version 4 (33x33), error correction M, mask chosen by the standard penalty rules; output is
-   the packed-bits base64 the sheet renders. If the site address ever
-   changes, change TABLE_QR_BASE and redeploy. */
+/* Table QR codes are generated here, on the server — the matrices are
+   not stored in this file, the page, or the repository, and
+   GET /admin/table-qr only answers an admin/owner key. Each code
+   carries an unguessable token signed with TABLE_TOKEN_SECRET
+   (?table=N&t=<token>); the server verifies it before accepting a
+   table order, so knowing the table number or this code is not
+   enough to recreate a working card. Byte mode, version 5 (37x37),
+   error correction M, mask chosen by the standard penalty rules;
+   output is the packed-bits base64 the sheet renders. If the site
+   address ever changes, change TABLE_QR_BASE and redeploy. */
 const TABLE_QR_BASE = "https://ahdazzam.github.io/azzam-caffe/?table=";
 const GF_EXP = new Array(512), GF_LOG = new Array(256);
 for (let i = 0, x = 1; i < 255; i++) {
@@ -82,24 +94,24 @@ function rsEcc(data, eccLen) {
   }
   return res;
 }
-function tableQrMatrix(n) {
-  const bytes = new TextEncoder().encode(TABLE_QR_BASE + n + "#/shop");
+function tableQrMatrix(n, token) {
+  const bytes = new TextEncoder().encode(TABLE_QR_BASE + n + "&t=" + token + "#/shop");
   let bits = "0100" + bytes.length.toString(2).padStart(8, "0");
   for (const b of bytes) bits += b.toString(2).padStart(8, "0");
-  const cap = 64 * 8; /* version 4-M: 64 data codewords, 2 blocks, 18 ECC each */
+  const cap = 86 * 8; /* version 5-M: 86 data codewords, 2 blocks, 24 ECC each */
   bits += "0".repeat(Math.min(4, cap - bits.length));
   while (bits.length % 8) bits += "0";
   if (bits.length + 8 <= cap) bits += "00000000"; /* matches the printed cards */
   for (let i = 0; bits.length < cap; i++) bits += i % 2 ? "00010001" : "11101100";
   const cw = [];
   for (let i = 0; i < cap; i += 8) cw.push(parseInt(bits.slice(i, i + 8), 2));
-  const blocks = [cw.slice(0, 32), cw.slice(32)];
-  const eccs = blocks.map((b) => rsEcc(b, 18));
+  const blocks = [cw.slice(0, 43), cw.slice(43)];
+  const eccs = blocks.map((b) => rsEcc(b, 24));
   const final = [];
-  for (let i = 0; i < 32; i++) final.push(blocks[0][i], blocks[1][i]);
-  for (let i = 0; i < 18; i++) final.push(eccs[0][i], eccs[1][i]);
+  for (let i = 0; i < 43; i++) final.push(blocks[0][i], blocks[1][i]);
+  for (let i = 0; i < 24; i++) final.push(eccs[0][i], eccs[1][i]);
   const fbits = final.map((b) => b.toString(2).padStart(8, "0")).join("") + "0000000";
-  const N = 33;
+  const N = 37;
   const maskFlip = [
     (r, c) => (r + c) % 2 === 0,
     (r) => r % 2 === 0,
@@ -124,7 +136,7 @@ function tableQrMatrix(n) {
     finder(0, 0); finder(0, N - 7); finder(N - 7, 0);
     for (let i = 8; i < N - 8; i++) { m[6][i] = i % 2 ? 0 : 1; m[i][6] = i % 2 ? 0 : 1; }
     for (let dr = -2; dr <= 2; dr++) for (let dc = -2; dc <= 2; dc++)
-      m[26 + dr][26 + dc] = Math.max(Math.abs(dr), Math.abs(dc)) === 1 ? 0 : 1;
+      m[30 + dr][30 + dc] = Math.max(Math.abs(dr), Math.abs(dc)) === 1 ? 0 : 1;
     for (let i = 0; i < 9; i++) {
       if (m[8][i] === null) m[8][i] = 0;
       if (m[i][8] === null) m[i][8] = 0;
@@ -196,11 +208,44 @@ function tableQrMatrix(n) {
     bin += String.fromCharCode(parseInt(packed.slice(i, i + 8), 2));
   return btoa(bin);
 }
+/* Signed table tokens: HMAC-SHA256 over the table number, truncated
+   to 16 base64url characters (96 bits — unguessable, and verification
+   is constant-time). The secret lives only in Worker secret storage. */
+async function signTableToken(env, n) {
+  const key = await crypto.subtle.importKey("raw",
+    new TextEncoder().encode(env.TABLE_TOKEN_SECRET),
+    { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const sig = await crypto.subtle.sign("HMAC", key,
+    new TextEncoder().encode("azzam-table:" + n));
+  let bin = "";
+  new Uint8Array(sig).forEach((b) => { bin += String.fromCharCode(b); });
+  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "").slice(0, 16);
+}
+function requireTableSecret(env) {
+  if (!env.TABLE_TOKEN_SECRET) {
+    throw new HttpError(503, "server_not_configured",
+      "TABLE_TOKEN_SECRET is not set on the Worker; table links cannot be signed or verified.");
+  }
+}
+async function requireTableToken(env, n, token) {
+  requireTableSecret(env);
+  const expected = await signTableToken(env, n);
+  const given = typeof token === "string" ? token : "";
+  let diff = given.length ^ expected.length;
+  for (let i = 0; i < expected.length; i++)
+    diff |= (given.charCodeAt(i) || 0) ^ expected.charCodeAt(i);
+  if (diff !== 0) {
+    throw new HttpError(403, "invalid_table_link",
+      "This table link is not valid. Scan the card on the table, or order for pickup.");
+  }
+}
 let tableQrCache = null;
-function tableQrCodes() {
+async function tableQrCodes(env) {
+  requireTableSecret(env);
   if (!tableQrCache) {
     tableQrCache = {};
-    for (let n = 1; n <= TABLES; n++) tableQrCache[n] = tableQrMatrix(n);
+    for (let n = 1; n <= TABLES; n++)
+      tableQrCache[n] = tableQrMatrix(n, await signTableToken(env, n));
   }
   return tableQrCache;
 }
@@ -343,6 +388,7 @@ function keysConfigured(env) {
     staff: !!env.STAFF_KEY,
     admin: !!env.ADMIN_KEY,
     owner: !!env.OWNER_KEY,
+    tableToken: !!env.TABLE_TOKEN_SECRET,
   };
 }
 
@@ -568,7 +614,9 @@ async function createOrder(request, env, origin) {
       /* A limiter hiccup must not block real orders. */
     }
   }
-  const order = validateOrder(await readJson(request));
+  const input = await readJson(request);
+  const order = validateOrder(input);
+  if (order.table) await requireTableToken(env, order.table, input.tableToken);
   const result = await db.prepare(
     "INSERT INTO orders (id, no, ts, status, lang, table_no, name, email, phone, note, pickup, pickup_mode, items_json, subtotal, delivery, total, delivery_method, pay_method) " +
     "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO NOTHING"
@@ -662,7 +710,19 @@ async function deleteOrder(request, env, origin) {
    the only way the site can show them. */
 async function tableQr(request, env, origin) {
   const role = await requireRole(request, env, "admin");
-  return json({ ok: true, role, tables: tableQrCodes() }, 200, origin);
+  return json({ ok: true, role, size: 37, tables: await tableQrCodes(env) }, 200, origin);
+}
+
+/* Public check the site runs when a table link is opened, so table
+   mode only starts for a genuinely signed card. */
+async function verifyTable(request, env, origin) {
+  const url = new URL(request.url);
+  const n = Number(url.searchParams.get("table"));
+  if (!Number.isInteger(n) || n < 1 || n > TABLES) {
+    throw new HttpError(400, "invalid_order", "Table must be between 1 and " + TABLES + ".");
+  }
+  await requireTableToken(env, n, url.searchParams.get("t") || "");
+  return json({ ok: true, table: n }, 200, origin);
 }
 
 async function health(env, origin) {
@@ -694,7 +754,7 @@ export default {
         return preflight(origin);
       }
       if (path === "/" && method === "GET") {
-        return json({ ok: true, service: "azzam-orders", endpoints: ["/health", "/orders", "/orders/status", "/orders/finished", "/orders/delete", "/admin/table-qr", "/payments/comgate"] }, 200, origin);
+        return json({ ok: true, service: "azzam-orders", endpoints: ["/health", "/orders", "/orders/status", "/orders/finished", "/orders/delete", "/admin/table-qr", "/table/verify", "/payments/comgate"] }, 200, origin);
       }
       if (path === "/health" && method === "GET") return await health(env, origin);
       if (path === "/orders" && method === "POST") return await createOrder(request, env, origin);
@@ -703,6 +763,7 @@ export default {
       if (path === "/orders/finished" && method === "DELETE") return await clearFinished(request, env, origin);
       if (path === "/orders/delete" && method === "POST") return await deleteOrder(request, env, origin);
       if (path === "/admin/table-qr" && method === "GET") return await tableQr(request, env, origin);
+      if (path === "/table/verify" && method === "GET") return await verifyTable(request, env, origin);
       if ((path === "/payments/comgate" || path === "/payments/comgate/webhook") && method === "POST") {
         /* Comgate stub: implemented once the merchant account is approved.
            It will create the order as pending payment, create the Comgate
@@ -712,7 +773,7 @@ export default {
            keeps PAYMENT.createPaymentEndpoint empty. */
         return json({ ok: false, error: "comgate_not_configured", message: "Card payment via Comgate is being activated." }, 501, origin);
       }
-      const known = ["/", "/health", "/orders", "/orders/status", "/orders/finished", "/orders/delete", "/admin/table-qr", "/payments/comgate", "/payments/comgate/webhook"];
+      const known = ["/", "/health", "/orders", "/orders/status", "/orders/finished", "/orders/delete", "/admin/table-qr", "/table/verify", "/payments/comgate", "/payments/comgate/webhook"];
       if (known.includes(path)) throw new HttpError(405, "method_not_allowed", method + " is not allowed here.");
       throw new HttpError(404, "not_found", "No such endpoint.");
     } catch (err) {
