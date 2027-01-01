@@ -400,9 +400,9 @@ footer a:hover{color:var(--paper);padding-left:6px}
 .success h4{font-family:var(--serif);font-size:38px;color:var(--brown);margin-bottom:10px}
 .success p{color:var(--muted);max-width:34ch;margin:0 auto 8px}
 .order-no{display:inline-block;margin:18px 0 26px;border:1px dashed var(--brass);border-radius:999px;padding:10px 24px;font-weight:700;letter-spacing:.22em;color:var(--brown);background:var(--card)}
-.receipt{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px 26px;margin-bottom:8px}
-.receipt div{display:flex;justify-content:space-between;gap:16px;padding:7px 0;color:var(--muted);font-size:15px}
-.receipt .grand{border-top:1px solid var(--line);margin-top:10px;padding-top:15px;color:var(--ink);font-weight:600}
+#receipt{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px 26px;margin-bottom:8px}
+#receipt div{display:flex;justify-content:space-between;gap:16px;padding:7px 0;color:var(--muted);font-size:15px}
+#receipt .grand{border-top:1px solid var(--line);margin-top:10px;padding-top:15px;color:var(--ink);font-weight:600}
 .fly-img{position:fixed;z-index:400;border-radius:50%;object-fit:cover;object-position:50% 50%;background:var(--paper);pointer-events:none;box-shadow:var(--shadow);transition:all .95s cubic-bezier(.5,-.1,.2,1)}
 .toast{position:fixed;left:50%;bottom:30px;z-index:300;transform:translate(-50%,180%);background:var(--brown);color:var(--paper);font-weight:500;font-size:15px;padding:15px 28px;border-radius:999px;box-shadow:var(--shadow);max-width:92vw;text-align:center;opacity:0;visibility:hidden;transition:transform .6s var(--spring),opacity .4s,visibility .4s}
 .toast.show{transform:translate(-50%,0);opacity:1;visibility:visible}
@@ -764,13 +764,15 @@ a.bar-btn{text-decoration:none}
 .src-pickup .oc-where{color:var(--src-pickup)}
 
 /* ----- invoice print preview ----- */
-.invoice-overlay{position:fixed;inset:0;z-index:260;background:rgba(38,21,11,.62);
+.invoice-overlay{--st-ready:#2f5d3a;--st-card:#fffdf8;--st-line:#e0d0b4;
+  position:fixed;inset:0;z-index:260;background:rgba(38,21,11,.62);
   backdrop-filter:blur(5px);overflow-y:auto;padding:22px 14px calc(30px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 .invoice-box{max-width:1080px;margin:0 auto;background:#f0e7d6;border-radius:22px;padding:22px;
   box-shadow:var(--shadow)}
-.invoice-head{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.invoice-head{display:flex;align-items:center;flex-wrap:wrap;gap:10px 14px;margin-bottom:18px}
 .invoice-head h3{font-family:var(--sans);font-size:22px;font-weight:800;color:var(--brown)}
-.invoice-head .bar-btn{margin-left:auto;border-color:var(--st-line);color:var(--brown)}
+.invoice-head .bar-btn{border-color:var(--st-line);color:var(--brown)}
+.invoice-head .inv-download-btn{margin-left:auto}
 .invoice-head .inv-print-btn{background:var(--st-ready);border-color:var(--st-ready);color:#fff;
   padding:13px 26px;font-size:15px}
 .invoice-layout{display:grid;grid-template-columns:320px 1fr;gap:20px;align-items:start}
@@ -788,7 +790,7 @@ a.bar-btn{text-decoration:none}
 .inv-note{font-size:13px;color:var(--muted);margin-top:12px;line-height:1.55}
 .invoice-sheet{background:#fff;color:#1c1c1c;border-radius:6px;padding:42px 46px;
   box-shadow:0 18px 40px -24px rgba(59,35,20,.5);font-size:14.5px;line-height:1.55}
-.invoice-sheet.receipt{width:80mm;max-width:100%;margin:0 auto;padding:16px 14px;font-size:12.5px}
+.invoice-sheet.is-receipt{width:80mm;max-width:100%;margin:0 auto;padding:16px 14px;font-size:12.5px}
 .inv-top{display:flex;justify-content:space-between;gap:24px;align-items:flex-start;
   border-bottom:2.5px solid #3b2314;padding-bottom:16px}
 .inv-brand{font-family:var(--serif);font-size:27px;font-weight:700;letter-spacing:.18em;color:#3b2314;line-height:1}
@@ -797,17 +799,21 @@ a.bar-btn{text-decoration:none}
 .inv-doc{text-align:right}
 .inv-doc b{font-size:21px;color:#3b2314;display:block;line-height:1.2}
 .inv-doc span{color:#555;font-size:13px}
-.receipt .inv-top{flex-direction:column;align-items:center;text-align:center;gap:8px}
-.receipt .inv-doc{text-align:center}
+.invoice-sheet.is-receipt .inv-top{flex-direction:column;align-items:center;text-align:center;gap:8px}
+.invoice-sheet.is-receipt .inv-doc{text-align:center}
 .inv-parties{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin:22px 0}
-.receipt .inv-parties{grid-template-columns:1fr;gap:14px;margin:16px 0}
+.invoice-sheet.is-receipt .inv-parties{grid-template-columns:1fr;gap:10px;margin:14px 0}
+.invoice-sheet.is-receipt .inv-party-empty{display:none}
 .inv-party h5{font-size:11px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;
   color:#96702f;margin-bottom:7px}
 .inv-party b{font-size:16px;color:#1c1c1c}
 .inv-party div{color:#333}
 .inv-meta{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;background:#f7f0e3;
   border-radius:10px;padding:14px 16px;margin-bottom:20px}
-.receipt .inv-meta{grid-template-columns:1fr;gap:6px}
+.invoice-sheet.is-receipt .inv-meta{grid-template-columns:1fr;gap:5px;padding:10px 12px}
+.invoice-sheet.is-receipt .inv-meta>div{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.invoice-sheet.is-receipt .inv-meta b{text-align:right;white-space:nowrap}
+.invoice-sheet.is-receipt .inv-recap{width:100%}
 .inv-meta span{display:block;font-size:11px;font-weight:800;letter-spacing:.14em;
   text-transform:uppercase;color:#8a6f5a}
 .inv-meta b{font-size:15px;color:#3b2314}
@@ -818,35 +824,40 @@ a.bar-btn{text-decoration:none}
 .inv-table td{padding:9px 6px;border-bottom:1px solid #e7dbc4;text-align:right;vertical-align:top}
 .inv-table td:first-child{text-align:left}
 .inv-table .inv-var{display:block;font-size:12.5px;color:#666}
-.receipt .inv-table th:nth-child(3),.receipt .inv-table td:nth-child(3){display:none}
+.invoice-sheet.is-receipt .inv-table .col-unit{display:none}
 .inv-recap{margin-left:auto;width:min(360px,100%);margin-top:18px}
 .inv-recap div{display:flex;justify-content:space-between;gap:18px;padding:5px 0;color:#333}
 .inv-recap .inv-grand{border-top:2.5px solid #3b2314;margin-top:8px;padding-top:12px;
   font-size:19px;font-weight:800;color:#3b2314}
+.inv-recap span:last-child,.inv-table td:not(:first-child),.inv-table th:not(:first-child){white-space:nowrap}
+.inv-doc span{white-space:nowrap}
 .inv-pay{margin-top:18px;color:#333}
 .inv-foot{margin-top:26px;padding-top:14px;border-top:1px solid #e7dbc4;color:#666;font-size:12.5px}
 @media (max-width:860px){
   .invoice-layout{grid-template-columns:1fr}
   .invoice-sheet{padding:28px 20px}
-  .invoice-sheet.receipt{padding:16px 14px}
+  .invoice-sheet.is-receipt{padding:16px 14px}
   .inv-parties{grid-template-columns:1fr}
   .inv-meta{grid-template-columns:1fr 1fr}
-  .inv-table th:nth-child(3),.inv-table td:nth-child(3){display:none}
+  .inv-table .col-unit{display:none}
 }
+#invoicePrintArea{display:none}
+@page invoice-a4{size:A4;margin:0}
+@page invoice-receipt{size:80mm auto;margin:0}
 @media print{
-  body.print-invoice{background:#fff;padding:0}
+  body.print-invoice{background:#fff;padding:0 !important}
   body.print-invoice .bg-motion,body.print-invoice .announce,body.print-invoice header,
   body.print-invoice footer,body.print-invoice .bottom-nav,body.print-invoice .sticky-cart,
   body.print-invoice .staff-shell,body.print-invoice .toast,body.print-invoice .scrim,
   body.print-invoice .drawer,body.print-invoice .modal-scrim,
-  body.print-invoice .product-modal{display:none !important}
+  body.print-invoice .product-modal,body.print-invoice .invoice-overlay,
+  body.print-invoice .page{display:none !important}
   body.print-invoice #page-orders{display:block !important}
-  body.print-invoice .invoice-overlay{position:static;overflow:visible;padding:0;background:#fff;backdrop-filter:none}
-  body.print-invoice .invoice-box{box-shadow:none;border-radius:0;padding:0;background:#fff;max-width:none}
-  body.print-invoice .invoice-head,body.print-invoice .invoice-form{display:none !important}
-  body.print-invoice .invoice-layout{display:block}
-  body.print-invoice .invoice-sheet{box-shadow:none;border-radius:0;padding:10mm}
-  body.print-invoice .invoice-sheet.receipt{padding:2mm;width:76mm}
+  body.print-invoice #invoicePrintArea{display:block}
+  body.print-invoice .invoice-sheet{box-shadow:none;border-radius:0;padding:12mm;
+    page:invoice-a4;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body.print-invoice .invoice-sheet.is-receipt{padding:3mm 2.5mm;width:auto;max-width:none;
+    page:invoice-receipt}
 }
 
 /* ----- table QR sheet (admin / owner) ----- */
@@ -1363,6 +1374,7 @@ a.bar-btn{text-decoration:none}
     <div class="invoice-box" role="dialog" aria-modal="true" aria-labelledby="invoiceTitle">
       <div class="invoice-head">
         <h3 id="invoiceTitle" data-i18n="invTitle">Invoice</h3>
+        <button type="button" class="bar-btn inv-download-btn" id="invoiceDownload" data-i18n="invDownload">Download</button>
         <button type="button" class="bar-btn inv-print-btn" id="invoicePrint" data-i18n="invPrint">Print</button>
         <button type="button" class="bar-btn" id="invoiceClose" data-i18n="invClose">Close</button>
       </div>
@@ -1372,6 +1384,7 @@ a.bar-btn{text-decoration:none}
       </div>
     </div>
   </div>
+  <div id="invoicePrintArea" aria-hidden="true"></div>
 </div>
 
 <!-- ================= TABLE QR CODES (print) ================= -->
@@ -1776,15 +1789,15 @@ a.bar-btn{text-decoration:none}
       posCatDrinks:"Drinks", posCatDesserts:"Desserts", posCatJuices:"Juices",
       posCatSodas:"Sodas", posCatBags:"Bags",
       srcAll:"All sources", srcTables:"Tables", srcCounter:"Counter", srcPickup:"Pickup",
-      printInvoice:"Invoice", invTitle:"Invoice", invClose:"Close",
+      printInvoice:"Invoice details", invTitle:"Invoice", invClose:"Close",
       invCustomer:"Customer (for a full invoice)", invCustName:"Name / company",
       invCustAddress:"Address", invCustIco:"IČO", invCustDic:"DIČ", invCustIcDph:"IČ DPH",
       invSeller:"Seller", invSellerName:"Business name", invSellerAddress:"Address",
       invServed:"Served in café", invTakeaway:"Takeaway", invVatPayer:"VAT payer", invNoVat:"Not VAT payer",
       invFormatA4:"A4 invoice", invFormatReceipt:"80 mm receipt",
-      invPrint:"Download invoice", invMissing:"Seller address / IČO / DIČ / IČ DPH are still missing — fill them in before using this as a tax document.",
+      invPrint:"Print invoice", invDownload:"Download", printDirect:"Print invoice", posPlaceTable:"Place order · pay · print invoice", invMissing:"Seller address / IČO / DIČ / IČ DPH are still missing — fill them in before using this as a tax document.",
       invEkasa:"A fiscal receipt (pokladničný doklad) must be issued by the eKasa register itself, with its QR code and document UID. This printout is the invoice document for the order.",
-      invPrintHint:"Download gives you a print-ready invoice file — open it and print or save as PDF. Ctrl+P here prints only the invoice too.",
+      invPrintHint:"Print sends the invoice straight to the printer — only the invoice prints. Download saves a print-ready file instead.",
       tablesTitle:"Table QR codes",
       tablesNote:"One code for each of the 20 tables. A guest scans it, the menu opens with their table number, and every order carries that number to the shop.",
       tablesHint:"Print this sheet from your browser at 100%, cut along the dashed line, one card per table.",
@@ -1968,15 +1981,15 @@ a.bar-btn{text-decoration:none}
       posCatDrinks:"Nápoje", posCatDesserts:"Dezerty", posCatJuices:"Šťavy",
       posCatSodas:"Limonády", posCatBags:"Vrecká",
       srcAll:"Všetky zdroje", srcTables:"Stoly", srcCounter:"Pult", srcPickup:"Odber",
-      printInvoice:"Faktúra", invTitle:"Faktúra", invClose:"Zavrieť",
+      printInvoice:"Detail faktúry", invTitle:"Faktúra", invClose:"Zavrieť",
       invCustomer:"Odberateľ (pre plnú faktúru)", invCustName:"Meno / firma",
       invCustAddress:"Adresa", invCustIco:"IČO", invCustDic:"DIČ", invCustIcDph:"IČ DPH",
       invSeller:"Dodávateľ", invSellerName:"Obchodné meno", invSellerAddress:"Adresa",
       invServed:"Podávané v kaviarni", invTakeaway:"So sebou", invVatPayer:"Platiteľ DPH", invNoVat:"Nie je platiteľ DPH",
       invFormatA4:"Faktúra A4", invFormatReceipt:"Bloček 80 mm",
-      invPrint:"Stiahnuť faktúru", invMissing:"Chýba adresa / IČO / DIČ / IČ DPH dodávateľa — doplňte ich pred použitím ako daňový doklad.",
+      invPrint:"Vytlačiť faktúru", invDownload:"Stiahnuť", printDirect:"Vytlačiť faktúru", posPlaceTable:"Odoslať · zaplatiť · vytlačiť faktúru", invMissing:"Chýba adresa / IČO / DIČ / IČ DPH dodávateľa — doplňte ich pred použitím ako daňový doklad.",
       invEkasa:"Pokladničný doklad musí vydať samotná pokladnica eKasa s QR kódom a UID dokladu. Tento výtlačok je faktúra k objednávke.",
-      invPrintHint:"Stiahnutie vám dá súbor faktúry pripravený na tlač — otvorte ho a vytlačte alebo uložte ako PDF. Ctrl+P tu vytlačí len faktúru tiež.",
+      invPrintHint:"Tlač pošle faktúru rovno na tlačiareň — vytlačí sa len faktúra. Stiahnutie namiesto toho uloží súbor pripravený na tlač.",
       tablesTitle:"QR kódy na stoly",
       tablesNote:"Jeden kód pre každý z 20 stolov. Hosť ho naskenuje, menu sa otvorí s číslom jeho stola a každá objednávka nesie toto číslo do obchodu.",
       tablesHint:"Hárok vytlačte z prehliadača na 100 %, vystrihnite pozdĺž prerušovanej čiary, jedna kartička na stôl.",
@@ -3505,7 +3518,10 @@ a.bar-btn{text-decoration:none}
         /* Device-only board (no endpoint): the old local behaviour. */
         small = '<button type="button" data-advance="' + esc(o.id) + '" data-to="cancelled"' + busy + '>' + esc(s.actCancel) + "</button>";
       }
-      var printBtn = '<button type="button" data-print-order="' + esc(o.id) + '">' + esc(s.printInvoice) + "</button>";
+      var printBtn = (o.table
+          ? '<button type="button" data-print-direct="' + esc(o.id) + '">' + esc(s.printDirect) + "</button>"
+          : "") +
+        '<button type="button" data-print-order="' + esc(o.id) + '">' + esc(s.printInvoice) + "</button>";
       var btns = localOnly
         ? (next ? '<button type="button" class="oc-main send" data-send-server="' + esc(o.id) + '"' + busy + '>' + esc(s.actSendServer) + "</button>" : "") +
           '<div class="oc-actions">' + printBtn + '<button type="button" data-remove-local="' + esc(o.id) + '"' + busy + '>' + esc(s.actRemoveLocal) + "</button></div>"
@@ -3563,6 +3579,13 @@ a.bar-btn{text-decoration:none}
     });
     $$("[data-print-order]", board).forEach(function(b){
       b.addEventListener("click", function(){ openInvoice(b.getAttribute("data-print-order")); });
+    });
+    $$("[data-print-direct]", board).forEach(function(b){
+      b.addEventListener("click", function(){
+        var id = b.getAttribute("data-print-direct"), order = null;
+        loadOrders().forEach(function(o){ if (o.id === id) order = o; });
+        if (order) printOrderDirect(order);
+      });
     });
   }
 
@@ -3705,6 +3728,7 @@ a.bar-btn{text-decoration:none}
   }
   function renderPosTicket(){
     var s = STR[lang], total = posTotal(), n = posQty();
+    var placeLabel = posWhere === "table" ? s.posPlaceTable : s.posPlace;
     var tender = parseFloat(String(posTender).replace(",", "."));
     var change = posPay === "cod" && isFinite(tender) && tender >= total ? tender - total : null;
     var html = "<h3>" + esc(s.posTicket) + "<span>" +
@@ -3744,14 +3768,14 @@ a.bar-btn{text-decoration:none}
     }
     html += '<button type="button" class="pos-place" data-pos-place' +
       (n && !posBusy ? "" : " disabled") + ">" +
-      esc(posBusy ? s.posPlacing : s.posPlace) + (n ? " · " + money(total) : "") + "</button>" +
+      esc(posBusy ? s.posPlacing : placeLabel) + (n ? " · " + money(total) : "") + "</button>" +
       (n ? '<button type="button" class="pos-clear" data-pos-clear>' + esc(s.posClear) + "</button>" : "");
     $("#posTicket").innerHTML = html;
     $("#posMobileBar").innerHTML =
       '<span class="mb-total">' + esc(n === 1 ? s.posItem : s.posItems.replace("{n}", n)) +
       "<b>" + money(total) + "</b></span>" +
       '<button type="button" data-pos-place' + (n && !posBusy ? "" : " disabled") + ">" +
-      esc(posBusy ? s.posPlacing : s.posPlace) + "</button>";
+      esc(posBusy ? s.posPlacing : placeLabel) + "</button>";
     syncPosBadge();
     $$("[data-pos-where]").forEach(function(b){
       b.addEventListener("click", function(){
@@ -3862,6 +3886,9 @@ a.bar-btn{text-decoration:none}
         ? s.posPlaced.replace("{no}", order.no).replace("{where}", whereLabel)
         : s.posFailed);
       if (sent) fetchRemoteOrders(true);
+      /* Table order: placed and paid on this ticket, so the invoice
+         goes straight to the printer — no preview in between. */
+      if (order.table) printOrderDirect(order);
     }
     if (!ORDERS.endpoint){ done(false); return; }
     sendOrderToServer(order).then(done);
@@ -3904,21 +3931,64 @@ a.bar-btn{text-decoration:none}
   }
   var invOrder = null, invSeller = null, invCustomer = null;
   var invMode = "served", invFormat = "a4", invVat = true;
+  var INV_SETTINGS_KEY = "azzam-invoice-settings";
+  function loadInvSettings(){
+    try { return JSON.parse(sessionStorage.getItem(INV_SETTINGS_KEY) || "null") || {}; }
+    catch (e) { return {}; }
+  }
+  function saveInvSettings(){
+    try {
+      sessionStorage.setItem(INV_SETTINGS_KEY, JSON.stringify(
+        {seller:invSeller, vat:invVat, format:invFormat}));
+    } catch (e) {}
+  }
+  function prepareInvoice(order, direct){
+    var saved = loadInvSettings();
+    invOrder = order;
+    invSeller = {name:INVOICE.seller.name, address:INVOICE.seller.address,
+                 ico:INVOICE.seller.ico, dic:INVOICE.seller.dic, icDph:INVOICE.seller.icDph};
+    if (saved.seller) ["name","address","ico","dic","icDph"].forEach(function(k){
+      if (typeof saved.seller[k] === "string") invSeller[k] = saved.seller[k];
+    });
+    invCustomer = {name:order.name || "", address:"", ico:"", dic:"", icDph:""};
+    invMode = orderSource(order) === "pickup" ? "takeaway" : "served";
+    invVat = typeof saved.vat === "boolean" ? saved.vat : INVOICE.vatPayer;
+    invFormat = saved.format === "receipt" || saved.format === "a4"
+      ? saved.format
+      : (direct && order.table ? "receipt" : "a4");
+  }
   function openInvoice(id){
     var order = null;
     loadOrders().forEach(function(o){ if (o.id === id) order = o; });
     if (!order) return;
-    invOrder = order;
-    invSeller = {name:INVOICE.seller.name, address:INVOICE.seller.address,
-                 ico:INVOICE.seller.ico, dic:INVOICE.seller.dic, icDph:INVOICE.seller.icDph};
-    invCustomer = {name:order.name || "", address:"", ico:"", dic:"", icDph:""};
-    invMode = orderSource(order) === "pickup" ? "takeaway" : "served";
-    invVat = INVOICE.vatPayer;
+    prepareInvoice(order, false);
     renderInvoiceForm();
     renderInvoiceSheet();
     $("#invoiceOverlay").hidden = false;
     document.body.classList.add("locked");
     $("#invoiceOverlay").scrollTop = 0;
+  }
+  /* Direct printing: the sheet is copied into the print area and the
+     browser print dialog opens at once — only the invoice prints,
+     at A4 or 80 mm according to the chosen format. */
+  function populatePrintArea(){
+    var sheet = $("#invoiceSheet");
+    $("#invoicePrintArea").innerHTML =
+      '<div class="' + sheet.className + '">' + sheet.innerHTML + "</div>";
+  }
+  function printInvoiceNow(){
+    if (!invOrder) return;
+    renderInvoiceSheet();
+    populatePrintArea();
+    document.body.classList.add("print-invoice");
+    window.print();
+    setTimeout(function(){
+      document.body.classList.remove("print-invoice");
+    }, 1000);
+  }
+  function printOrderDirect(order){
+    prepareInvoice(order, true);
+    printInvoiceNow();
   }
   function closeInvoice(){
     $("#invoiceOverlay").hidden = true;
@@ -3966,16 +4036,17 @@ a.bar-btn{text-decoration:none}
         if (warn) warn.hidden = !!invSeller.address && !!invSeller.ico &&
           !!invSeller.dic && (!invVat || !!invSeller.icDph);
         renderInvoiceSheet();
+        saveInvSettings();
       });
     });
     $$("[data-inv-mode]").forEach(function(b){
       b.addEventListener("click", function(){ invMode = b.getAttribute("data-inv-mode"); renderInvoiceForm(); renderInvoiceSheet(); });
     });
     $$("[data-inv-format]").forEach(function(b){
-      b.addEventListener("click", function(){ invFormat = b.getAttribute("data-inv-format"); renderInvoiceForm(); renderInvoiceSheet(); });
+      b.addEventListener("click", function(){ invFormat = b.getAttribute("data-inv-format"); saveInvSettings(); renderInvoiceForm(); renderInvoiceSheet(); });
     });
     $$("[data-inv-vat]").forEach(function(b){
-      b.addEventListener("click", function(){ invVat = b.getAttribute("data-inv-vat") === "1"; renderInvoiceForm(); renderInvoiceSheet(); });
+      b.addEventListener("click", function(){ invVat = b.getAttribute("data-inv-vat") === "1"; saveInvSettings(); renderInvoiceForm(); renderInvoiceSheet(); });
     });
   }
   function invDate(ts){
@@ -4007,7 +4078,8 @@ a.bar-btn{text-decoration:none}
     var src = orderSource(o);
     var where = o.table ? "Stôl " + o.table : src === "counter" ? "Pult" : "Osobný odber";
     function party(title, who){
-      var html = '<div class="inv-party"><h5>' + title + "</h5><b>" + esc(who.name || "—") + "</b>";
+      var html = '<div class="inv-party' + (who.name === "—" ? " inv-party-empty" : "") +
+        '"><h5>' + title + "</h5><b>" + esc(who.name || "—") + "</b>";
       if (who.address) html += "<div>" + esc(who.address) + "</div>";
       if (who.ico) html += "<div>IČO: " + esc(who.ico) + "</div>";
       if (who.dic) html += "<div>DIČ: " + esc(who.dic) + "</div>";
@@ -4015,7 +4087,7 @@ a.bar-btn{text-decoration:none}
       return html + "</div>";
     }
     var sheet = $("#invoiceSheet");
-    sheet.className = "invoice-sheet" + (invFormat === "receipt" ? " receipt" : "");
+    sheet.className = "invoice-sheet" + (invFormat === "receipt" ? " is-receipt" : "");
     sheet.innerHTML =
       '<div class="inv-top"><div class="inv-brand">AZZAM<small>Coffee, Bratislava</small></div>' +
       '<div class="inv-doc"><b>' + docTitle + "</b><span>č. " + esc(o.no || "") + "</span></div></div>" +
@@ -4026,13 +4098,13 @@ a.bar-btn{text-decoration:none}
         "<div><span>Dátum dodania</span><b>" + invDate(o.ts) + " " + clockTime(o.ts) + "</b></div>" +
         "<div><span>Objednávka</span><b>" + esc(where) + "</b></div></div>" +
       '<table class="inv-table"><thead><tr><th>Položka</th><th>Množstvo</th>' +
-        (invVat ? "<th>Cena bez DPH</th><th>DPH</th>" : "") +
+        (invVat ? "<th class=\"col-unit\">Cena bez DPH</th><th>DPH</th>" : "") +
         "<th>Spolu</th></tr></thead><tbody>" +
       lines.map(function(l){
         return "<tr><td>" + esc(l.it.name) +
           (l.it.variant ? '<span class="inv-var">' + esc(l.it.variant) + "</span>" : "") +
           "</td><td>" + l.it.qty + " ks</td>" +
-          (invVat ? "<td>" + money(l.unitBase) + "</td><td>" + l.rate + " %</td>" : "") +
+          (invVat ? "<td class=\"col-unit\">" + money(l.unitBase) + "</td><td>" + l.rate + " %</td>" : "") +
           "<td>" + money(l.gross) + "</td></tr>";
       }).join("") + "</tbody></table>" +
       '<div class="inv-recap">' +
@@ -4048,16 +4120,20 @@ a.bar-btn{text-decoration:none}
       '<p class="inv-foot">Ďakujeme za návštevu. · Thank you for your visit.</p>';
   }
   $("#invoiceClose").addEventListener("click", closeInvoice);
+  $("#invoicePrint").addEventListener("click", printInvoiceNow);
   window.addEventListener("beforeprint", function(){
-    if (!$("#invoiceOverlay").hidden) document.body.classList.add("print-invoice");
+    if (!$("#invoiceOverlay").hidden && invOrder){
+      renderInvoiceSheet();
+      populatePrintArea();
+      document.body.classList.add("print-invoice");
+    }
   });
   window.addEventListener("afterprint", function(){
     document.body.classList.remove("print-invoice");
   });
-  /* Download a self-contained, print-ready invoice file: printing from
-     inside the Muse preview iframe is blocked, a downloaded file prints
-     anywhere (and Ctrl+P in the preview prints only the invoice too). */
-  $("#invoicePrint").addEventListener("click", function(){
+  /* Download a self-contained, print-ready invoice file as the
+     fallback for screens where the browser blocks direct printing. */
+  $("#invoiceDownload").addEventListener("click", function(){
     if (!invOrder) return;
     var sheet = $("#invoiceSheet");
     var css = "body{font-family:Arial,Helvetica,sans-serif;color:#1c1c1c;margin:0;padding:" +
@@ -4077,12 +4153,13 @@ a.bar-btn{text-decoration:none}
       ".inv-table th:first-child{text-align:left}" +
       ".inv-table td{padding:9px 6px;border-bottom:1px solid #e7dbc4;text-align:right;vertical-align:top}" +
       ".inv-table td:first-child{text-align:left}.inv-var{display:block;font-size:12.5px;color:#666}" +
-      (invFormat === "receipt" ? ".inv-table th:nth-child(3),.inv-table td:nth-child(3){display:none}" : "") +
+      (invFormat === "receipt" ? ".col-unit{display:none}.inv-party-empty{display:none}.inv-meta>div{display:flex;justify-content:space-between;gap:12px}.inv-recap{width:100%}" : "") +
       ".inv-recap{margin-left:auto;width:min(360px,100%);margin-top:18px}" +
       ".inv-recap div{display:flex;justify-content:space-between;gap:18px;padding:5px 0}" +
       ".inv-grand{border-top:2.5px solid #3b2314;margin-top:8px;padding-top:12px;font-size:19px;font-weight:800;color:#3b2314}" +
       ".inv-pay{margin-top:18px}.inv-foot{margin-top:26px;padding-top:14px;border-top:1px solid #e7dbc4;color:#666;font-size:12.5px}" +
-      "@media print{body{padding:0}}";
+      "@page{size:" + (invFormat === "receipt" ? "80mm auto" : "A4") + ";margin:0}" +
+      "@media print{body{padding:" + (invFormat === "receipt" ? "3mm 2.5mm" : "12mm") + "}}";
     var doc = "<!doctype html><html lang=\"sk\"><head><meta charset=\"utf-8\">" +
       "<title>Faktúra " + esc(invOrder.no || "") + "</title><style>" + css + "</style></head>" +
       "<body><div class=\"invoice-sheet\">" + sheet.innerHTML + "</div></body></html>";
