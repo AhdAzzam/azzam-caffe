@@ -407,6 +407,170 @@ footer a:hover{color:var(--paper);padding-left:6px}
 .toast.show{transform:translate(-50%,0);opacity:1;visibility:visible}
 .bottom-nav{display:none}
 
+/* ---------- product details / customization ---------- */
+.p-photo-btn{appearance:none;border:none;background:none;padding:0;width:100%;height:100%;cursor:pointer;display:block}
+.p-name-btn{appearance:none;border:none;background:none;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.p-name-btn:hover{text-decoration:underline;text-underline-offset:5px;text-decoration-color:var(--brass)}
+.details-btn{appearance:none;border:none;background:none;padding:6px 0 0;font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--brass);display:inline-flex;align-items:center;gap:7px;transition:color .3s,gap .3s var(--ease)}
+.details-btn:hover{color:var(--brown);gap:11px}
+.modal-scrim{position:fixed;inset:0;z-index:245;background:rgba(38,21,11,.55);backdrop-filter:blur(5px);opacity:0;pointer-events:none;transition:opacity .45s}
+.modal-scrim.show{opacity:1;pointer-events:auto}
+.product-modal{position:fixed;z-index:250;left:50%;top:50%;width:min(920px,94vw);max-height:92dvh;overflow-y:auto;background:var(--ground);border-radius:34px;box-shadow:var(--shadow);opacity:0;pointer-events:none;transform:translate(-50%,-46%) scale(.97);transition:opacity .45s var(--ease),transform .55s var(--ease)}
+.product-modal.open{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1)}
+.pm-close{position:absolute;top:18px;right:18px;z-index:3}
+.pm-grid{display:grid;grid-template-columns:.92fr 1.08fr;gap:44px;padding:44px}
+.pm-photo{position:relative;width:min(100%,380px);margin:auto;border-radius:50%;overflow:hidden;aspect-ratio:1/1;background:var(--paper);box-shadow:inset 0 0 0 1px var(--line),0 26px 44px -28px rgba(59,35,20,.55)}
+.pm-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%}
+.pm-body h3{font-size:clamp(34px,4.4vw,48px);margin:6px 0 8px}
+.pm-notes{color:var(--brown2);font-size:16.5px;font-weight:500}
+.pm-detail{color:var(--muted);font-size:15.5px;margin-top:12px}
+.pm-facts{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 4px}
+.pm-facts span{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px;font-size:12px;font-weight:600;letter-spacing:.08em;color:var(--brown)}
+.pm-sec{font-size:11.5px;font-weight:700;letter-spacing:.24em;text-transform:uppercase;color:var(--faint);margin:26px 0 12px}
+.allergen-chips{display:flex;flex-wrap:wrap;gap:8px}
+.allergen-chips span{background:var(--brown-soft);color:var(--wine);border-radius:999px;padding:7px 15px;font-size:13px;font-weight:600}
+.allergen-chips span.none{background:var(--card);border:1px solid var(--line);color:var(--muted)}
+.allergen-note{font-size:12.5px;color:var(--faint);margin-top:10px;line-height:1.55}
+.opt-group{margin-bottom:18px}
+.opt-group>p{font-size:12px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-bottom:9px}
+.opt-pills{display:flex;gap:7px;flex-wrap:wrap}
+.opt-pills button{appearance:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:9px 16px;font-size:13px;font-weight:600;color:var(--muted);transition:all .3s var(--ease)}
+.opt-pills button:hover{border-color:var(--brass);color:var(--brown)}
+.opt-pills button.on{background:var(--brown-soft);border-color:var(--brown);color:var(--brown);box-shadow:inset 0 0 0 1px var(--brown)}
+.opt-pills button small{color:var(--brass);font-weight:700;margin-left:5px}
+.pm-foot{position:sticky;bottom:0;display:flex;gap:14px;align-items:center;padding:18px 44px;padding-bottom:max(20px,env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));background:color-mix(in srgb,var(--ground) 92%,transparent);backdrop-filter:blur(14px);border-top:1px solid var(--line)}
+.pm-foot .qty{flex:none;padding:5px}
+.pm-foot .qty button{width:38px;height:38px;font-size:19px}
+.pm-foot .btn{flex:1;white-space:nowrap}
+
+/* ---------- checkout summary + pickup ---------- */
+.order-summary{border:1px solid var(--line);background:var(--card);border-radius:20px;padding:8px 20px;margin-bottom:8px}
+.os-item{display:grid;grid-template-columns:52px 1fr auto;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.os-item:last-of-type{border-bottom:none}
+.os-item img{width:52px;height:52px;object-fit:cover;object-position:50% 50%;background:var(--paper);border-radius:50%}
+.os-name{font-family:var(--serif);font-size:19px;font-weight:600;color:var(--brown);line-height:1.15}
+.os-meta{font-size:12.5px;color:var(--muted);margin-top:2px}
+.os-total{font-family:var(--serif);font-size:19px;font-weight:700;color:var(--brown);white-space:nowrap}
+.os-edit{display:block;margin:4px auto 12px;appearance:none;border:none;background:none;font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--brass);padding:6px;transition:color .3s}
+.os-edit:hover{color:var(--brown)}
+.pickup-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.field input[type="time"]{font-family:var(--sans)}
+
+/* ---------- sticky cart (phones) ---------- */
+.sticky-cart{display:none}
+@media (max-width:900px){
+  .sticky-cart{display:none;align-items:center;gap:12px;position:fixed;left:12px;right:12px;bottom:calc(92px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:109;appearance:none;border:none;border-radius:999px;background:var(--brown);color:var(--paper);padding:15px 22px;font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;box-shadow:var(--shadow)}
+  .sticky-cart.show{display:flex;animation:stickyIn .55s var(--spring) both}
+  @keyframes stickyIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+  .sticky-cart:active{transform:scale(.98)}
+  .sticky-cart svg{width:18px;height:18px;flex:none}
+  .sticky-count{min-width:23px;height:23px;padding:0 6px;border-radius:999px;background:var(--brass2);color:var(--brown);display:grid;place-items:center;font-size:12px}
+  .sticky-total{margin-left:auto;font-family:var(--serif);font-size:21px;letter-spacing:0;text-transform:none}
+  body.has-sticky-cart{padding-bottom:calc(142px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  body.has-sticky-cart .toast{bottom:calc(168px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+}
+@media (max-width:760px){
+  .pm-grid{grid-template-columns:1fr;gap:8px;padding:30px 24px 10px}
+  .pm-photo{width:min(72vw,300px)}
+  .product-modal{left:0;right:0;top:auto;bottom:0;width:100%;max-height:94dvh;border-radius:30px 30px 0 0;transform:translateY(4%)}
+  .product-modal.open{transform:none}
+  .pm-foot{padding-left:24px;padding-right:24px}
+  .pm-foot .btn{padding:15px 14px;font-size:12px;letter-spacing:.08em}
+  .pickup-grid{grid-template-columns:1fr 1fr}
+}
+
+
+/* ---------- table mode / orders board / table QR sheet ---------- */
+.announce{display:flex;align-items:center;justify-content:center;gap:14px}
+.announce .table-clear{appearance:none;border:1px solid rgba(243,233,215,.45);background:transparent;color:var(--paper);border-radius:999px;padding:3px 12px;font-size:10.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;transition:all .3s;flex:none}
+.announce .table-clear:hover{background:var(--paper);color:var(--brown)}
+.send-wrap{margin-top:26px}
+.send-wrap .btn{width:100%}
+.send-hint{font-size:13px;color:var(--muted);margin-top:12px;text-align:center}
+.orders-tools{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;margin-bottom:30px}
+.orders-stats{display:flex;gap:10px;flex-wrap:wrap}
+.stat-pill{display:inline-flex;align-items:center;gap:9px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:9px 18px;font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.stat-pill b{font-family:var(--serif);font-size:20px;letter-spacing:0;color:var(--brown);line-height:1}
+.stat-pill .dot{width:9px;height:9px;border-radius:50%;background:var(--mist)}
+.stat-pill.s-new .dot{background:var(--wine)}
+.stat-pill.s-preparing .dot{background:var(--brass)}
+.stat-pill.s-ready .dot{background:var(--brown)}
+.orders-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.orders-actions .filters button{padding:9px 18px}
+.small-btn{appearance:none;border:1px solid var(--line);background:transparent;border-radius:999px;padding:9px 18px;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);transition:all .3s var(--ease)}
+.small-btn:hover{border-color:var(--brass);color:var(--brown)}
+.small-btn.on{background:var(--brown-soft);border-color:var(--brown);color:var(--brown)}
+.live-pill{display:inline-flex;align-items:center;gap:8px;font-size:11.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--brass)}
+.live-pill i{width:8px;height:8px;border-radius:50%;background:var(--brass);animation:livePulse 2.2s ease-in-out infinite}
+@keyframes livePulse{50%{opacity:.25}}
+.order-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.order-card{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:24px;display:flex;flex-direction:column;animation:cardIn .6s var(--ease) both}
+.order-card.is-new{border-color:var(--wine);box-shadow:0 18px 38px -24px rgba(92,42,26,.55)}
+.order-card.is-done,.order-card.is-cancelled{opacity:.62}
+.oc-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px}
+.oc-no{font-size:12px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--faint)}
+.oc-ago{font-size:12.5px;color:var(--faint);font-weight:600}
+.status-pill{font-size:10.5px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;border-radius:999px;padding:6px 13px;color:#fff;background:var(--wine)}
+.status-pill.st-preparing{background:var(--brass)}
+.status-pill.st-ready{background:var(--brown)}
+.status-pill.st-done{background:var(--mist);color:var(--brown)}
+.status-pill.st-cancelled{background:transparent;border:1px solid var(--line);color:var(--faint)}
+.oc-where{font-family:var(--serif);font-size:34px;font-weight:700;color:var(--brown);line-height:1.1;margin:4px 0 14px}
+.oc-items{list-style:none;border-top:1px solid var(--line)}
+.oc-items li{display:flex;justify-content:space-between;gap:14px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.oc-items .oi-name{color:var(--ink);font-weight:500}
+.oc-items .oi-var{display:block;font-size:12.5px;color:var(--muted)}
+.oc-items .oi-price{color:var(--muted);white-space:nowrap}
+.oc-note{background:var(--brown-soft);border-radius:14px;padding:12px 16px;font-size:14.5px;color:var(--brown);margin-top:14px}
+.oc-meta{margin-top:14px;font-size:14px;color:var(--muted);display:grid;gap:3px}
+.oc-meta a{color:var(--brown);font-weight:600;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--brass)}
+.oc-foot{margin-top:auto;padding-top:18px}
+.oc-total{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px}
+.oc-total span{font-size:12px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--faint)}
+.oc-total b{font-family:var(--serif);font-size:27px;color:var(--brown)}
+.oc-btns{display:flex;gap:9px}
+.oc-btns .btn{flex:1;padding:13px 12px;font-size:11.5px;letter-spacing:.1em;white-space:nowrap}
+.oc-cancel{appearance:none;border:none;background:none;font-size:11.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);padding:10px 4px 0;transition:color .3s}
+.oc-cancel:hover{color:var(--wine)}
+.orders-empty{text-align:center;padding:70px 20px;border:1px dashed var(--line);border-radius:28px;background:color-mix(in srgb,var(--card) 60%,transparent)}
+.orders-empty h3{font-size:32px;margin-bottom:8px}
+.orders-empty p{color:var(--muted);max-width:44ch;margin:0 auto}
+.orders-hint{margin-top:34px;text-align:center;color:var(--faint);font-size:13.5px;max-width:62ch;margin-left:auto;margin-right:auto}
+.tables-actions{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-bottom:48px}
+.tables-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
+.table-card{border:1.5px dashed var(--mist);border-radius:26px;background:var(--card);padding:26px 20px 22px;text-align:center}
+.table-card .mark{width:40px;height:40px;margin:0 auto 8px}
+.table-card .tc-brand{font-family:var(--serif);font-size:23px;font-weight:700;letter-spacing:.24em;color:var(--brown);line-height:1}
+.table-card .tc-sub{font-size:8.5px;font-weight:700;letter-spacing:.4em;text-transform:uppercase;color:var(--brass);margin:5px 0 18px}
+.tc-qr{background:#fff;border-radius:16px;padding:14px;width:min(100%,196px);margin:0 auto}
+.tc-qr svg{width:100%;height:auto}
+.table-card .tc-table{font-family:var(--serif);font-size:25px;font-weight:700;letter-spacing:.08em;color:var(--brown);margin-top:16px;line-height:1.1}
+.table-card .tc-scan{font-size:13px;font-weight:600;color:var(--brown);margin-top:7px}
+.table-card .tc-scan-sk{font-size:12.5px;color:var(--muted)}
+.table-card .tc-url{font-size:10.5px;color:var(--faint);margin-top:9px;letter-spacing:.04em}
+@media (max-width:1020px){
+  .order-grid{grid-template-columns:repeat(2,1fr)}
+  .tables-grid{grid-template-columns:repeat(3,1fr)}
+}
+@media (max-width:640px){
+  .order-grid{grid-template-columns:1fr}
+  .tables-grid{grid-template-columns:repeat(2,1fr);gap:14px}
+  .table-card{padding:20px 12px 16px}
+  .orders-tools{flex-direction:column;align-items:stretch}
+}
+@media print{
+  body{background:#fff;padding:0}
+  .bg-motion,.announce,header,footer,.bottom-nav,.sticky-cart,.scrim,.drawer,.modal-scrim,.product-modal,.toast,.tables-actions,.orders-tools,.oc-btns,.oc-cancel,.orders-hint{display:none !important}
+  .page{display:none !important}
+  .page.active{display:block !important;animation:none}
+  section{padding:0}
+  .page-head{padding:0 0 18px}
+  .tables-grid{grid-template-columns:repeat(2,1fr);gap:16px}
+  .table-card{break-inside:avoid;border-color:#bbb}
+  .order-grid{grid-template-columns:repeat(2,1fr)}
+  .order-card{break-inside:avoid}
+}
+
 @media (max-width:1020px){
   .grid{grid-template-columns:repeat(2,1fr)}
   .tiles{grid-template-columns:repeat(3,1fr)}
@@ -521,7 +685,7 @@ footer a:hover{color:var(--paper);padding-left:6px}
   <svg class="bg-stain" style="--s:14px;--o:0.17;--dur:28s;--del:-15s;--dx:-26px;--dy:24px;left:90%;top:28%"><use href="#stain-ring"/></svg>
 </div>
 
-<div class="announce" data-i18n-html="announce">Order ahead for <b>pickup at the shop</b> in Bratislava, roasted in small batches</div>
+<div class="announce"><span id="announceText" data-i18n-html="announce">Order ahead for <b>pickup at the shop</b> in Bratislava, roasted in small batches</span><button type="button" class="table-clear" id="tableClear" hidden>✕</button></div>
 
 <header id="header">
   <div class="wrap bar">
@@ -676,7 +840,7 @@ footer a:hover{color:var(--paper);padding-left:6px}
   <div class="page-head">
     <div class="wrap">
       <h1 data-i18n-html="shopTitle">Shop AZZAM</h1>
-      <p data-i18n="shopNote">Coffee bags, coffee drinks, desserts, fresh juices and sodas — order ahead, pick up at the shop in Bratislava.</p>
+      <p id="shopNoteText" data-i18n="shopNote">Coffee bags, coffee drinks, desserts, fresh juices and sodas — order ahead, pick up at the shop in Bratislava.</p>
     </div>
   </div>
   <section style="padding-top:64px">
@@ -782,6 +946,50 @@ footer a:hover{color:var(--paper);padding-left:6px}
     </div>
   </section>
 </div>
+
+<!-- ================= ORDERS (staff) ================= -->
+<div class="page" id="page-orders">
+  <div class="page-head">
+    <div class="wrap">
+      <h1 data-i18n-html="ordersTitle">Orders</h1>
+      <p data-i18n="ordersNote">Table and pickup orders, newest first. Move each order along as you prepare it.</p>
+    </div>
+  </div>
+  <section style="padding-top:56px">
+    <div class="wrap">
+      <div class="orders-tools">
+        <div class="orders-stats" id="ordersStats"></div>
+        <div class="orders-actions">
+          <span class="live-pill"><i aria-hidden="true"></i><span id="ordersLiveLabel"></span></span>
+          <div class="filters" id="ordersFilters" role="tablist" aria-label="Order filter"></div>
+          <button type="button" class="small-btn" id="ordersSound"></button>
+          <button type="button" class="small-btn" id="ordersClear"></button>
+        </div>
+      </div>
+      <div id="ordersBoard"></div>
+      <p class="orders-hint" id="ordersHint"></p>
+    </div>
+  </section>
+</div>
+
+<!-- ================= TABLE QR CODES (print) ================= -->
+<div class="page" id="page-tables">
+  <div class="page-head">
+    <div class="wrap">
+      <h1 data-i18n-html="tablesTitle">Table QR codes</h1>
+      <p data-i18n="tablesNote">One code for each of the 20 tables. A guest scans it, the menu opens with their table number, and every order carries that number to the shop.</p>
+    </div>
+  </div>
+  <section style="padding-top:56px">
+    <div class="wrap">
+      <div class="tables-actions">
+        <a class="btn" href="assets/table-qr-codes.pdf" download><span data-i18n="downloadPdf">Download print file (PDF)</span><span class="arr" aria-hidden="true">↓</span></a>
+      </div>
+      <div class="tables-grid" id="tablesGrid"></div>
+      <p class="shop-note" data-i18n="tablesHint">Print at 100%, cut along the dashed line, one card per table. The PDF holds the same 20 cards, four to an A4 page.</p>
+    </div>
+  </section>
+</div>
 </main>
 
 <footer>
@@ -807,6 +1015,8 @@ footer a:hover{color:var(--paper);padding-left:6px}
       <ul>
         <li><a href="#/story" data-i18n="navStory">Story</a></li>
         <li><a href="#/brew" data-i18n="navBrew">Brew guides</a></li>
+        <li><a href="#/orders" data-i18n="footOrders">Orders (staff)</a></li>
+        <li><a href="#/tables" data-i18n="footTables">Table QR codes</a></li>
         <li><a href="mailto:hello@azzam.coffee">hello@azzam.coffee</a></li>
       </ul>
     </div>
@@ -859,18 +1069,30 @@ footer a:hover{color:var(--paper);padding-left:6px}
     <div class="drawer-view" id="viewCheckout">
       <form id="checkoutForm" novalidate>
         <h4 class="form-sec" data-i18n="coContact">Contact</h4>
-        <div class="field"><label for="fName" data-i18n="coName">Full name</label><input id="fName" type="text" autocomplete="name" placeholder="Ahd Azzam"></div>
-        <div class="field"><label for="fEmail">Email</label><input id="fEmail" type="email" autocomplete="email" placeholder="you@example.com"></div>
-        <h4 class="form-sec" data-i18n="coPickupTitle">Pickup</h4>
+        <div class="field"><label for="fName" id="fNameLabel" data-i18n="coName">Full name</label><input id="fName" type="text" autocomplete="name" placeholder="Ahd Azzam"></div>
+        <div class="field"><label for="fEmail" id="fEmailLabel">Email</label><input id="fEmail" type="email" autocomplete="email" placeholder="you@example.com"></div>
+        <div class="field"><label for="fPhone" id="fPhoneLabel" data-i18n="coPhone">Phone</label><input id="fPhone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+421 9xx xxx xxx"></div>
+        <h4 class="form-sec" id="coWhereTitle" data-i18n="coPickupTitle">Pickup</h4>
         <div class="pickup-box">
-          <b data-i18n="coPickupPlace">AZZAM shop, Bratislava</b>
-          <p data-i18n="coPickupWhen">Order ahead and pick up at the shop — drinks are prepared when you arrive, coffee bags are roasted to order.</p>
+          <b id="coWherePlace" data-i18n="coPickupPlace">AZZAM shop, Bratislava</b>
+          <p id="coWhereWhen" data-i18n="coPickupWhen">Order ahead and pick up at the shop — drinks are prepared when you arrive, coffee bags are roasted to order.</p>
         </div>
+        <div class="field" id="pickupTimeWrap"><label data-i18n="coPickupTime">Pickup time</label>
+          <div class="pickup-grid" id="pickupChoices">
+            <button type="button" class="choice on" data-pickup="asap"><b data-i18n="pickupAsap">As soon as possible</b><span data-pickup-sub="asap"></span></button>
+            <button type="button" class="choice" data-pickup="30"><b data-i18n="pickupIn30">In 30 minutes</b><span data-pickup-sub="30"></span></button>
+            <button type="button" class="choice" data-pickup="60"><b data-i18n="pickupIn60">In 1 hour</b><span data-pickup-sub="60"></span></button>
+            <button type="button" class="choice" data-pickup="custom"><b data-i18n="pickupCustom">Choose a time</b><span data-i18n="pickupCustomSub">Later today</span></button>
+          </div>
+        </div>
+        <div class="field" id="pickupCustomField" hidden><label for="fPickupTime" data-i18n="pickupCustomLabel">Pickup time today</label><input id="fPickupTime" type="time"></div>
         <div class="field"><label for="fNote" data-i18n="coNote">Note for us (optional)</label><input id="fNote" type="text" placeholder="—"></div>
+        <h4 class="form-sec" data-i18n="coSummary">Your order</h4>
+        <div class="order-summary" id="checkoutSummary"></div>
         <h4 class="form-sec" data-i18n="coPayment">Payment</h4>
         <div class="choice-grid" id="payChoices">
           <button type="button" class="choice" data-pay="comgate"><b data-i18n="coCard">Card via Comgate</b><span>Visa, Mastercard, Apple Pay</span></button>
-          <button type="button" class="choice on" data-pay="cod"><b data-i18n="coCod">Cash at pickup</b><span data-i18n="coCodNote">Pay at the shop</span></button>
+          <button type="button" class="choice on" data-pay="cod"><b id="coCodLabel" data-i18n="coCod">Cash at pickup</b><span id="coCodNoteLabel" data-i18n="coCodNote">Pay at the shop</span></button>
         </div>
         <div class="pay-panel" id="comgatePanel" hidden>
           <div class="pay-panel-head"><b data-i18n="coComgateTitle">Secure payment by Comgate</b><span class="pay-status" id="comgateStatus">Being activated</span></div>
@@ -892,6 +1114,10 @@ footer a:hover{color:var(--paper);padding-left:6px}
         <p id="doneText"></p>
         <span class="order-no" id="orderNo">AZ-0000</span>
         <div class="receipt" id="receipt"></div>
+        <div class="send-wrap" id="sendWrap" hidden>
+          <a class="btn btn-brass" id="sendToShop" href="#" target="_blank" rel="noopener"><span id="sendToShopLabel">Send the order to the shop</span><span class="arr" aria-hidden="true">→</span></a>
+          <p class="send-hint" id="sendHint"></p>
+        </div>
       </div>
     </div>
   </div>
@@ -901,6 +1127,21 @@ footer a:hover{color:var(--paper);padding-left:6px}
     <button type="button" class="back-link" id="drawerBack"></button>
   </div>
 </aside>
+
+<button type="button" class="sticky-cart" id="stickyCart" aria-haspopup="dialog">
+  <svg aria-hidden="true"><use href="#bag-icon"/></svg>
+  <span data-i18n="viewCart">View cart</span>
+  <span class="sticky-count" id="stickyCount">0</span>
+  <span class="sticky-total" id="stickyTotal">0,00 €</span>
+</button>
+
+<div class="modal-scrim" id="productScrim"></div>
+<div class="product-modal" id="productModal" role="dialog" aria-modal="true" aria-labelledby="pmTitle" aria-hidden="true">
+  <button type="button" class="icon-btn pm-close" id="pmClose" aria-label="Close">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+  </button>
+  <div id="productModalContent"></div>
+</div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -923,6 +1164,45 @@ footer a:hover{color:var(--paper);padding-left:6px}
      Until then the endpoint stays empty and card payment shows as being
      activated, with cash at pickup as the available option. */
   var PAYMENT = { provider:"Comgate", createPaymentEndpoint:"", currency:"EUR" };
+
+  /* Table ordering + orders board.
+     Each table card's QR code opens this page as ?table=N#/shop (N = 1..20);
+     the table number then travels with the order. The printable cards live
+     in assets/table-qr-codes.pdf and on the #/tables page — the QR module
+     matrices below are baked in (33x33, packed bits, base64) so the sheet
+     renders with no library and no network. Regenerate them if the site
+     address ever changes.
+     Orders: with endpoint empty, an order is kept on the device that placed
+     it (so the #/orders board shows it there) and the confirmation offers
+     to send it to the shop by WhatsApp (set whatsapp to the shop number in
+     international format, digits only) or email. To receive every order on
+     the shop's screen automatically, point endpoint at the same small
+     server that will create Comgate payments: it receives each order as
+     JSON (POST), answers GET with {"orders":[...]}, and accepts status
+     changes as POST {"id":...,"status":...} to endpoint + "/status". */
+  var ORDERS = { endpoint:"", whatsapp:"", email:"hello@azzam.coffee", tables:20 };
+  var TABLE_QR = {
+    1:"/gafP8EXk1Bupwnrt19XNdut07LsFCxFB/qqqv4BUjgAvg/TPny0XJt74GmazB1l3ee6Egnf4L37nByRk5TBeU/M6tB62N7efptE33M+l7mcz+BsyQ3fSNvLForfOH1hOm2Ok/lA+QB2HkV/k+pq0FJT8euqQo/F1N7Gfus4qMEEDTic/rBTkQA=",
+    2:"/kafP8EXk1Burwnrt1pXNdut07LsFCxFB/qqqv4BYjgAvg/TPnyUXJtJ4Gma1ZFl3e+2kgnd4b37nNrxk5TieU/M68B62N7efptnxnI+jzWcj+wuSQ3cyYvLFoifOH0jKm2OkvlA+QB2HkV/i+pq0FoT8euowo/F1J7GfusYqMEEDTic/qBTkQA=",
+    3:"/gafP8EXk1Burwnrt1ZXNduvU7LsFGxFB/qqqv4BcjgAvh/TPni0XJtq4GmaxZFl3e46EgnezX37nNjRk5TDSU/My8B62N7efptl1nI+hj1cz+liqQ3ewBvLFg7/OH1DCm2Os/lA+QB0HkV/mmpq0FrT8euqAo/F1A7Gfus4qMEEPTic/qBTkQA=",
+    4:"/safP8FaJZBunGRLt15XNdujZWrsE0HxB/qqqv4BxOMAt3JlpbyUXJtXxrL3ZjTTBoO6EgnYSqaWK/sHSPihWU/MfhsXbjZIpfbU3vO+gKLxOT200mBsTQvLFN2Sjqay8QA4kulA+QB7qMY/uYfqEFYT8eul9F+t1zNwpus4qMEEm+Px/s3lSgA=",
+    5:"/gafP8E3k1Bupwnrt1JXNdusU7LsFGxFB/qqqv4BYjgAvg/TPji0XJtZ8GmazRll3eI2kgnewL37nJyRk5SAaU/M6sB62Nr+fptWzvO+nzFcz+Vu6Q3eRJvLFoifOH1gCm2Os+lA+QBUHkV/k2pq0FbT8euqgo/F1M7GfusYqMEEHTic/qBTkQA=",
+    6:"/safP8FaJZBulGRLt1dXNduh5WrsEwHxB/qqqv4B5OMAt2JlpbiUXJtGxrL3b7jTBoo6EgnZZ2aWKz9HSPijaU/MXwsXbjZIpfb11/K+kSYxOTS6smBtxcvLFFmyjqaQwQA4sulA+QB5qMY/sAfqEF6T8eultF+t1+Nwpus4qMEEq+Px/t3lSgA=",
+    7:"/gafP8E3k1Burwnrt1tXNduu07LsFCxFB/qqqv4BQjgAvh/TPjy0XJtI8GmaxJVl3eu2kgnf7X37nFjRk5SCWU/My9B62Nr+fpt3x/K+jrWcz+xgiQ3fzFvLFgy/OH1COm2Ok+lA+QBWHkV/mupq0F5T8euqwo/F1B7GfusYqMEELTic/rBTkQA=",
+    8:"/kafP8EHk1Butwnrt1dXNduu07LsFOxFB/qqqv4BcjgAvg/TPniUXJtJ+Gma1R1l3eK0EgnfZL37nF7Rk5TASU/My8B62J7cfJtlxvM+jzGcj+RiqQ3cZAvLFsi/OH0DCm2Os+lA+QB2HkV/kmpq0F4T8euqQo/F1Z7Gfut4qMEEHTic/qBTkQA=",
+    9:"/gafP8EHk1Butwnrt1tXNdusU7LsFKxFB/qqqv4BYjgAvh/TPny0XJtq+GmaxR1l3eM4kgncSH37nFzxk5TheU/M68B62J7cfJtn1vM+hjlcz+EuSQ3ebZvLFk7fOH1jKm2OkulA+QB0HkV/g+pq0F7T8euogo/F1Q7GfutYqMEELTic/qBTkQA=",
+    10:"/mrfP8Eko1BuroHrt1sKNduuebLsFiAFB/qqqv4BIQgAvm7TPiQqXJtXn+ma36Cl3en/OgnfqGn7nYpHs5Savm/MTpVq2M4gXptbg+s+lzwUz+H2443c4w/bFthZOH0DJX2Nk9xQ+QBNPkV/nXNq0FhfseuraA/F1duGfusGqMEETiic/s9DkQA=",
+    11:"/urfP8FJFZBulexLt1MKNdujT2rsEc2xB/qqqv4Bl9MAtwNlpaQKXJtKuTL3bQkTBoHzOgnbA7KWKqmxaPj6jm/M2l4HbiaWhfbKkms+gKO5eTSqmOBtyh/bFE10jqaQzhA7ksxQ+QBCiMY/v57qEFCf8eumPt+t16YwpusmqMEEyPPx/qL1SgA=",
+    12:"/mrfP8Eko1BuroHrt18KNduuebLsFuAFB/qqqv4BIQgAvm7TPmQqXJtlh+ma3yyl3ez7ugnfpSn7nUwHs5T4rm/MboVq2IoiXptbmms+lzTUz+V6I43cS8/bFtwZOH1BNX2NssxQ+QBvPkV/lPJq0FBfseutKA/F1EuGfusGqMEEfiic/t9DkQA=",
+    13:"/mrfP8Eko1BuroHrt1cKNduu+bLsFmAFB/qqqv4BIQgAvm7TPmQKXJtVl+ma1qil3eT3ugneqCn7nQpHs5SYnm/MTpVq2I4iXptKi+s+ljAUz+2wg43dYt/bFppZOH1gBX2Ns9xQ+QBNPkV/jXJq0Fif8eutyA/F1VuGfusmqMEETiic/t9DkQA=",
+    14:"/urfP8FJFZBuhexLt1sKNdujz2rsEQ2xB/qqqv4Bt9MAtwNlpeQKXJtpsTL3bIkTBoz5ugnZinKWKmnxaPj5vm/M2l4HbiK0hfbbims+iCP5eTnquOBuS5/bFE80jqaQ/hA7k8xQ+QBCiMY/pp5qEFifseuiHt+t16YwputmqMEE6PPx/rL1SgA=",
+    15:"/mrfP8Eko1BuvoHrt1MKNduu+bLsFuAFB/qqqv4BAQgAvm7TPmQqXJt0l+ma3iCl3eT1ugndIan7nUoHs5SZjm/MTpVq2MoCXptKm+s+n7xUz+y2w43fYo/bFtoZOH0DFX2NktxQ+QBNPkV/hHPq0FBf8euvSA/F1duGfutGqMEEbiic/t9DkQA=",
+    16:"/mrfP8Eko1BuvoHrt18KNduuebLsFqAFB/qqqv4BAQgAvm7TPiQKXJt2n+ma1yil3en9OgncIen7ncoHs5Sbrm/MTpVq2IoAXptbk+s+nrBUz+Dwo43e41/bFpgZOH1gNX2NstxQ+QBNPkV/lHLq0FCfseup6A/F1VuGfutmqMEEbiic/s9DkQA=",
+    17:"/twEP8FHLVBut6Vrt0t79duv3SLsEa49B/qqqv4AjzAAn8pBS7hbm4cPq3vT/SKdPmcqV78GotEYEKjV+rCKWXO9Shcj/AA4vRVR793l8Yx3QdyoSqlODVOq0kwQHO955vO13nqL/IBMsEW/pNZqkFQuMfuoLJ+N18W+numdxXcE0BB//uvR2AA=",
+    18:"/lwEP8FEIVBupoHrt1d79dumebLsECglB/qqqv4BkwAAgu7TZ3x7m4c2h+ma1ayFX+Ik178EK+HbHYxns5TIeXO9b5Vq2MYi3JNi/t3l5bC0Tek0A43cKYOq0lo5OH1jp3Wt32qL/IBvvkV/nHNq0EiucfunqA/F0gOm/umdxXcE7CC8/t9DkQA=",
+    19:"/twEP8FHLVBur6Vrt0979duv3SLsES49B/qqqv4AnzAAn8pBS/xbm4cPs3vT/a6dPmoo178GKtEYEO61+rCoSXO9axcj/EQ6vRVz713l6IS3QdVs6qlNAJOq0o4wHO9a9vO13nqL/IBOskW/rNfqkFBuMfuubJ+N1pW+num9xXcE0BB//vvR2AA=",
+    20:"/irfP8Eko1BupoHrt14KNduuebLsFiAFB/qqqv4BEQgAvm7TPiQKXJtln+maxiyl3eHzugndqWn7nUwns5S5vm/MT4Vq2M4gXpt4muo+j7AUj+20Y43fYl/bFtoZOH1BNX2NktxQ+QBNPkV/hXNq0FAfseup6A/F1ZuGfusmqMEETiic/t9DkQA="
+  };
 
   var STR = {
     en:{
@@ -996,11 +1276,60 @@ footer a:hover{color:var(--paper);padding-left:6px}
       coPayNotePending:"Preview checkout — orders are not sent yet. Card payment via Comgate is being activated.",
       payNow:"Pay via Comgate", processing:"Processing…", redirecting:"Redirecting to Comgate…", payError:"Payment could not be started. Please try again or choose cash at pickup.",
       doneTitle:"Order confirmed",
-      donePickup:"Thank you, {name}. Your order will be ready for pickup at the AZZAM shop in Bratislava — drinks are prepared when you arrive. A confirmation is on its way to {email}.",
+      donePickup:"Thank you, {name}. Your order will be ready for pickup at the AZZAM shop in Bratislava — {pickup}. We will call {phone} if anything changes, and a confirmation is on its way to {email}.",
       orderLabel:"Order", paidCard:"Paid via Comgate", payCod:"Cash at pickup", payPickup:"Cash at pickup",
       addedToast:"added to your cart",
       errToast:"Please check the highlighted fields.",
-      titles:{home:"AZZAM — Coffee Brand, Bratislava",shop:"Shop — AZZAM Coffee",brew:"Brew Guides — AZZAM Coffee",story:"Our Story — AZZAM Coffee"}
+      details:"Details & allergens", viewCart:"View cart", cartRestored:"Your cart was restored",
+      coPhone:"Phone", coPickupTime:"Pickup time",
+      pickupAsap:"As soon as possible", pickupIn30:"In 30 minutes", pickupIn60:"In 1 hour",
+      pickupCustom:"Choose a time", pickupCustomSub:"Later today", pickupCustomLabel:"Pickup time today",
+      pickupReady:"Ready around {time}", pickupAt:"Today at {time}",
+      pickupTooSoon:"Please choose a pickup time at least 10 minutes from now.",
+      pickupSummary:"Pickup", phoneSummary:"Phone",
+      coSummary:"Your order", editCart:"Edit cart",
+      allergens:"Allergens", allergenNone:"No common allergens",
+      allergenNote:"Tell us about any allergy when you pick up — traces of other allergens are possible in our kitchen, and recipes are still being finalised.",
+      containsCaffeine:"Contains caffeine", decafNote:"Decaffeinated",
+      allergenNames:{gluten:"Gluten",milk:"Milk",egg:"Egg",nuts:"Tree nuts",pistachio:"Pistachio",sesame:"Sesame",soy:"Soy"},
+      customize:"Make it yours", quantity:"Quantity",
+      optLabels:{grind:"Grind",milk:"Milk",sugar:"Sugar",shot:"Extra shot",size:"Size",ice:"Ice",cardamom:"Extra cardamom",warm:"Warm it up",serve:"Serve with"},
+      optValues:{regular:"Regular milk",oat:"Oat milk",lactoseFree:"Lactose-free",sugarNone:"No sugar",sugarLess:"Less sugar",sugarNormal:"Medium sugar",sugarSweet:"Sweet",yes:"Yes",no:"No",sizeRegular:"Regular",sizeLarge:"Large",iceNormal:"Normal ice",iceLess:"Less ice",iceNone:"No ice",serveIceLemon:"Ice & lemon",serveIce:"Ice only",servePlain:"Plain, chilled",warmYes:"Warmed",warmNo:"As it is"},
+
+      footOrders:"Orders (staff)", footTables:"Table QR codes",
+      announceTable:'You are at <b>Table {n}</b> — order here and we will bring it to you',
+      tableClearLabel:"Leave table", tableClearAria:"Leave table mode",
+      shopNoteTable:"You are ordering to Table {n}. Choose what you like, confirm, and we will bring it over.",
+      pickupInfoTable:"<b>Table {n}</b> — we will bring your order to your table.",
+      coTableTitle:"Your table", coTablePlace:"Table {n}, AZZAM Bratislava",
+      coTableWhen:"Order from your table — drinks and desserts come to you, coffee bags too. Pay cash at the table or by card.",
+      coNameOpt:"Name (optional)", coEmailOpt:"Email (optional)", coPhoneOpt:"Phone (optional)",
+      coCodTable:"Cash at the table", coCodNoteTable:"Pay at your table",
+      deliveryTable:"Table service", tableFree:"At your table", tableSummary:"Table",
+      doneTable:"Thank you{name}. Your order for Table {n} is confirmed — send it to the shop below and we will bring everything over.",
+      doneTableLive:"Thank you{name}. Your order is on its way to Table {n} — sit back, we will bring everything over.",
+      sendToShop:"Send the order to the shop", sendWhatsApp:"Send via WhatsApp",
+      sendHint:"One tap sends this order to the shop so we can start preparing it.",
+      ordersTitle:"Orders",
+      ordersNote:"Table and pickup orders, newest first. Move each order along as you prepare it.",
+      ordersLiveConnected:"Live", ordersLiveDevice:"This device",
+      statNew:"New", statPreparing:"Preparing", statReady:"Ready",
+      filterActive:"Active", filterDone:"Finished", filterAll:"All",
+      soundOn:"Sound on", soundOff:"Sound off", clearDone:"Clear finished",
+      statusNew:"New", statusPreparing:"Preparing", statusReady:"Ready", statusDone:"Done", statusCancelled:"Cancelled",
+      actStart:"Start preparing", actReady:"Mark ready", actDoneTable:"Served", actDonePickup:"Picked up", actCancel:"Cancel order",
+      ordersEmptyT:"No orders yet",
+      ordersEmpty:"Orders placed on this device appear here. Once the order endpoint is connected, guest orders from every table arrive here automatically.",
+      ordersEmptyActive:"Nothing waiting. New orders will appear here the moment they arrive.",
+      ordersHintDevice:"Showing orders placed on this device. To receive orders from guests' phones on this screen automatically, connect the order endpoint — see the README.",
+      ordersHintLive:"Connected — orders from every table and pickup arrive here automatically.",
+      pickupWord:"Pickup", tableWord:"Table", justNow:"just now", minAgo:"{n} min ago", hourAgo:"{n} h ago",
+      noteWord:"Note", payCashWord:"Cash", payCardWord:"Card via Comgate",
+      tablesTitle:"Table QR codes",
+      tablesNote:"One code for each of the 20 tables. A guest scans it, the menu opens with their table number, and every order carries that number to the shop.",
+      downloadPdf:"Download print file (PDF)",
+      tablesHint:"Print at 100%, cut along the dashed line, one card per table. The PDF holds the same 20 cards, four to an A4 page.",
+      titles:{home:"AZZAM — Coffee Brand, Bratislava",shop:"Shop — AZZAM Coffee",brew:"Brew Guides — AZZAM Coffee",story:"Our Story — AZZAM Coffee",orders:"Orders — AZZAM Coffee",tables:"Table QR Codes — AZZAM Coffee"}
     },
     sk:{
       announce:'Objednajte vopred na <b>osobný odber v obchode</b> v Bratislave, pražené v malých dávkach',
@@ -1073,11 +1402,60 @@ footer a:hover{color:var(--paper);padding-left:6px}
       coPayNotePending:"Náhľad pokladne — objednávky sa zatiaľ neodosielajú. Platba kartou cez Comgate sa aktivuje.",
       payNow:"Zaplatiť cez Comgate", processing:"Spracúva sa…", redirecting:"Presmerovanie na Comgate…", payError:"Platbu sa nepodarilo spustiť. Skúste to znova alebo si vyberte hotovosť pri odbere.",
       doneTitle:"Objednávka potvrdená",
-      donePickup:"Ďakujeme, {name}. Vaša objednávka bude pripravená na odber v obchode AZZAM v Bratislave — nápoje pripravíme, keď prídete. Potvrdenie smeruje na {email}.",
+      donePickup:"Ďakujeme, {name}. Vaša objednávka bude pripravená na odber v obchode AZZAM v Bratislave — {pickup}. Ak sa niečo zmení, zavoláme na {phone} a potvrdenie smeruje na {email}.",
       orderLabel:"Objednávka", paidCard:"Zaplatené cez Comgate", payCod:"Hotovosť pri odbere", payPickup:"Hotovosť pri odbere",
       addedToast:"pridané do košíka",
       errToast:"Skontrolujte zvýraznené polia.",
-      titles:{home:"AZZAM — Značka kávy, Bratislava",shop:"Obchod — AZZAM Coffee",brew:"Príprava — AZZAM Coffee",story:"Náš príbeh — AZZAM Coffee"}
+      details:"Detaily a alergény", viewCart:"Zobraziť košík", cartRestored:"Váš košík bol obnovený",
+      coPhone:"Telefón", coPickupTime:"Čas odberu",
+      pickupAsap:"Čo najskôr", pickupIn30:"O 30 minút", pickupIn60:"O 1 hodinu",
+      pickupCustom:"Vybrať čas", pickupCustomSub:"Neskôr dnes", pickupCustomLabel:"Čas odberu dnes",
+      pickupReady:"Pripravené okolo {time}", pickupAt:"Dnes o {time}",
+      pickupTooSoon:"Vyberte si, prosím, čas odberu aspoň o 10 minút.",
+      pickupSummary:"Odber", phoneSummary:"Telefón",
+      coSummary:"Vaša objednávka", editCart:"Upraviť košík",
+      allergens:"Alergény", allergenNone:"Žiadne bežné alergény",
+      allergenNote:"O akejkoľvek alergii nám povedzte pri odbere — v našej kuchyni sú možné stopy ďalších alergénov a recepty ešte finalizujeme.",
+      containsCaffeine:"Obsahuje kofeín", decafNote:"Bezkofeínová",
+      allergenNames:{gluten:"Lepok",milk:"Mlieko",egg:"Vajce",nuts:"Orechy",pistachio:"Pistácie",sesame:"Sezam",soy:"Sója"},
+      customize:"Prispôsobte si", quantity:"Množstvo",
+      optLabels:{grind:"Mletie",milk:"Mlieko",sugar:"Cukor",shot:"Extra dávka",size:"Veľkosť",ice:"Ľad",cardamom:"Extra kardamón",warm:"Zohriať",serve:"Podávať s"},
+      optValues:{regular:"Klasické mlieko",oat:"Ovsenné mlieko",lactoseFree:"Bez laktózy",sugarNone:"Bez cukru",sugarLess:"Menej cukru",sugarNormal:"Stredne sladké",sugarSweet:"Sladké",yes:"Áno",no:"Nie",sizeRegular:"Klasická",sizeLarge:"Veľká",iceNormal:"Klasický ľad",iceLess:"Menej ľadu",iceNone:"Bez ľadu",serveIceLemon:"Ľad a citrón",serveIce:"Len ľad",servePlain:"Samotná, vychladená",warmYes:"Zohriate",warmNo:"Ako je"},
+
+      footOrders:"Objednávky (personál)", footTables:"QR kódy na stoly",
+      announceTable:'Ste pri <b>stole {n}</b> — objednajte tu a prinesieme vám to',
+      tableClearLabel:"Opustiť stôl", tableClearAria:"Opustiť režim stola",
+      shopNoteTable:"Objednávate k stolu {n}. Vyberte si, potvrďte a prinesieme vám to.",
+      pickupInfoTable:"<b>Stôl {n}</b> — objednávku vám prinesieme k stolu.",
+      coTableTitle:"Váš stôl", coTablePlace:"Stôl {n}, AZZAM Bratislava",
+      coTableWhen:"Objednajte od stola — nápoje aj dezerty vám prinesieme, vrecká kávy tiež. Zaplaťte hotovosťou pri stole alebo kartou.",
+      coNameOpt:"Meno (voliteľné)", coEmailOpt:"Email (voliteľné)", coPhoneOpt:"Telefón (voliteľné)",
+      coCodTable:"Hotovosť pri stole", coCodNoteTable:"Zaplatíte pri stole",
+      deliveryTable:"Obsluha pri stole", tableFree:"Pri vašom stole", tableSummary:"Stôl",
+      doneTable:"Ďakujeme{name}. Vaša objednávka k stolu {n} je potvrdená — odošlite ju nižšie do obchodu a všetko vám prinesieme.",
+      doneTableLive:"Ďakujeme{name}. Vaša objednávka je na ceste k stolu {n} — posaďte sa, všetko vám prinesieme.",
+      sendToShop:"Odoslať objednávku do obchodu", sendWhatsApp:"Odoslať cez WhatsApp",
+      sendHint:"Jedno ťuknutie odošle túto objednávku do obchodu, aby sme ju mohli začať pripravovať.",
+      ordersTitle:"Objednávky",
+      ordersNote:"Objednávky od stolov a na odber, najnovšie prvé. Posúvajte každú objednávku, ako ju pripravujete.",
+      ordersLiveConnected:"Naživo", ordersLiveDevice:"Toto zariadenie",
+      statNew:"Nové", statPreparing:"Pripravuje sa", statReady:"Hotové",
+      filterActive:"Aktívne", filterDone:"Ukončené", filterAll:"Všetky",
+      soundOn:"Zvuk zapnutý", soundOff:"Zvuk vypnutý", clearDone:"Vyčistiť ukončené",
+      statusNew:"Nová", statusPreparing:"Pripravuje sa", statusReady:"Hotová", statusDone:"Hotovo", statusCancelled:"Zrušená",
+      actStart:"Začať pripravovať", actReady:"Označiť ako hotovú", actDoneTable:"Podané", actDonePickup:"Vyzdvihnuté", actCancel:"Zrušiť objednávku",
+      ordersEmptyT:"Zatiaľ žiadne objednávky",
+      ordersEmpty:"Objednávky zadané na tomto zariadení sa objavia tu. Po pripojení endpointu objednávok sem objednávky hostí od každého stola prídu automaticky.",
+      ordersEmptyActive:"Nič nečaká. Nové objednávky sa tu objavia hneď, ako prídu.",
+      ordersHintDevice:"Zobrazujú sa objednávky zadané na tomto zariadení. Aby objednávky z telefónov hostí prichádzali na túto obrazovku automaticky, pripojte endpoint objednávok — pozrite README.",
+      ordersHintLive:"Pripojené — objednávky od každého stola aj na odber prichádzajú sem automaticky.",
+      pickupWord:"Odber", tableWord:"Stôl", justNow:"práve teraz", minAgo:"pred {n} min", hourAgo:"pred {n} h",
+      noteWord:"Poznámka", payCashWord:"Hotovosť", payCardWord:"Kartou cez Comgate",
+      tablesTitle:"QR kódy na stoly",
+      tablesNote:"Jeden kód pre každý z 20 stolov. Hosť ho naskenuje, menu sa otvorí s číslom jeho stola a každá objednávka nesie toto číslo do obchodu.",
+      downloadPdf:"Stiahnuť tlačový súbor (PDF)",
+      tablesHint:"Tlačte na 100 %, vystrihnite pozdĺž prerušovanej čiary, jedna kartička na stôl. PDF obsahuje tých istých 20 kartičiek, štyri na stránku A4.",
+      titles:{home:"AZZAM — Značka kávy, Bratislava",shop:"Obchod — AZZAM Coffee",brew:"Príprava — AZZAM Coffee",story:"Náš príbeh — AZZAM Coffee",orders:"Objednávky — AZZAM Coffee",tables:"QR kódy na stoly — AZZAM Coffee"}
     }
   };
 
@@ -1170,6 +1548,112 @@ footer a:hover{color:var(--paper);padding-left:6px}
   ];
   var BY_ID = {};
   PRODUCTS.forEach(function(p){ BY_ID[p.id] = p; });
+  /* Product details: longer description + common allergens per item.
+     Flavour notes (hazelnut, almond…) are tasting notes, not ingredients,
+     so they never appear as allergens. */
+  var DETAILS = {
+    "espresso":{allergens:[],detail:{en:"Our house espresso blend, roasted dark for a thick, sweet crema. Built for espresso and moka; choose your grind and we seal it fresh.",sk:"Naša domáca espresso zmes, pražená tmavo pre hustú sladkú cremu. Stavaná na espresso a moku; vyberte si mletie a uzavrieme ju čerstvú."}},
+    "arabic":{allergens:[],detail:{en:"Coffee and green cardamom ground together, the Levantine way. Simmer it slowly in the cezve — never boil — and pour small.",sk:"Káva a zelený kardamón mleté spolu, po levantsky. Varte pomaly v džezve — nikdy nevarte prudko — a podávajte v malej šálke."}},
+    "levant":{allergens:[],detail:{en:"A softer house blend for slow mornings: caramel sweetness with a whisper of orange blossom. Lovely as filter or French press.",sk:"Jemnejšia domáca zmes na pomalé rána: karamelová sladkosť so závanom pomarančového kvetu. Výborná ako filter alebo french press."}},
+    "ethiopia":{allergens:[],detail:{en:"Single-origin Yirgacheffe, roasted light to keep the jasmine and bergamot. Bloom it well and pour in slow circles.",sk:"Jednodruhová Yirgacheffe, pražená svetlo, aby si udržala jazmín a bergamot. Dobre ju nechajte rozkvitnúť a nalievajte pomalými kruhmi."}},
+    "brazil":{allergens:[],detail:{en:"Cerrado lots roasted for milk drinks: milk chocolate and brown sugar that hold their own in a latte.",sk:"Loty z Cerrada pražené na mliečne nápoje: mliečna čokoláda a hnedý cukor, ktoré sa v latte nestratia."}},
+    "decaf":{allergens:[],detail:{en:"Swiss Water® decaffeinated, so the evening cezve or espresso keeps its cocoa depth without keeping you up.",sk:"Bezkofeínová procesom Swiss Water®, takže večerná džezva či espresso si udržia kakaovú hĺbku bez toho, aby vás držali hore."}},
+    "d-espresso":{allergens:[],detail:{en:"A double shot of our Espresso Blend, pulled short and served straight. Sugar on the side, always.",sk:"Dvojitá dávka našej Espresso Blend, ťahaná nakrátko a podávaná samotná. Cukor vždy bokom."}},
+    "d-arabic":{allergens:[],detail:{en:"Ground with cardamom and simmered in the cezve to order. Tell us how sweet — that is the whole recipe.",sk:"Mletá s kardamónom a varená v džezve na objednávku. Povedzte nám, ako sladkú — to je celý recept."}},
+    "d-cappuccino":{allergens:["milk"],detail:{en:"Equal thirds espresso, steamed milk and silk foam, finished with a dusting of cocoa.",sk:"Tri rovnaké tretiny espressa, napeneného mlieka a hodvábnej peny, zakončené štipkou kakaa."}},
+    "d-latte":{allergens:["milk"],detail:{en:"A double shot under gently steamed milk. Mild, warm, and made to sit with.",sk:"Dvojitá dávka pod jemne napeneným mliekom. Jemné, teplé a stvorené na posedenie."}},
+    "d-icedlatte":{allergens:["milk"],detail:{en:"A double shot poured over cold milk and ice. Stir it once, then leave it alone.",sk:"Dvojitá dávka naliata na studené mlieko a ľad. Raz premiešajte a potom ho nechajte na pokoji."}},
+    "d-coldbrew":{allergens:[],detail:{en:"Steeped cold for 18 hours, so it pours chocolatey and smooth with no bitterness. Served over ice.",sk:"Macerovaná za studena 18 hodín, takže je čokoládová a hladká bez horkosti. Podávaná na ľade."}},
+    "d-affogato":{allergens:["milk","egg"],detail:{en:"Vanilla gelato drowned in a hot double shot. Dessert and coffee in one glass — eat it with a spoon, finish it as a drink.",sk:"Vanilková zmrzlina zaliata horúcou dvojitou dávkou. Dezert a káva v jednom pohári — jedzte lyžičkou, dopite ako nápoj."}},
+    "x-croissant":{allergens:["gluten","milk","egg"],detail:{en:"Laminated with butter and baked fresh every morning. Ask us to warm it and it shatters properly.",sk:"Lístkovaný maslom a pečený čerstvý každé ráno. Nechajte si ho zohriať a bude sa krásne drobiť."}},
+    "x-tiramisu":{allergens:["gluten","milk","egg"],detail:{en:"Ladyfingers soaked in our espresso, layered with mascarpone and dusted with cocoa. Made in small trays.",sk:"Piškóty namočené v našom espresse, vrstvené s mascarpone a poprášené kakaom. Pripravované v malých formách."}},
+    "x-cheesecake":{allergens:["milk","egg"],detail:{en:"Basque-style: deeply caramelised on top, almost custard in the middle, and no crust at all.",sk:"Baskický štýl: hlboko skaramelizovaný vrch, takmer pudingový stred a žiadny korpus."}},
+    "x-strudel":{allergens:["gluten","milk"],detail:{en:"Paper-thin pastry around cinnamon apples and raisins, the Viennese way. Best warmed, with coffee.",sk:"Papierovo tenké cesto okolo škoricových jabĺk a hrozienok, po viedensky. Najlepšia zohriata, ku káve."}},
+    "x-baklava":{allergens:["gluten","milk","pistachio"],detail:{en:"Crisp filo, plenty of pistachio and a light syrup — not too sweet, because it is made to sit beside Arabic coffee.",sk:"Chrumkavé filo cesto, veľa pistácií a ľahký sirup — nie príliš sladká, pretože patrí vedľa arabskej kávy."}},
+    "x-maamoul":{allergens:["gluten","milk"],detail:{en:"A semolina cookie pressed around spiced date filling, dusted with sugar. Two pieces, as it should be.",sk:"Krupicová sušienka lisovaná okolo korenistej datľovej náplne, poprášená cukrom. Dva kusy, ako sa patrí."}},
+    "j-orange":{allergens:[],detail:{en:"Oranges squeezed when you order, nothing added and nothing taken away.",sk:"Pomaranče lisované, keď objednáte, nič pridané a nič odobraté."}},
+    "j-lemonmint":{allergens:[],detail:{en:"Lemon, fresh mint and ice, blended the Levantine way. Bright enough to reset any afternoon.",sk:"Citrón, čerstvá mäta a ľad, mixované po levantsky. Dosť jasné na to, aby reštartovalo každé popoludnie."}},
+    "j-pomegranate":{allergens:[],detail:{en:"Pomegranates pressed fresh — deep red, tart, and unmistakably itself.",sk:"Granátové jablká lisované čerstvé — sýtočervená, kyselkavá a nezameniteľná."}},
+    "j-mango":{allergens:[],detail:{en:"Thick, golden mango, naturally sweet. Served cold over ice unless you say otherwise.",sk:"Husté zlaté mango, prirodzene sladké. Podávané studené na ľade, ak nepoviete inak."}},
+    "s-coke":{allergens:[],detail:{en:"A chilled 330 ml can, poured over ice with lemon if you like.",sk:"Vychladená 330 ml plechovka, naliata na ľad s citrónom, ak chcete."}},
+    "s-pepsi":{allergens:[],detail:{en:"A chilled 330 ml can, poured over ice with lemon if you like.",sk:"Vychladená 330 ml plechovka, naliata na ľad s citrónom, ak chcete."}},
+    "s-sprite":{allergens:[],detail:{en:"Lemon-lime and ice cold, straight from the can or over ice.",sk:"Citrón a limetka, ľadovo studená, priamo z plechovky alebo na ľade."}},
+    "s-fanta":{allergens:[],detail:{en:"Sparkling orange, ice cold, straight from the can or over ice.",sk:"Perlivý pomaranč, ľadovo studený, priamo z plechovky alebo na ľade."}},
+    "soon-coldbrew":{allergens:[],detail:{en:"Our future coffee: one 500 ml bottle of concentrate, a week of cold brew at home. Dilute, pour over ice, done.",sk:"Naša budúca káva: jedna 500 ml fľaša koncentrátu, týždeň cold brew doma. Zriediť, naliať na ľad, hotovo."}}
+  };
+  function hasCaffeine(p){
+    if (p.id === "decaf") return false;
+    return p.kind === "bag" || p.kind === "drink" || p.kind === "soon" || p.id === "x-tiramisu" || p.id === "s-coke" || p.id === "s-pepsi";
+  }
+  /* Customization groups per product. First choice of each group is the
+     standard serve, so a quick "Add to cart" and a default modal add merge
+     into the same cart line. delta is added to the unit price. */
+  function optionsFor(p){
+    var milk = {key:"milk",choices:[["regular",0],["oat",0.50],["lactoseFree",0.30]]};
+    var sugarStd = {key:"sugar",choices:[["sugarNone",0],["sugarLess",0],["sugarNormal",0]]};
+    var shot = {key:"shot",choices:[["no",0],["yes",0.80]]};
+    var size = {key:"size",choices:[["sizeRegular",0],["sizeLarge",0.80]]};
+    var ice = {key:"ice",choices:[["iceNormal",0],["iceLess",0],["iceNone",0]]};
+    var warm = {key:"warm",choices:[["warmNo",0],["warmYes",0]]};
+    switch (p.id){
+      case "d-espresso": return [shot];
+      case "d-arabic": return [{key:"sugar",choices:[["sugarNormal",0],["sugarLess",0],["sugarNone",0],["sugarSweet",0]]},
+                               {key:"cardamom",choices:[["no",0],["yes",0.30]]}];
+      case "d-cappuccino": return [milk, sugarStd, shot];
+      case "d-latte": return [milk, sugarStd, shot, size];
+      case "d-icedlatte": return [milk, sugarStd, shot, size, ice];
+      case "d-coldbrew": return [shot, size, ice];
+      case "d-affogato": return [shot];
+      case "x-croissant": case "x-strudel": case "x-baklava": case "x-maamoul": return [warm];
+      case "j-lemonmint": return [{key:"sugar",choices:[["sugarNormal",0],["sugarLess",0],["sugarNone",0]]}, ice];
+      case "s-coke": case "s-pepsi": case "s-sprite": case "s-fanta":
+        return [{key:"serve",choices:[["serveIceLemon",0],["serveIce",0],["servePlain",0]]}];
+      default:
+        if (p.kind === "juice") return [ice, {key:"size",choices:[["sizeRegular",0],["sizeLarge",0.90]]}];
+        return [];
+    }
+  }
+  function defaultOpts(p){
+    var o = {};
+    optionsFor(p).forEach(function(g){ o[g.key] = g.choices[0][0]; });
+    return o;
+  }
+  function optDelta(p, opts){
+    var d = 0;
+    optionsFor(p).forEach(function(g){
+      g.choices.forEach(function(c){ if (opts && opts[g.key] === c[0]) d += c[1]; });
+    });
+    return d;
+  }
+  function unitPrice(p, opts){ return p.price + optDelta(p, opts || {}); }
+  function variantLabels(p, grind, opts){
+    var s = STR[lang], labels = [];
+    if (p.kind === "bag") labels.push("250 g", s.grinds[grind] || grind);
+    optionsFor(p).forEach(function(g){
+      var v = opts && opts[g.key];
+      if (v && v !== g.choices[0][0]){
+        labels.push(g.key === "shot" || g.key === "cardamom" ? s.optLabels[g.key] : s.optValues[v]);
+      }
+    });
+    if (!labels.length && p.kind !== "bag")
+      labels.push(typeof p.unit === "object" ? p.unit[lang] : p.unit);
+    return labels;
+  }
+  function encodeKey(id, grind, opts){
+    var p = BY_ID[id], def = defaultOpts(p), parts = [];
+    Object.keys(opts || {}).sort().forEach(function(k){
+      if (opts[k] && opts[k] !== def[k]) parts.push(k + "=" + opts[k]);
+    });
+    return id + "|" + grind + (parts.length ? "|" + parts.join(";") : "");
+  }
+  function parseKey(k){
+    var parts = k.split("|"), opts = {};
+    if (parts[2]) parts[2].split(";").forEach(function(pair){
+      var kv = pair.split("="); if (kv[0] && kv[1]) opts[kv[0]] = kv[1];
+    });
+    return {id:parts[0], grind:parts[1] || "std", opts:opts};
+  }
+
   var FREE_SHIP = 35, SHIP_COST = 3.90;
 
   var lang = "en", route = "home", activeCat = "all", sortBy = "featured";
@@ -1177,6 +1661,50 @@ footer a:hover{color:var(--paper);padding-left:6px}
   var cart = {};       /* "id|grind" -> qty */
   var drawerStep = 1, deliveryMethod = "ship", payMethod = PAYMENT.createPaymentEndpoint ? "comgate" : "cod";
   var lastOrder = null;
+  var pickupMode = "asap";
+  var modalId = null, modalOpts = {}, modalGrind = "whole", modalQty = 1, modalOpener = null;
+
+  /* ---------- table mode (from the table QR codes: ?table=N#/shop) ---------- */
+  var tableNo = null;
+  function parseTable(){
+    var m = /[?&]table=(\d{1,2})/.exec(location.search) || /[?&]table=(\d{1,2})/.exec(location.hash);
+    if (!m) return null;
+    var n = parseInt(m[1], 10);
+    return (n >= 1 && n <= ORDERS.tables) ? n : null;
+  }
+  tableNo = parseTable();
+  function renderTableMode(){
+    var s = STR[lang];
+    var clear = $("#tableClear");
+    if (tableNo){
+      $("#announceText").innerHTML = s.announceTable.replace("{n}", tableNo);
+      clear.hidden = false;
+      clear.textContent = "✕ " + s.tableClearLabel;
+      clear.setAttribute("aria-label", s.tableClearAria);
+      $("#shopNoteText").textContent = s.shopNoteTable.replace("{n}", tableNo);
+      $("#fNameLabel").textContent = s.coNameOpt;
+      $("#fEmailLabel").textContent = s.coEmailOpt;
+      $("#fPhoneLabel").textContent = s.coPhoneOpt;
+      $("#coWhereTitle").textContent = s.coTableTitle;
+      $("#coWherePlace").textContent = s.coTablePlace.replace("{n}", tableNo);
+      $("#coWhereWhen").textContent = s.coTableWhen;
+      $("#pickupTimeWrap").hidden = true;
+      $("#pickupCustomField").hidden = true;
+      $("#coCodLabel").textContent = s.coCodTable;
+      $("#coCodNoteLabel").textContent = s.coCodNoteTable;
+    } else {
+      clear.hidden = true;
+      $("#pickupTimeWrap").hidden = false;
+    }
+  }
+  $("#tableClear").addEventListener("click", function(){
+    tableNo = null;
+    try {
+      var url = location.pathname + location.hash;
+      history.replaceState(null, "", url);
+    } catch (e) { /* sandboxed preview: table mode simply ends here */ }
+    applyLang();
+  });
 
   /* ---------- toast ---------- */
   var toastEl = $("#toast"), toastTimer = null;
@@ -1217,22 +1745,28 @@ footer a:hover{color:var(--paper);padding-left:6px}
       : '<div class="p-foot"><span class="p-price">' + money(p.price) + "<small>" + esc(unit) + "</small></span>" +
         '<button type="button" class="add-btn" data-add="' + p.id + '"><svg aria-hidden="true"><use href="#bag-icon"/></svg><span>' + esc(s.addToCart) + "</span></button></div>";
     return '<article class="product' + (p.kind === "soon" ? " soon" : "") + '" style="--d:' + (idx*0.07) + 's">' +
-      '<div class="p-photo"><img class="p-main" src="' + p.img + '" alt="' + esc(p.name[lang]) + '" loading="lazy"' + (p.pos ? ' style="object-position:' + p.pos + '"' : "") + ">" + badge + "</div>" +
+      '<div class="p-photo"><button type="button" class="p-photo-btn" data-details="' + p.id + '" aria-label="' + esc(s.details + " — " + p.name[lang]) + '"><img class="p-main" src="' + p.img + '" alt="' + esc(p.name[lang]) + '" loading="lazy"' + (p.pos ? ' style="object-position:' + p.pos + '"' : "") + ">" + badge + "</button></div>" +
       '<div class="p-body"><span class="p-cat">' + esc(catLabelOf(p)) + "</span>" +
-      '<h3 class="p-name">' + esc(p.name[lang]) + "</h3>" +
-      '<p class="p-notes">' + esc(p.notes[lang]) + "</p>" + meta + options + foot +
+      '<h3 class="p-name"><button type="button" class="p-name-btn" data-details="' + p.id + '">' + esc(p.name[lang]) + "</button></h3>" +
+      '<p class="p-notes">' + esc(p.notes[lang]) + "</p>" + meta +
+      '<div><button type="button" class="details-btn" data-details="' + p.id + '">' + esc(s.details) + ' <span aria-hidden="true">→</span></button></div>' +
+      options + foot +
       "</div></article>";
   }
   function bindProductEvents(scope){
     $$("[data-grind]", scope).forEach(function(b){
       b.addEventListener("click", function(){
         grindSel[b.getAttribute("data-pid")] = b.getAttribute("data-grind");
+        saveCart();
         $$("[data-grind]", b.parentNode).forEach(function(x){
           var on = x === b;
           x.classList.toggle("on", on);
           x.setAttribute("aria-pressed", on ? "true" : "false");
         });
       });
+    });
+    $$("[data-details]", scope).forEach(function(b){
+      b.addEventListener("click", function(){ openProduct(b.getAttribute("data-details"), b); });
     });
     $$("[data-add]", scope).forEach(function(b){
       b.addEventListener("click", function(){
@@ -1300,8 +1834,8 @@ footer a:hover{color:var(--paper);padding-left:6px}
   function cartTotals(){
     var count = 0, subtotal = 0;
     Object.keys(cart).forEach(function(k){
-      var id = k.split("|")[0];
-      count += cart[k]; subtotal += cart[k] * BY_ID[id].price;
+      var line = parseKey(k);
+      count += cart[k]; subtotal += cart[k] * unitPrice(BY_ID[line.id], line.opts);
     });
     return {count:count, subtotal:subtotal, delivery:0, total:subtotal};
   }
@@ -1310,13 +1844,15 @@ footer a:hover{color:var(--paper);padding-left:6px}
     el.textContent = t.count;
     el.classList.toggle("show", t.count > 0);
     if (pop){ el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop"); }
+    syncSticky(t);
   }
   function flyToCart(fromBtn, imgSrc){
     if (reduced || !fromBtn) return;
     var card = fromBtn.closest ? fromBtn.closest(".product") : null;
     var img = card ? card.querySelector(".p-photo .p-main") : null;
     var r = (img || fromBtn).getBoundingClientRect();
-    var target = $("#cartBtn").getBoundingClientRect();
+    var stickyEl = $("#stickyCart");
+    var target = (stickyEl && stickyEl.classList.contains("show") && window.innerWidth <= 900 ? stickyEl : $("#cartBtn")).getBoundingClientRect();
     var clone = document.createElement("img");
     clone.src = imgSrc; clone.className = "fly-img"; clone.alt = "";
     clone.style.left = r.left + "px"; clone.style.top = r.top + "px";
@@ -1334,9 +1870,10 @@ footer a:hover{color:var(--paper);padding-left:6px}
     });
     setTimeout(function(){ clone.remove(); updateCartBadge(true); }, 980);
   }
-  function addToCart(id, grind, btn){
-    var key = id + "|" + grind;
-    cart[key] = (cart[key] || 0) + 1;
+  function addToCart(id, grind, btn, opts, qty){
+    var key = encodeKey(id, grind, opts || {});
+    cart[key] = Math.min(99, (cart[key] || 0) + (qty || 1));
+    saveCart();
     flyToCart(btn, BY_ID[id].img);
     if (reduced) updateCartBadge(true);
     renderCart();
@@ -1350,10 +1887,24 @@ footer a:hover{color:var(--paper);padding-left:6px}
   }
   function totalsHTML(t){
     var s = STR[lang];
-    var del = '<span class="free">' + esc(s.pickupFree) + "</span>";
+    var del = '<span class="free">' + esc(tableNo ? s.tableFree : s.pickupFree) + "</span>";
     return "<div><span>" + esc(s.subtotal) + "</span><span>" + money(t.subtotal) + "</span></div>" +
-      "<div><span>" + esc(s.delivery) + "</span><span>" + del + "</span></div>" +
+      "<div><span>" + esc(tableNo ? s.deliveryTable : s.delivery) + "</span><span>" + del + "</span></div>" +
       '<div class="grand"><span>' + esc(s.total) + "</span><b>" + money(t.total) + "</b></div>";
+  }
+  function renderCheckoutSummary(keys){
+    var s = STR[lang], box = $("#checkoutSummary");
+    if (!box) return;
+    if (!keys.length){ box.innerHTML = ""; return; }
+    box.innerHTML = keys.map(function(k){
+      var line = parseKey(k), p = BY_ID[line.id], up = unitPrice(p, line.opts);
+      return '<div class="os-item"><img src="' + p.img + '" alt="">' +
+        '<div><div class="os-name">' + cart[k] + " × " + esc(p.name[lang]) + "</div>" +
+        '<div class="os-meta">' + esc(variantLabels(p, line.grind, line.opts).join(", ")) + " — " + money(up) + "</div></div>" +
+        '<span class="os-total">' + money(up * cart[k]) + "</span></div>";
+    }).join("") + '<button type="button" class="os-edit" id="checkoutEdit">' + esc(s.editCart) + "</button>";
+    var edit = $("#checkoutEdit");
+    if (edit) edit.addEventListener("click", function(){ setStep(1); });
   }
   function renderCart(){
     var s = STR[lang], t = cartTotals(), box = $("#cartContent");
@@ -1366,31 +1917,185 @@ footer a:hover{color:var(--paper);padding-left:6px}
       if (b) b.addEventListener("click", function(){ closeDrawer(); location.hash = "#/shop"; });
     } else {
       var items = keys.map(function(k, i){
-        var parts = k.split("|"), p = BY_ID[parts[0]], grind = parts[1];
+        var line = parseKey(k), p = BY_ID[line.id], up = unitPrice(p, line.opts);
         return '<div class="cart-item" style="animation-delay:' + (i*0.07) + 's">' +
           '<img src="' + p.img + '" alt="">' +
           "<div><div class=\"ci-name\">" + esc(p.name[lang]) + "</div>" +
-          '<div class="ci-meta">' + (p.kind === "bag" ? "250 g, " + esc(s.grinds[grind]) : esc(typeof p.unit === "object" ? p.unit[lang] : p.unit)) + " — " + money(p.price) + "</div>" +
+          '<div class="ci-meta">' + esc(variantLabels(p, line.grind, line.opts).join(", ")) + " — " + money(up) + "</div>" +
           '<span class="qty"><button type="button" data-dec="' + k + '" aria-label="−">−</button>' +
           '<span class="q-num">' + cart[k] + '</span>' +
           '<button type="button" data-inc="' + k + '" aria-label="+">+</button></span></div>' +
-          '<div class="ci-right"><span class="ci-total">' + money(p.price * cart[k]) + "</span>" +
+          '<div class="ci-right"><span class="ci-total">' + money(up * cart[k]) + "</span>" +
           '<button type="button" class="ci-remove" data-remove="' + k + '">' + esc(s.remove) + "</button></div></div>";
       }).join("");
-      box.innerHTML = '<div class="ship-progress"><p>' + s.pickupInfo + '</p></div>' +
+      box.innerHTML = '<div class="ship-progress"><p>' + (tableNo ? s.pickupInfoTable.replace("{n}", tableNo) : s.pickupInfo) + '</p></div>' +
         items + '<div class="totals">' + totalsHTML(t) + "</div>";
-      $$("[data-inc]", box).forEach(function(b){ b.addEventListener("click", function(){ cart[b.getAttribute("data-inc")]++; renderCart(); updateCartBadge(false); }); });
+      $$("[data-inc]", box).forEach(function(b){ b.addEventListener("click", function(){ var k = b.getAttribute("data-inc"); cart[k] = Math.min(99, cart[k] + 1); saveCart(); renderCart(); updateCartBadge(false); }); });
       $$("[data-dec]", box).forEach(function(b){ b.addEventListener("click", function(){
         var k = b.getAttribute("data-dec"); cart[k]--; if (cart[k] <= 0) delete cart[k];
-        renderCart(); updateCartBadge(false);
+        saveCart(); renderCart(); updateCartBadge(false);
       }); });
       $$("[data-remove]", box).forEach(function(b){ b.addEventListener("click", function(){
-        delete cart[b.getAttribute("data-remove")]; renderCart(); updateCartBadge(false);
+        delete cart[b.getAttribute("data-remove")]; saveCart(); renderCart(); updateCartBadge(false);
       }); });
     }
     $("#checkoutTotals").innerHTML = totalsHTML(t);
+    renderCheckoutSummary(keys);
     syncDrawerFoot();
   }
+
+
+  /* ---------- cart persistence (this device only) ---------- */
+  var STORAGE_KEY = "azzam-caffe-cart-v1";
+  function saveCart(){
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({lang:lang, cart:cart, grindSel:grindSel}));
+    } catch (e) { /* private mode: cart simply lives for this visit */ }
+  }
+  function loadCart(){
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return 0;
+      var data = JSON.parse(raw), restored = 0;
+      if (data.lang === "en" || data.lang === "sk") lang = data.lang;
+      if (data.grindSel) Object.keys(data.grindSel).forEach(function(id){
+        if (BY_ID[id]) grindSel[id] = data.grindSel[id];
+      });
+      if (data.cart) Object.keys(data.cart).forEach(function(k){
+        var line = parseKey(k), qty = parseInt(data.cart[k], 10);
+        if (BY_ID[line.id] && BY_ID[line.id].kind !== "soon" && qty > 0){
+          cart[encodeKey(line.id, line.grind, line.opts)] = Math.min(99, qty);
+          restored += Math.min(99, qty);
+        }
+      });
+      return restored;
+    } catch (e) { return 0; }
+  }
+
+  /* ---------- sticky cart button (phones) ---------- */
+  function syncSticky(t){
+    var el = $("#stickyCart");
+    if (!el) return;
+    t = t || cartTotals();
+    var overlayOpen = drawer.classList.contains("open") || $("#productModal").classList.contains("open");
+    var show = t.count > 0 && !overlayOpen;
+    el.classList.toggle("show", show);
+    document.body.classList.toggle("has-sticky-cart", show && window.innerWidth <= 900);
+    $("#stickyCount").textContent = t.count;
+    $("#stickyTotal").textContent = money(t.total);
+    el.setAttribute("aria-label", STR[lang].viewCart + " — " + t.count + " — " + money(t.total));
+  }
+  window.addEventListener("resize", function(){ syncSticky(); });
+
+  /* ---------- product details modal ---------- */
+  function openProduct(id, opener){
+    var p = BY_ID[id];
+    if (!p) return;
+    modalId = id;
+    modalOpts = defaultOpts(p);
+    modalGrind = grindSel[id] || (id === "arabic" ? "cezve" : "whole");
+    modalQty = 1;
+    modalOpener = opener || null;
+    renderModal();
+    $("#productModal").classList.add("open");
+    $("#productModal").setAttribute("aria-hidden", "false");
+    $("#productScrim").classList.add("show");
+    document.body.classList.add("locked");
+    syncSticky();
+    $("#pmClose").focus();
+  }
+  function closeProduct(){
+    if (!$("#productModal").classList.contains("open")) return;
+    $("#productModal").classList.remove("open");
+    $("#productModal").setAttribute("aria-hidden", "true");
+    $("#productScrim").classList.remove("show");
+    if (!drawer.classList.contains("open")) document.body.classList.remove("locked");
+    modalId = null;
+    syncSticky();
+    if (modalOpener && modalOpener.focus) modalOpener.focus();
+  }
+  function renderModal(){
+    if (!modalId) return;
+    var modalEl = $("#productModal"), prevScroll = modalEl.scrollTop;
+    var active = document.activeElement, refocus = null;
+    if (active && modalEl.contains(active)){
+      if (active.getAttribute("data-opt-key"))
+        refocus = '[data-opt-key="' + active.getAttribute("data-opt-key") + '"][data-opt-value="' + active.getAttribute("data-opt-value") + '"]';
+      else if (active.getAttribute("data-modal-grind"))
+        refocus = '[data-modal-grind="' + active.getAttribute("data-modal-grind") + '"]';
+      else if (active.id === "pmInc" || active.id === "pmDec") refocus = "#" + active.id;
+    }
+    var s = STR[lang], p = BY_ID[modalId], d = DETAILS[modalId] || {allergens:[], detail:{en:"",sk:""}};
+    var unit = p.kind === "bag" ? "250 g" : (typeof p.unit === "object" ? p.unit[lang] : p.unit);
+    var badge = p.badge ? '<span class="p-badge">' + esc(p.badge[lang]) + "</span>" : "";
+    var facts = "<span>" + esc(unit) + "</span>";
+    if (p.kind === "bag") facts += "<span>" + esc(s.roastLabel) + " " + p.roast + "/5</span>";
+    if (p.id === "decaf" || hasCaffeine(p))
+      facts += "<span>" + esc(p.id === "decaf" ? s.decafNote : s.containsCaffeine) + "</span>";
+    var allergens = d.allergens.length
+      ? d.allergens.map(function(a){ return "<span>" + esc(s.allergenNames[a] || a) + "</span>"; }).join("")
+      : '<span class="none">' + esc(s.allergenNone) + "</span>";
+    var groups = "";
+    if (p.kind === "bag"){
+      groups += '<div class="opt-group"><p>' + esc(s.optLabels.grind) + '</p><div class="opt-pills">' +
+        ["whole","espresso","cezve"].map(function(g){
+          return '<button type="button" data-modal-grind="' + g + '" class="' + (g === modalGrind ? "on" : "") + '" aria-pressed="' + (g === modalGrind) + '">' + esc(s.grinds[g]) + "</button>";
+        }).join("") + "</div></div>";
+    }
+    groups += optionsFor(p).map(function(g){
+      return '<div class="opt-group"><p>' + esc(s.optLabels[g.key]) + '</p><div class="opt-pills">' +
+        g.choices.map(function(c){
+          var on = modalOpts[g.key] === c[0];
+          return '<button type="button" data-opt-key="' + g.key + '" data-opt-value="' + c[0] + '" class="' + (on ? "on" : "") + '" aria-pressed="' + on + '">' +
+            esc(s.optValues[c[0]]) + (c[1] ? "<small>+" + money(c[1]) + "</small>" : "") + "</button>";
+        }).join("") + "</div></div>";
+    }).join("");
+    var foot = p.kind === "soon"
+      ? '<div class="pm-foot"><a class="btn" href="mailto:hello@azzam.coffee?subject=' + encodeURIComponent("Notify me — AZZAM Cold Brew Concentrate") + '">' + esc(s.notifyMe) + "</a></div>"
+      : '<div class="pm-foot"><span class="qty" aria-label="' + esc(s.quantity) + '">' +
+        '<button type="button" id="pmDec" aria-label="−">−</button><span class="q-num" id="pmQty">' + modalQty + "</span>" +
+        '<button type="button" id="pmInc" aria-label="+">+</button></span>' +
+        '<button type="button" class="btn" id="pmAdd"><svg aria-hidden="true" style="width:16px;height:16px"><use href="#bag-icon"/></svg><span>' +
+        esc(s.addToCart) + " — " + money(unitPrice(p, modalOpts) * modalQty) + "</span></button></div>";
+    $("#productModalContent").innerHTML =
+      '<div class="pm-grid"><div class="pm-photo"><img src="' + p.img + '" alt="' + esc(p.name[lang]) + '"' +
+        (p.pos ? ' style="object-position:' + p.pos + '"' : "") + ">" + badge + "</div>" +
+      '<div class="pm-body"><span class="p-cat">' + esc(catLabelOf(p)) + "</span>" +
+        '<h3 id="pmTitle">' + esc(p.name[lang]) + "</h3>" +
+        '<p class="pm-notes">' + esc(p.notes[lang]) + "</p>" +
+        '<p class="pm-detail">' + esc(d.detail[lang]) + "</p>" +
+        '<div class="pm-facts">' + facts + "</div>" +
+        '<p class="pm-sec">' + esc(s.allergens) + '</p><div class="allergen-chips">' + allergens + "</div>" +
+        '<p class="allergen-note">' + esc(s.allergenNote) + "</p>" +
+        (groups ? '<p class="pm-sec">' + esc(s.customize) + "</p>" + groups : "") +
+      "</div></div>" + foot;
+    $$("[data-modal-grind]", $("#productModalContent")).forEach(function(b){
+      b.addEventListener("click", function(){
+        modalGrind = b.getAttribute("data-modal-grind");
+        grindSel[modalId] = modalGrind;
+        saveCart();
+        renderModal();
+      });
+    });
+    $$("[data-opt-key]", $("#productModalContent")).forEach(function(b){
+      b.addEventListener("click", function(){
+        modalOpts[b.getAttribute("data-opt-key")] = b.getAttribute("data-opt-value");
+        renderModal();
+      });
+    });
+    modalEl.scrollTop = prevScroll;
+    if (refocus){ var again = $(refocus, modalEl); if (again) again.focus({preventScroll:true}); }
+    var dec = $("#pmDec"), inc = $("#pmInc"), add = $("#pmAdd");
+    if (dec) dec.addEventListener("click", function(){ if (modalQty > 1){ modalQty--; renderModal(); } });
+    if (inc) inc.addEventListener("click", function(){ if (modalQty < 20){ modalQty++; renderModal(); } });
+    if (add) add.addEventListener("click", function(){
+      var grind = p.kind === "bag" ? modalGrind : "std";
+      addToCart(modalId, grind, add, modalOpts, modalQty);
+      closeProduct();
+    });
+  }
+  $("#pmClose").addEventListener("click", closeProduct);
+  $("#productScrim").addEventListener("click", closeProduct);
 
   /* ---------- drawer + checkout flow ---------- */
   var drawer = $("#drawer"), scrim = $("#scrim");
@@ -1404,6 +2109,7 @@ footer a:hover{color:var(--paper);padding-left:6px}
     $("#viewCheckout").classList.toggle("active", n === 2);
     $("#viewDone").classList.toggle("active", n === 3);
     $("#drawerBody").scrollTop = 0;
+    if (n === 2) renderPickup();
     syncDrawerFoot();
   }
   function syncDrawerFoot(){
@@ -1429,6 +2135,7 @@ footer a:hover{color:var(--paper);padding-left:6px}
     drawer.classList.add("open"); scrim.classList.add("show");
     drawer.setAttribute("aria-hidden","false");
     document.body.classList.add("locked");
+    syncSticky();
     $("#drawerClose").focus();
   }
   function closeDrawer(){
@@ -1436,11 +2143,16 @@ footer a:hover{color:var(--paper);padding-left:6px}
     drawer.setAttribute("aria-hidden","true");
     document.body.classList.remove("locked");
     if (drawerStep === 3) setStep(1);
+    syncSticky();
   }
   $("#cartBtn").addEventListener("click", openDrawer);
+  $("#stickyCart").addEventListener("click", openDrawer);
   $("#drawerClose").addEventListener("click", closeDrawer);
   scrim.addEventListener("click", closeDrawer);
-  document.addEventListener("keydown", function(e){ if (e.key === "Escape") closeDrawer(); });
+  document.addEventListener("keydown", function(e){
+    if (e.key !== "Escape") return;
+    if ($("#productModal").classList.contains("open")) closeProduct(); else closeDrawer();
+  });
   $("#drawerBack").addEventListener("click", function(){
     if (drawerStep === 2) setStep(1); else closeDrawer();
   });
@@ -1448,6 +2160,56 @@ footer a:hover{color:var(--paper);padding-left:6px}
     if (drawerStep === 1){ if (cartTotals().count) setStep(2); }
     else if (drawerStep === 2){ submitOrder(); }
     else { closeDrawer(); location.hash = "#/shop"; }
+  });
+
+
+  /* ---------- pickup time ---------- */
+  function fmtTime(d){
+    return ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2);
+  }
+  function pickupDateFor(mode){
+    var now = new Date();
+    if (mode === "30") return new Date(now.getTime() + 30 * 60000);
+    if (mode === "60") return new Date(now.getTime() + 60 * 60000);
+    if (mode === "custom"){
+      var v = $("#fPickupTime").value;
+      if (!v) return null;
+      var parts = v.split(":");
+      var d = new Date(now.getFullYear(), now.getMonth(), now.getDate(), parseInt(parts[0],10), parseInt(parts[1],10));
+      return d;
+    }
+    return new Date(now.getTime() + 15 * 60000); /* as soon as possible */
+  }
+  function pickupLabel(){
+    var s = STR[lang], d = pickupDateFor(pickupMode);
+    if (!d) return s.pickupCustom;
+    return (pickupMode === "custom" ? s.pickupAt : s.pickupReady).replace("{time}", fmtTime(d));
+  }
+  function renderPickup(){
+    if (tableNo){ $("#pickupTimeWrap").hidden = true; $("#pickupCustomField").hidden = true; return; }
+    $$("#pickupChoices .choice").forEach(function(x){
+      x.classList.toggle("on", x.getAttribute("data-pickup") === pickupMode);
+    });
+    $("#pickupCustomField").hidden = pickupMode !== "custom";
+    ["asap","30","60"].forEach(function(mode){
+      var el = document.querySelector('[data-pickup-sub="' + mode + '"]');
+      if (el) el.textContent = STR[lang].pickupReady.replace("{time}", fmtTime(pickupDateFor(mode)));
+    });
+    var timeInput = $("#fPickupTime");
+    if (timeInput) timeInput.min = fmtTime(new Date(Date.now() + 10 * 60000));
+  }
+  function pickupValid(){
+    if (pickupMode !== "custom") return true;
+    var d = pickupDateFor("custom");
+    return !!d && d.getTime() >= Date.now() + 10 * 60000;
+  }
+  $$("#pickupChoices .choice").forEach(function(b){
+    b.addEventListener("click", function(){
+      pickupMode = b.getAttribute("data-pickup");
+      $("#fPickupTime").classList.remove("err");
+      renderPickup();
+      if (pickupMode === "custom") $("#fPickupTime").focus();
+    });
   });
 
   /* payment choices: card via Comgate (hosted page) or cash at pickup */
@@ -1491,10 +2253,16 @@ footer a:hover{color:var(--paper);padding-left:6px}
       lang: lang,
       name: $("#fName").value.trim(),
       email: $("#fEmail").value.trim(),
+      phone: $("#fPhone").value.trim(),
+      table: tableNo,
+      pickup: tableNo ? null : pickupLabel(),
+      pickupMode: tableNo ? "table" : pickupMode,
       note: $("#fNote").value.trim(),
       items: Object.keys(cart).map(function(k){
-        var parts = k.split("|"), p = BY_ID[parts[0]];
-        return {id: p.id, name: p.name[lang], grind: parts[1], qty: cart[k], unitPrice: p.price};
+        var line = parseKey(k), p = BY_ID[line.id];
+        return {id: p.id, name: p.name[lang], grind: line.grind, options: line.opts,
+                variant: variantLabels(p, line.grind, line.opts).join(", "),
+                qty: cart[k], unitPrice: unitPrice(p, line.opts)};
       }),
       total: t.total
     };
@@ -1517,9 +2285,24 @@ footer a:hover{color:var(--paper);padding-left:6px}
   }
   function submitOrder(){
     var ok = true;
-    ok = markErr("#fName", $("#fName").value.trim().length < 2) && ok;
-    ok = markErr("#fEmail", !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test($("#fEmail").value.trim())) && ok;
-    if (!ok){ toast(STR[lang].errToast); return; }
+    /* at a table the guest is already here: contact details are optional */
+    ok = markErr("#fName", !tableNo && $("#fName").value.trim().length < 2) && ok;
+    var email = $("#fEmail").value.trim();
+    ok = markErr("#fEmail", (email || !tableNo) && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) && ok;
+    var phone = $("#fPhone").value.trim(), digits = phone.replace(/\D/g, "");
+    ok = markErr("#fPhone", (phone || !tableNo) && (digits.length < 9 || digits.length > 15 || !/^\+?[0-9\s\-()]+$/.test(phone))) && ok;
+    var pickupBad = !tableNo && !pickupValid();
+    if (pickupMode === "custom") markErr("#fPickupTime", pickupBad);
+    if (pickupBad) ok = false;
+    if (!ok){
+      toast(pickupBad && pickupMode === "custom" ? STR[lang].pickupTooSoon : STR[lang].errToast);
+      var firstErr = $("#checkoutForm .err");
+      if (firstErr){
+        firstErr.scrollIntoView({behavior: reduced ? "auto" : "smooth", block: "center"});
+        firstErr.focus({preventScroll: true});
+      }
+      return;
+    }
 
     if (payMethod === "comgate"){
       if (!PAYMENT.createPaymentEndpoint){
@@ -1539,39 +2322,284 @@ footer a:hover{color:var(--paper);padding-left:6px}
 
     var t = cartTotals();
     lastOrder = {
+      id: "o" + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36),
       no: "AZ-" + Math.floor(1000 + Math.random() * 9000),
-      name: $("#fName").value.trim().split(" ")[0],
+      ts: Date.now(), status: "new", lang: lang,
+      table: tableNo,
+      name: $("#fName").value.trim(),
       email: $("#fEmail").value.trim(),
+      phone: $("#fPhone").value.trim(),
+      note: $("#fNote").value.trim(),
+      pickup: tableNo ? null : pickupLabel(),
       items: Object.keys(cart).map(function(k){
-        var parts = k.split("|");
-        return {name: BY_ID[parts[0]].name[lang], grind: parts[1], qty: cart[k], price: BY_ID[parts[0]].price};
+        var line = parseKey(k), p = BY_ID[line.id];
+        return {name: p.name[lang], variant: variantLabels(p, line.grind, line.opts).join(", "),
+                qty: cart[k], price: unitPrice(p, line.opts)};
       }),
       subtotal: t.subtotal, delivery: t.delivery, total: t.total,
       deliveryMethod: deliveryMethod, payMethod: payMethod
     };
+    recordOrder(lastOrder);
 
     setTimeout(function(){
-      cart = {}; updateCartBadge(false);
+      cart = {}; saveCart(); updateCartBadge(false);
       renderSuccess(); renderCart();
       setStep(3);
     }, reduced ? 60 : 1300);
   }
+  function orderMessage(o){
+    var s = STR[lang];
+    var lines = ["AZZAM — " + s.orderLabel + " " + o.no,
+      o.table ? s.tableWord + " " + o.table : s.pickupWord + (o.pickup ? " — " + o.pickup : "")];
+    o.items.forEach(function(it){
+      lines.push(it.qty + " × " + it.name + (it.variant ? " (" + it.variant + ")" : "") + " — " + money(it.price * it.qty));
+    });
+    if (o.note) lines.push(s.noteWord + ": " + o.note);
+    if (o.name) lines.push(o.name);
+    if (o.phone) lines.push(o.phone);
+    lines.push(s.total + ": " + money(o.total) + " (" +
+      (o.payMethod === "comgate" ? s.payCardWord : s.payCashWord) + ")");
+    return lines.join("\n");
+  }
   function renderSuccess(){
     if (!lastOrder) return;
     var s = STR[lang], o = lastOrder;
-    $("#doneText").textContent = s.donePickup
-      .replace("{name}", o.name).replace("{email}", o.email);
+    var firstName = (o.name || "").split(" ")[0];
+    $("#doneText").textContent = o.table
+      ? (ORDERS.endpoint ? s.doneTableLive : s.doneTable).replace("{name}", firstName ? ", " + firstName : "").replace("{n}", o.table)
+      : s.donePickup
+          .replace("{name}", firstName).replace("{email}", o.email)
+          .replace("{pickup}", o.pickup || "").replace("{phone}", o.phone || "");
     $("#orderNo").textContent = s.orderLabel + " " + o.no;
-    var payLabel = o.payMethod === "comgate" ? s.paidCard : s.payCod;
+    var payLabel = o.payMethod === "comgate" ? s.paidCard : (o.table ? s.coCodTable : s.payCod);
     var rows = o.items.map(function(it){
-      return "<div><span>" + it.qty + " × " + esc(it.name) + (it.grind !== "std" ? ", " + esc(s.grinds[it.grind]) : "") + "</span><span>" + money(it.price * it.qty) + "</span></div>";
+      return "<div><span>" + it.qty + " × " + esc(it.name) + (it.variant ? " (" + esc(it.variant) + ")" : "") + "</span><span>" + money(it.price * it.qty) + "</span></div>";
     }).join("");
-    rows += "<div><span>" + esc(s.delivery) + "</span><span>" + esc(s.pickupFree) + "</span></div>";
+    if (o.table) rows += "<div><span>" + esc(s.tableSummary) + "</span><span>" + o.table + "</span></div>";
+    if (o.pickup) rows += "<div><span>" + esc(s.pickupSummary) + "</span><span>" + esc(o.pickup) + "</span></div>";
+    if (o.phone) rows += "<div><span>" + esc(s.phoneSummary) + "</span><span>" + esc(o.phone) + "</span></div>";
+    rows += "<div><span>" + esc(o.table ? s.deliveryTable : s.delivery) + "</span><span>" + esc(o.table ? s.tableFree : s.pickupFree) + "</span></div>";
     rows += "<div><span>" + esc(s.coPayment) + "</span><span>" + esc(payLabel) + "</span></div>";
     rows += '<div class="grand"><span>' + esc(s.total) + "</span><span>" + money(o.total) + "</span></div>";
     $("#receipt").innerHTML = rows;
+    /* until the order endpoint is connected, one tap sends the order to
+       the shop by WhatsApp (if a number is set) or email */
+    var wrap = $("#sendWrap"), link = $("#sendToShop");
+    if (ORDERS.endpoint){ wrap.hidden = true; return; }
+    wrap.hidden = false;
+    var msg = orderMessage(o);
+    if (ORDERS.whatsapp){
+      link.href = "https://wa.me/" + ORDERS.whatsapp.replace(/\D/g, "") + "?text=" + encodeURIComponent(msg);
+      $("#sendToShopLabel").textContent = s.sendWhatsApp;
+    } else {
+      link.href = "mailto:" + ORDERS.email + "?subject=" +
+        encodeURIComponent("AZZAM " + s.orderLabel + " " + o.no + (o.table ? " — " + s.tableWord + " " + o.table : "")) +
+        "&body=" + encodeURIComponent(msg);
+      $("#sendToShopLabel").textContent = s.sendToShop;
+    }
+    $("#sendHint").textContent = s.sendHint;
   }
 
+  /* ---------- orders store + staff board ---------- */
+  var ORDERS_KEY = "azzam-caffe-orders-v1";
+  var orderFilter = "active", soundOn = true, knownOrderIds = null, lastOrderFetch = 0;
+  function loadOrders(){
+    try {
+      var list = JSON.parse(localStorage.getItem(ORDERS_KEY) || "[]");
+      return Array.isArray(list) ? list : [];
+    } catch (e) { return []; }
+  }
+  function saveOrders(list){
+    try { localStorage.setItem(ORDERS_KEY, JSON.stringify(list.slice(0, 200))); } catch (e) {}
+  }
+  function recordOrder(order){
+    var list = loadOrders();
+    list.unshift(order);
+    saveOrders(list);
+    if (ORDERS.endpoint){
+      fetch(ORDERS.endpoint, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(order)}).catch(function(){});
+    }
+  }
+  function setOrderStatus(id, status){
+    var list = loadOrders();
+    list.forEach(function(o){ if (o.id === id) o.status = status; });
+    saveOrders(list);
+    if (ORDERS.endpoint){
+      fetch(ORDERS.endpoint + "/status", {method:"POST", headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({id:id, status:status})}).catch(function(){});
+    }
+    renderOrders();
+  }
+  function fetchRemoteOrders(){
+    if (!ORDERS.endpoint || Date.now() - lastOrderFetch < 8000) return;
+    lastOrderFetch = Date.now();
+    fetch(ORDERS.endpoint).then(function(r){ return r.json(); }).then(function(data){
+      var remote = (data && data.orders) || [];
+      if (!Array.isArray(remote)) return;
+      var byId = {};
+      loadOrders().forEach(function(o){ byId[o.id] = o; });
+      remote.forEach(function(o){ if (o && o.id) byId[o.id] = o; });
+      var merged = Object.keys(byId).map(function(k){ return byId[k]; })
+        .sort(function(a,b){ return b.ts - a.ts; });
+      saveOrders(merged);
+      renderOrders();
+    }).catch(function(){});
+  }
+  function chime(){
+    if (!soundOn) return;
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      var ctx = chime.ctx || (chime.ctx = new AC());
+      if (ctx.state === "suspended") ctx.resume();
+      [880, 1174.66].forEach(function(freq, i){
+        var osc = ctx.createOscillator(), gain = ctx.createGain();
+        osc.type = "sine"; osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.0001, ctx.currentTime + i * 0.18);
+        gain.gain.exponentialRampToValueAtTime(0.16, ctx.currentTime + i * 0.18 + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + i * 0.18 + 0.55);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + i * 0.18);
+        osc.stop(ctx.currentTime + i * 0.18 + 0.6);
+      });
+    } catch (e) {}
+  }
+  function timeAgo(ts){
+    var s = STR[lang], mins = Math.floor((Date.now() - ts) / 60000);
+    if (mins < 1) return s.justNow;
+    if (mins < 60) return s.minAgo.replace("{n}", mins);
+    return s.hourAgo.replace("{n}", Math.floor(mins / 60));
+  }
+  function statusLabel(st){
+    var s = STR[lang];
+    return {new:s.statusNew, preparing:s.statusPreparing, ready:s.statusReady,
+            done:s.statusDone, cancelled:s.statusCancelled}[st] || st;
+  }
+  function renderOrders(){
+    var board = $("#ordersBoard");
+    if (!board) return;
+    var s = STR[lang], list = loadOrders();
+    /* chime when a genuinely new order lands while the board is open */
+    var ids = {};
+    list.forEach(function(o){ ids[o.id] = true; });
+    if (knownOrderIds && route === "orders"){
+      var fresh = list.some(function(o){ return !knownOrderIds[o.id] && o.status === "new"; });
+      if (fresh) chime();
+    }
+    knownOrderIds = ids;
+    var counts = {new:0, preparing:0, ready:0};
+    list.forEach(function(o){ if (counts[o.status] != null) counts[o.status]++; });
+    $("#ordersStats").innerHTML =
+      '<span class="stat-pill s-new"><i class="dot"></i>' + esc(s.statNew) + "<b>" + counts.new + "</b></span>" +
+      '<span class="stat-pill s-preparing"><i class="dot"></i>' + esc(s.statPreparing) + "<b>" + counts.preparing + "</b></span>" +
+      '<span class="stat-pill s-ready"><i class="dot"></i>' + esc(s.statReady) + "<b>" + counts.ready + "</b></span>";
+    $("#ordersLiveLabel").textContent = ORDERS.endpoint ? s.ordersLiveConnected : s.ordersLiveDevice;
+    $("#ordersFilters").innerHTML = [["active",s.filterActive],["done",s.filterDone],["all",s.filterAll]].map(function(f){
+      return '<button type="button" role="tab" data-ofilter="' + f[0] + '" aria-selected="' + (f[0] === orderFilter) + '">' + esc(f[1]) + "</button>";
+    }).join("");
+    $$("#ordersFilters button").forEach(function(b){
+      b.addEventListener("click", function(){ orderFilter = b.getAttribute("data-ofilter"); renderOrders(); });
+    });
+    var soundBtn = $("#ordersSound");
+    soundBtn.textContent = soundOn ? s.soundOn : s.soundOff;
+    soundBtn.classList.toggle("on", soundOn);
+    $("#ordersClear").textContent = s.clearDone;
+    $("#ordersHint").textContent = ORDERS.endpoint ? s.ordersHintLive : s.ordersHintDevice;
+    var shown = list.filter(function(o){
+      if (orderFilter === "active") return o.status === "new" || o.status === "preparing" || o.status === "ready";
+      if (orderFilter === "done") return o.status === "done" || o.status === "cancelled";
+      return true;
+    });
+    if (!shown.length){
+      board.innerHTML = '<div class="orders-empty"><h3>' + esc(s.ordersEmptyT) + "</h3><p>" +
+        esc(list.length ? s.ordersEmptyActive : s.ordersEmpty) + "</p></div>";
+      return;
+    }
+    board.innerHTML = '<div class="order-grid">' + shown.map(function(o){
+      var where = o.table ? s.tableWord + " " + o.table : s.pickupWord;
+      var items = (o.items || []).map(function(it){
+        return '<li><span class="oi-name">' + it.qty + " × " + esc(it.name) +
+          (it.variant ? '<span class="oi-var">' + esc(it.variant) + "</span>" : "") +
+          '</span><span class="oi-price">' + money(it.price * it.qty) + "</span></li>";
+      }).join("");
+      var meta = "";
+      if (o.pickup && !o.table) meta += "<span>" + esc(s.pickupSummary) + ": " + esc(o.pickup) + "</span>";
+      if (o.name) meta += "<span>" + esc(o.name) + "</span>";
+      if (o.phone) meta += '<span><a href="tel:' + esc(o.phone.replace(/[^+0-9]/g, "")) + '">' + esc(o.phone) + "</a></span>";
+      meta += "<span>" + esc(o.payMethod === "comgate" ? s.payCardWord : s.payCashWord) + "</span>";
+      var next = {new:["preparing", s.actStart], preparing:["ready", s.actReady],
+                  ready:["done", o.table ? s.actDoneTable : s.actDonePickup]}[o.status];
+      var btns = next
+        ? '<div class="oc-btns"><button type="button" class="btn" data-advance="' + esc(o.id) + '" data-to="' + next[0] + '">' + esc(next[1]) + '</button></div>' +
+          '<button type="button" class="oc-cancel" data-advance="' + esc(o.id) + '" data-to="cancelled">' + esc(s.actCancel) + "</button>"
+        : "";
+      return '<article class="order-card is-' + esc(o.status) + '">' +
+        '<div class="oc-top"><span class="oc-no">' + esc(o.no || "") + '</span><span class="oc-ago">' + esc(timeAgo(o.ts)) + "</span></div>" +
+        '<div class="oc-top"><span class="oc-where">' + esc(where) + '</span>' +
+        '<span class="status-pill st-' + esc(o.status) + '">' + esc(statusLabel(o.status)) + "</span></div>" +
+        '<ul class="oc-items">' + items + "</ul>" +
+        (o.note ? '<p class="oc-note">' + esc(s.noteWord) + ": " + esc(o.note) + "</p>" : "") +
+        '<div class="oc-meta">' + meta + "</div>" +
+        '<div class="oc-foot"><div class="oc-total"><span>' + esc(s.total) + "</span><b>" + money(o.total || 0) + "</b></div>" + btns + "</div>" +
+        "</article>";
+    }).join("") + "</div>";
+    $$("[data-advance]", board).forEach(function(b){
+      b.addEventListener("click", function(){ setOrderStatus(b.getAttribute("data-advance"), b.getAttribute("data-to")); });
+    });
+  }
+  $("#ordersSound").addEventListener("click", function(){
+    soundOn = !soundOn;
+    if (soundOn) chime();
+    renderOrders();
+  });
+  $("#ordersClear").addEventListener("click", function(){
+    saveOrders(loadOrders().filter(function(o){ return o.status !== "done" && o.status !== "cancelled"; }));
+    renderOrders();
+  });
+  window.addEventListener("storage", function(e){
+    if (e.key === ORDERS_KEY && route === "orders") renderOrders();
+  });
+
+  /* ---------- table QR sheet ---------- */
+  function qrSVG(n){
+    var raw = atob(TABLE_QR[n]), bits = "", i, r, c;
+    for (i = 0; i < raw.length; i++){
+      var b = raw.charCodeAt(i).toString(2);
+      bits += ("00000000" + b).slice(-8);
+    }
+    var d = "";
+    for (r = 0; r < 33; r++){
+      var run = -1;
+      for (c = 0; c <= 33; c++){
+        var on = c < 33 && bits.charAt(r * 33 + c) === "1";
+        if (on && run < 0) run = c;
+        if (!on && run >= 0){
+          d += "M" + run + " " + r + "h" + (c - run) + "v1h" + (run - c) + "z";
+          run = -1;
+        }
+      }
+    }
+    return '<svg viewBox="-4 -4 41 41" role="img" aria-label="QR — Table ' + n + '">' +
+      '<rect x="-4" y="-4" width="41" height="41" fill="#ffffff"/>' +
+      '<path d="' + d + '" fill="#3b2314"/></svg>';
+  }
+  function renderTables(){
+    var grid = $("#tablesGrid");
+    if (!grid || grid.dataset.done) return;
+    grid.dataset.done = "1";
+    var html = "";
+    for (var n = 1; n <= ORDERS.tables; n++){
+      html += '<div class="table-card">' +
+        '<svg class="mark" aria-hidden="true"><use href="#ring-mark"/></svg>' +
+        '<div class="tc-brand">AZZAM</div><div class="tc-sub">Coffee, Bratislava</div>' +
+        '<div class="tc-qr">' + qrSVG(n) + "</div>" +
+        '<div class="tc-table">TABLE ' + n + " · STÔL " + n + "</div>" +
+        '<p class="tc-scan">Scan to order — we bring it to your table</p>' +
+        '<p class="tc-scan-sk">Naskenujte a objednajte — prinesieme vám to k stolu</p>' +
+        '<p class="tc-url">ahdazzam.github.io/azzam-caffe</p></div>';
+    }
+    grid.innerHTML = html;
+  }
   /* ---------- hero / marquee / calc ---------- */
   function renderHeroTitle(){
     var s = STR[lang];
@@ -1623,7 +2651,10 @@ footer a:hover{color:var(--paper);padding-left:6px}
     });
     document.title = s.titles[route];
     renderHeroTitle(); renderMarquee(); renderBest(); renderDesserts(); renderFilters(); renderShop();
-    renderCalc(); renderCart(); renderSuccess(); renderPayPanel();
+    renderCalc(); renderCart(); renderSuccess(); renderPayPanel(); renderPickup();
+    renderTableMode(); renderTables(); renderOrders();
+    if (modalId) renderModal();
+    syncSticky();
     bindStaticAdd();
   }
   function bindStaticAdd(){
@@ -1640,6 +2671,7 @@ footer a:hover{color:var(--paper);padding-left:6px}
     b.addEventListener("click", function(){
       if (lang === b.getAttribute("data-lang")) return;
       lang = b.getAttribute("data-lang");
+      saveCart();
       var main = $("#main");
       main.classList.remove("lang-anim"); void main.offsetWidth; main.classList.add("lang-anim");
       applyLang();
@@ -1647,10 +2679,10 @@ footer a:hover{color:var(--paper);padding-left:6px}
   });
 
   /* ---------- routing with smooth page transition ---------- */
-  var ROUTES = ["home","shop","brew","story"];
+  var ROUTES = ["home","shop","brew","story","orders","tables"];
   var firstRoute = true;
   function parseRoute(){
-    var h = location.hash.replace(/^#\/?/, "").split("/")[0];
+    var h = location.hash.replace(/^#\/?/, "").split("/")[0].split("?")[0];
     return ROUTES.indexOf(h) >= 0 ? h : "home";
   }
   function activate(r){
@@ -1662,6 +2694,8 @@ footer a:hover{color:var(--paper);padding-left:6px}
     });
     $$("[data-nav]").forEach(function(a){ a.classList.toggle("active", a.getAttribute("data-nav") === r); });
     document.title = STR[lang].titles[r];
+    if (r === "orders"){ renderOrders(); fetchRemoteOrders(); }
+    if (r === "tables") renderTables();
     window.scrollTo({top:0, behavior:"auto"});
     observeReveals();
   }
@@ -1708,10 +2742,17 @@ footer a:hover{color:var(--paper);padding-left:6px}
   }, {passive:true});
 
   /* ---------- init ---------- */
+  var restoredCount = loadCart();
   applyLang();
   showRoute();
   updateCartBadge(false);
   onScroll();
+  if (restoredCount > 0) setTimeout(function(){ toast(STR[lang].cartRestored); }, 700);
+  setInterval(renderPickup, 60000);
+  /* keep the staff board fresh: remote orders + "x min ago" labels */
+  setInterval(function(){
+    if (route === "orders"){ fetchRemoteOrders(); renderOrders(); }
+  }, 15000);
 })();
 </script>
 </body>

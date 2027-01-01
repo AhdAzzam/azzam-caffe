@@ -3,7 +3,7 @@
 **Brand:** AZZAM Coffee, Bratislava
 **Idea:** Italian espresso discipline meets Arabic cardamom ritual.
 **Tagline in use:** "Espresso discipline with an Arabic soul."
-**Last updated:** 2027-01-01 (desserts section added — European café classics with an Arabic touch; Comgate payment chosen earlier the same day; identity unchanged)
+**Last updated:** 2027-01-01 (table QR ordering for 20 tables + staff orders board added; desserts section and Comgate payment earlier the same day; identity unchanged)
 **Source of truth:** the design tokens at the top of `index.html` (`:root`). If this file and the site ever disagree, the site tokens win and this file gets updated.
 
 This file lives in `assets/` so it is saved to GitHub together with every image and icon the brand uses.
@@ -129,7 +129,9 @@ The background is never static:
 - **Product card:** white card, full-bleed circle photo, brass category label, serif name, muted tasting notes, roast dots (brass = on), price + brown pill add button.
 - **Cart drawer:** pale ground panel sliding from the right, 3-step progress (Cart → Checkout → Done), brown-soft pickup box, round thumbnails, animated success ring.
 - **Payment (Comgate, chosen 2027-01-01):** two choice pills — "Card via Comgate" (Visa, Mastercard, Apple Pay) and "Cash at pickup". Choosing card opens a pay panel in the brand's own materials: `--card` surface, 1px `--line` border, 18px radius, Cormorant heading "Secure payment by Comgate", a small brass uppercase status pill ("Being activated" until the merchant account is approved, then "Secure redirect"), muted explanation, and a hairline-topped methods line (`Visa · Mastercard · Apple Pay`). No Comgate logo, badge or brand color is used — the provider is named in type only, in EN and SK. The customer pays on Comgate's hosted page, so card details never touch this site; the merchant secret stays on a server and only the endpoint URL (`PAYMENT.createPaymentEndpoint` in `index.html`) is set here when activation completes. Until then cash at pickup is preselected, trying to pay by card shakes the panel with a roasted-chestnut attention outline, and the banner/checkout copy says card payment is being activated.
-- **Announcement bar:** espresso-brown strip, warm-paper uppercase micro-type, brass highlight words: "Order ahead for **pickup at the shop** in Bratislava, roasted in small batches".
+- **Announcement bar:** espresso-brown strip, warm-paper uppercase micro-type, brass highlight words: "Order ahead for **pickup at the shop** in Bratislava, roasted in small batches". In table mode (arriving from a table QR code, `?table=N#/shop`) the same strip reads "You are at **Table N** — order here and we will bring it to you" with a small outlined "✕ Leave table" pill; the shop heading, cart and checkout switch to table wording (no pickup-time picker, contact fields optional, "Cash at the table").
+- **Table QR cards (20 tables):** the print identity of the café table. Each card: ring-stain mark, `AZZAM` in letterspaced Cormorant, `COFFEE, BRATISLAVA` descriptor, the QR code itself in espresso brown `#3b2314` on white (never pure black, never recolored — brown on white scans reliably), `TABLE N · STÔL N` in Cormorant Bold, then the bilingual scan line ("Scan to order — we bring it to your table" / "Naskenujte a objednajte — prinesieme vám to k stolu") and the site address in small muted type. Card ground is `--card` warm white inside a dashed cut line. Two forms, identical artwork: `assets/table-qr-codes.pdf` (5 A4 pages, 4 cards per page — the file to print) and the `#/tables` page on the site (same cards, print-clean, PDF download). Codes encode `https://ahdazzam.github.io/azzam-caffe/?table=N#/shop`; if the address changes, regenerate both. On the printed card the ring is drawn as a variable-width arc (thick at the bottom, gap near the top, brass droplet) approximating the master mark.
+- **Orders board (`#/orders`, staff):** same materials as the shop — `--card` order cards, 26px radius, Cormorant for the table/pickup headline and totals. Status pills: New = roasted chestnut `--wine`, Preparing = brass, Ready = espresso brown, Done = `--mist` with brown text, Cancelled = outline only. New orders carry a chestnut border; finished ones fade to 62%. Counters are stat pills with a status dot. No new colors, no provider branding.
 - **Icons:** thin-line (1.9 stroke) outline icons only — shopping bag, chevron (`assets/asset-02.svg`); the ring-stain logo mark is the one solid-fill exception. No emoji as icons, no sparkle glyphs; → is the only decorative glyph.
 
 ## 8. Voice & language
@@ -180,6 +182,8 @@ The background is never static:
 | `asset-33.svg` | `dessert-maamoul.jpg` | Date ma'amoul |
 
 Master naming: lowercase, hyphenated, prefixed by category (`bag-`, `drink-`, `dessert-`, `juice-`, `soda-`); plain-backdrop products also keep a `-sq` square master and the portrait original (`bag-*.jpg`, `soda-*.jpg`, `soon-coldbrew.jpg`). A new photo gets the next free `asset-NN.svg` number, added to this table and pushed to GitHub with the page change. `VISUAL-IDENTITY.md` is this file.
+
+One deliberate exception to the numbered naming: `assets/table-qr-codes.pdf`, the printable sheet of the 20 table QR cards (see §7), linked by that descriptive name from the `#/tables` page so it is recognisable in a downloads folder. It must be pushed to GitHub together with `index.html` or the download 404s on Pages. The file is plain ASCII — uncompressed vector drawing with standard Type1 fonts (Times-Bold for the serif, Helvetica for the sans), Slovak diacritics as WinAnsi octal escapes — so it pushes through the GitHub connector like the text files; a binary/compressed PDF cannot. Keep it ASCII when regenerating.
 
 ## 10. Do / don't
 
