@@ -28,6 +28,7 @@
   --shadow-sm:0 10px 28px -14px rgba(59,35,20,.3);
 }
 *{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none !important}
 html{scroll-behavior:smooth;scroll-padding-top:118px;overflow-x:clip}
 body{background:var(--ground);color:var(--ink);font-family:var(--sans);font-size:16.5px;line-height:1.65;-webkit-font-smoothing:antialiased;overflow-x:clip}
 body.locked{overflow:hidden}
@@ -536,6 +537,16 @@ footer a:hover{color:var(--paper);padding-left:6px}
 .orders-empty h3{font-size:32px;margin-bottom:8px}
 .orders-empty p{color:var(--muted);max-width:44ch;margin:0 auto}
 .orders-hint{margin-top:34px;text-align:center;color:var(--faint);font-size:13.5px;max-width:62ch;margin-left:auto;margin-right:auto}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.staff-panel{display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:space-between;background:var(--brown-soft);border-radius:22px;padding:20px 24px;margin-bottom:30px}
+.staff-panel b{font-family:var(--serif);font-size:23px;color:var(--brown);display:block;line-height:1.15}
+.staff-panel p{font-size:13.5px;color:#5d4128;margin-top:3px;max-width:46ch}
+.staff-key-form{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+.staff-key-form input{appearance:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:12px 20px;font-family:var(--sans);font-size:15px;color:var(--ink);width:min(280px,72vw);transition:border-color .3s,box-shadow .3s}
+.staff-key-form input:focus{outline:none;border-color:var(--brass);box-shadow:0 0 0 4px rgba(201,164,92,.18)}
+.staff-key-form .small-btn{background:var(--card)}
+.send-wrap .btn + .btn{margin-top:12px}
+.send-wrap .btn[disabled]{opacity:.65;pointer-events:none}
 .tables-actions{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-bottom:48px}
 .tables-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
 .table-card{border:1.5px dashed var(--mist);border-radius:26px;background:var(--card);padding:26px 20px 22px;text-align:center}
@@ -560,7 +571,7 @@ footer a:hover{color:var(--paper);padding-left:6px}
 }
 @media print{
   body{background:#fff;padding:0}
-  .bg-motion,.announce,header,footer,.bottom-nav,.sticky-cart,.scrim,.drawer,.modal-scrim,.product-modal,.toast,.tables-actions,.orders-tools,.oc-btns,.oc-cancel,.orders-hint{display:none !important}
+  .bg-motion,.announce,header,footer,.bottom-nav,.sticky-cart,.scrim,.drawer,.modal-scrim,.product-modal,.toast,.tables-actions,.orders-tools,.staff-panel,.oc-btns,.oc-cancel,.orders-hint{display:none !important}
   .page{display:none !important}
   .page.active{display:block !important;animation:none}
   section{padding:0}
@@ -957,6 +968,18 @@ footer a:hover{color:var(--paper);padding-left:6px}
   </div>
   <section style="padding-top:56px">
     <div class="wrap">
+      <div class="staff-panel" id="staffPanel" hidden>
+        <div>
+          <b data-i18n="staffAccess">Staff access</b>
+          <p id="staffKeyStatus"></p>
+        </div>
+        <form class="staff-key-form" id="staffKeyForm">
+          <label class="sr-only" for="staffKeyInput" data-i18n="staffKeyLabel">Staff key</label>
+          <input id="staffKeyInput" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false">
+          <button type="submit" class="small-btn" id="staffKeySave"></button>
+          <button type="button" class="small-btn" id="staffKeyClear" hidden></button>
+        </form>
+      </div>
       <div class="orders-tools">
         <div class="orders-stats" id="ordersStats"></div>
         <div class="orders-actions">
@@ -1115,6 +1138,7 @@ footer a:hover{color:var(--paper);padding-left:6px}
         <span class="order-no" id="orderNo">AZ-0000</span>
         <div class="receipt" id="receipt"></div>
         <div class="send-wrap" id="sendWrap" hidden>
+          <button type="button" class="btn btn-brass" id="retrySend" hidden><span id="retrySendLabel">Try sending again</span><span class="arr" aria-hidden="true">→</span></button>
           <a class="btn btn-brass" id="sendToShop" href="#" target="_blank" rel="noopener"><span id="sendToShopLabel">Send the order to the shop</span><span class="arr" aria-hidden="true">→</span></a>
           <p class="send-hint" id="sendHint"></p>
         </div>
@@ -1157,10 +1181,14 @@ footer a:hover{color:var(--paper);padding-left:6px}
   /* Comgate card payment.
      The customer pays on Comgate's hosted page, so card details never touch
      this site. Creating a Comgate payment needs the merchant secret, which
-     must stay on a server — never put it in this page. Once the Comgate
-     merchant account is approved, set createPaymentEndpoint to the server
-     endpoint that creates the payment; it receives the order as JSON and
-     must answer with {"redirectUrl":"https://…"} pointing at Comgate.
+     must stay on a server — never put it in this page. The orders Worker in
+     assets/orders-server/ already reserves POST /payments/comgate for this
+     (it answers 501 until implemented). Once the Comgate merchant account
+     is approved and that route is implemented, set createPaymentEndpoint
+     to "https://azzam-orders.<subdomain>.workers.dev/payments/comgate";
+     it receives the order as JSON and must answer with
+     {"redirectUrl":"https://…"} pointing at Comgate, and the order only
+     reaches the staff board after the Worker's webhook verifies payment.
      Until then the endpoint stays empty and card payment shows as being
      activated, with cash at pickup as the available option. */
   var PAYMENT = { provider:"Comgate", createPaymentEndpoint:"", currency:"EUR" };
@@ -1175,11 +1203,15 @@ footer a:hover{color:var(--paper);padding-left:6px}
      Orders: with endpoint empty, an order is kept on the device that placed
      it (so the #/orders board shows it there) and the confirmation offers
      to send it to the shop by WhatsApp (set whatsapp to the shop number in
-     international format, digits only) or email. To receive every order on
-     the shop's screen automatically, point endpoint at the same small
-     server that will create Comgate payments: it receives each order as
-     JSON (POST), answers GET with {"orders":[...]}, and accepts status
-     changes as POST {"id":...,"status":...} to endpoint + "/status". */
+     international format, digits only) or email. The orders server is
+     ready in assets/orders-server/ (Cloudflare Worker + D1, deploy steps in
+     its README): once deployed, set endpoint to
+     "https://azzam-orders.<subdomain>.workers.dev/orders" and every order
+     reaches the shop's #/orders board automatically. The board then asks
+     for the staff key (kept in sessionStorage only, sent as a Bearer
+     token); guests never need it. If sending ever fails, the confirmation
+     offers a retry plus the WhatsApp/email fallback, so no order is lost.
+     Menu prices also live in the Worker's catalogue — keep both in sync. */
   var ORDERS = { endpoint:"", whatsapp:"", email:"hello@azzam.coffee", tables:20 };
   var TABLE_QR = {
     1:"/gafP8EXk1Bupwnrt19XNdut07LsFCxFB/qqqv4BUjgAvg/TPny0XJt74GmazB1l3ee6Egnf4L37nByRk5TBeU/M6tB62N7efptE33M+l7mcz+BsyQ3fSNvLForfOH1hOm2Ok/lA+QB2HkV/k+pq0FJT8euqQo/F1N7Gfus4qMEEDTic/rBTkQA=",
@@ -1274,9 +1306,12 @@ footer a:hover{color:var(--paper);padding-left:6px}
       coComgatePendingToast:"Card payment via Comgate is not active yet — please choose cash at pickup.",
       coPayNoteLive:"Card payments are processed securely by Comgate. Cash at pickup is also available.",
       coPayNotePending:"Preview checkout — orders are not sent yet. Card payment via Comgate is being activated.",
+      coPayNoteOrdersLive:"Your order goes straight to the shop. Card payment via Comgate is being activated — please pay cash for now.",
       payNow:"Pay via Comgate", processing:"Processing…", redirecting:"Redirecting to Comgate…", payError:"Payment could not be started. Please try again or choose cash at pickup.",
       doneTitle:"Order confirmed",
-      donePickup:"Thank you, {name}. Your order will be ready for pickup at the AZZAM shop in Bratislava — {pickup}. We will call {phone} if anything changes, and a confirmation is on its way to {email}.",
+      donePickup:"Thank you, {name}. Your order will be ready for pickup at the AZZAM shop in Bratislava — {pickup}. We will call {phone} if anything changes.",
+      donePickupLive:"Thank you, {name}. We have your order — it will be ready for pickup at the AZZAM shop in Bratislava, {pickup}. We will call {phone} if anything changes.",
+      donePickupPending:"Thank you, {name}. One last tap below sends your order to the shop — pickup {pickup}, and we will call {phone} if anything changes.",
       orderLabel:"Order", paidCard:"Paid via Comgate", payCod:"Cash at pickup", payPickup:"Cash at pickup",
       addedToast:"added to your cart",
       errToast:"Please check the highlighted fields.",
@@ -1310,9 +1345,20 @@ footer a:hover{color:var(--paper);padding-left:6px}
       doneTableLive:"Thank you{name}. Your order is on its way to Table {n} — sit back, we will bring everything over.",
       sendToShop:"Send the order to the shop", sendWhatsApp:"Send via WhatsApp",
       sendHint:"One tap sends this order to the shop so we can start preparing it.",
+      retrySend:"Try sending again", sendingOrder:"Sending your order…",
+      orderSent:"Order sent to the shop",
+      orderSendFailed:"The order could not be sent — try again, or send it below.",
+      sendHintFailed:"Sending did not go through. Try again, or send the order to the shop in one tap:",
+      staffAccess:"Staff access", staffKeyLabel:"Staff key",
+      staffKeyPlaceholder:"Enter the staff key",
+      staffKeySave:"Save key", staffKeyClear:"Lock board",
+      staffKeyMissing:"Enter the staff key to receive orders from every table on this screen. It stays in this tab only.",
+      staffKeySaved:"Staff key saved for this tab — orders arrive automatically.",
+      staffKeyRejected:"That key was not accepted. Check it and save again.",
       ordersTitle:"Orders",
       ordersNote:"Table and pickup orders, newest first. Move each order along as you prepare it.",
       ordersLiveConnected:"Live", ordersLiveDevice:"This device",
+      ordersLiveKey:"Staff key needed", ordersLiveOffline:"Offline — retrying",
       statNew:"New", statPreparing:"Preparing", statReady:"Ready",
       filterActive:"Active", filterDone:"Finished", filterAll:"All",
       soundOn:"Sound on", soundOff:"Sound off", clearDone:"Clear finished",
@@ -1320,9 +1366,14 @@ footer a:hover{color:var(--paper);padding-left:6px}
       actStart:"Start preparing", actReady:"Mark ready", actDoneTable:"Served", actDonePickup:"Picked up", actCancel:"Cancel order",
       ordersEmptyT:"No orders yet",
       ordersEmpty:"Orders placed on this device appear here. Once the order endpoint is connected, guest orders from every table arrive here automatically.",
+      ordersEmptyLive:"Guest orders from every table and pickup will appear here automatically, newest first.",
       ordersEmptyActive:"Nothing waiting. New orders will appear here the moment they arrive.",
       ordersHintDevice:"Showing orders placed on this device. To receive orders from guests' phones on this screen automatically, connect the order endpoint — see the README.",
       ordersHintLive:"Connected — orders from every table and pickup arrive here automatically.",
+      ordersHintKey:"The orders server is connected, but this screen needs the staff key above before it can read guest orders.",
+      ordersHintOffline:"Cannot reach the orders server right now — showing the last orders this screen received, retrying automatically.",
+      statusFailed:"That change could not be saved — check the connection and try again.",
+      clearFailed:"Finished orders could not be cleared on the server — try again.",
       pickupWord:"Pickup", tableWord:"Table", justNow:"just now", minAgo:"{n} min ago", hourAgo:"{n} h ago",
       noteWord:"Note", payCashWord:"Cash", payCardWord:"Card via Comgate",
       tablesTitle:"Table QR codes",
@@ -1400,9 +1451,12 @@ footer a:hover{color:var(--paper);padding-left:6px}
       coComgatePendingToast:"Platba kartou cez Comgate ešte nie je aktívna — vyberte si, prosím, hotovosť pri odbere.",
       coPayNoteLive:"Platby kartou bezpečne spracúva Comgate. K dispozícii je aj hotovosť pri odbere.",
       coPayNotePending:"Náhľad pokladne — objednávky sa zatiaľ neodosielajú. Platba kartou cez Comgate sa aktivuje.",
+      coPayNoteOrdersLive:"Vaša objednávka ide priamo do obchodu. Platba kartou cez Comgate sa aktivuje — zatiaľ, prosím, plaťte hotovosťou.",
       payNow:"Zaplatiť cez Comgate", processing:"Spracúva sa…", redirecting:"Presmerovanie na Comgate…", payError:"Platbu sa nepodarilo spustiť. Skúste to znova alebo si vyberte hotovosť pri odbere.",
       doneTitle:"Objednávka potvrdená",
-      donePickup:"Ďakujeme, {name}. Vaša objednávka bude pripravená na odber v obchode AZZAM v Bratislave — {pickup}. Ak sa niečo zmení, zavoláme na {phone} a potvrdenie smeruje na {email}.",
+      donePickup:"Ďakujeme, {name}. Vaša objednávka bude pripravená na odber v obchode AZZAM v Bratislave — {pickup}. Ak sa niečo zmení, zavoláme na {phone}.",
+      donePickupLive:"Ďakujeme, {name}. Vašu objednávku máme — bude pripravená na odber v obchode AZZAM v Bratislave, {pickup}. Ak sa niečo zmení, zavoláme na {phone}.",
+      donePickupPending:"Ďakujeme, {name}. Jedno posledné ťuknutie nižšie odošle vašu objednávku do obchodu — odber {pickup}, a ak sa niečo zmení, zavoláme na {phone}.",
       orderLabel:"Objednávka", paidCard:"Zaplatené cez Comgate", payCod:"Hotovosť pri odbere", payPickup:"Hotovosť pri odbere",
       addedToast:"pridané do košíka",
       errToast:"Skontrolujte zvýraznené polia.",
@@ -1436,9 +1490,20 @@ footer a:hover{color:var(--paper);padding-left:6px}
       doneTableLive:"Ďakujeme{name}. Vaša objednávka je na ceste k stolu {n} — posaďte sa, všetko vám prinesieme.",
       sendToShop:"Odoslať objednávku do obchodu", sendWhatsApp:"Odoslať cez WhatsApp",
       sendHint:"Jedno ťuknutie odošle túto objednávku do obchodu, aby sme ju mohli začať pripravovať.",
+      retrySend:"Skúsiť odoslať znova", sendingOrder:"Odosielame vašu objednávku…",
+      orderSent:"Objednávka odoslaná do obchodu",
+      orderSendFailed:"Objednávku sa nepodarilo odoslať — skúste to znova alebo ju odošlite nižšie.",
+      sendHintFailed:"Odoslanie neprešlo. Skúste to znova alebo odošlite objednávku do obchodu jedným ťuknutím:",
+      staffAccess:"Prístup pre personál", staffKeyLabel:"Kľúč personálu",
+      staffKeyPlaceholder:"Zadajte kľúč personálu",
+      staffKeySave:"Uložiť kľúč", staffKeyClear:"Zamknúť nástenku",
+      staffKeyMissing:"Zadajte kľúč personálu, aby objednávky od každého stola prichádzali na túto obrazovku. Zostane len v tejto karte.",
+      staffKeySaved:"Kľúč personálu je uložený pre túto kartu — objednávky prichádzajú automaticky.",
+      staffKeyRejected:"Tento kľúč nebol prijatý. Skontrolujte ho a uložte znova.",
       ordersTitle:"Objednávky",
       ordersNote:"Objednávky od stolov a na odber, najnovšie prvé. Posúvajte každú objednávku, ako ju pripravujete.",
       ordersLiveConnected:"Naživo", ordersLiveDevice:"Toto zariadenie",
+      ordersLiveKey:"Treba kľúč personálu", ordersLiveOffline:"Offline — skúšame znova",
       statNew:"Nové", statPreparing:"Pripravuje sa", statReady:"Hotové",
       filterActive:"Aktívne", filterDone:"Ukončené", filterAll:"Všetky",
       soundOn:"Zvuk zapnutý", soundOff:"Zvuk vypnutý", clearDone:"Vyčistiť ukončené",
@@ -1446,9 +1511,14 @@ footer a:hover{color:var(--paper);padding-left:6px}
       actStart:"Začať pripravovať", actReady:"Označiť ako hotovú", actDoneTable:"Podané", actDonePickup:"Vyzdvihnuté", actCancel:"Zrušiť objednávku",
       ordersEmptyT:"Zatiaľ žiadne objednávky",
       ordersEmpty:"Objednávky zadané na tomto zariadení sa objavia tu. Po pripojení endpointu objednávok sem objednávky hostí od každého stola prídu automaticky.",
+      ordersEmptyLive:"Objednávky hostí od každého stola aj na odber sa tu objavia automaticky, najnovšie prvé.",
       ordersEmptyActive:"Nič nečaká. Nové objednávky sa tu objavia hneď, ako prídu.",
       ordersHintDevice:"Zobrazujú sa objednávky zadané na tomto zariadení. Aby objednávky z telefónov hostí prichádzali na túto obrazovku automaticky, pripojte endpoint objednávok — pozrite README.",
       ordersHintLive:"Pripojené — objednávky od každého stola aj na odber prichádzajú sem automaticky.",
+      ordersHintKey:"Server objednávok je pripojený, ale táto obrazovka potrebuje kľúč personálu vyššie, aby mohla čítať objednávky hostí.",
+      ordersHintOffline:"Server objednávok je momentálne nedostupný — zobrazujú sa posledné prijaté objednávky, skúšame to znova automaticky.",
+      statusFailed:"Zmenu sa nepodarilo uložiť — skontrolujte pripojenie a skúste to znova.",
+      clearFailed:"Ukončené objednávky sa na serveri nepodarilo vyčistiť — skúste to znova.",
       pickupWord:"Odber", tableWord:"Stôl", justNow:"práve teraz", minAgo:"pred {n} min", hourAgo:"pred {n} h",
       noteWord:"Poznámka", payCashWord:"Hotovosť", payCardWord:"Kartou cez Comgate",
       tablesTitle:"QR kódy na stoly",
@@ -1459,6 +1529,8 @@ footer a:hover{color:var(--paper);padding-left:6px}
     }
   };
 
+  /* Menu. Prices and ids are mirrored in the orders Worker's catalogue
+     (assets/orders-server/worker.js) — change both together. */
   var PRODUCTS = [
     {id:"espresso",cat:"bags",kind:"bag",price:12.90,roast:5,badge:{en:"Bestseller",sk:"Najpredávanejšia"},img:"assets/asset-04.svg?v=7",
      name:{en:"Espresso Blend",sk:"Espresso Blend"},
@@ -2221,7 +2293,8 @@ footer a:hover{color:var(--paper);padding-left:6px}
     $("#comgatePanel").hidden = payMethod !== "comgate";
     $("#comgateStatus").textContent = live ? s.coComgateStatusLive : s.coComgateStatusPending;
     $("#comgateText").textContent = live ? s.coComgateLive : s.coComgatePending;
-    $("#payNote").textContent = live ? s.coPayNoteLive : s.coPayNotePending;
+    $("#payNote").textContent = live ? s.coPayNoteLive
+      : ORDERS.endpoint ? s.coPayNoteOrdersLive : s.coPayNotePending;
     var sub = $("#subText");
     if (sub) sub.textContent = live ? s.subTextLive : s.subTextPending;
   }
@@ -2283,6 +2356,23 @@ footer a:hover{color:var(--paper);padding-left:6px}
       toast(STR[lang].payError);
     });
   }
+  /* Unguessable order id: it is the idempotency key for server retries,
+     so it must never be a timestamp someone could brute-force. */
+  function makeOrderId(){
+    try {
+      if (window.crypto && crypto.randomUUID) return "o" + crypto.randomUUID().replace(/-/g, "");
+      if (window.crypto && crypto.getRandomValues){
+        var bytes = new Uint8Array(16);
+        crypto.getRandomValues(bytes);
+        return "o" + Array.prototype.map.call(bytes, function(b){
+          return ("0" + b.toString(16)).slice(-2);
+        }).join("");
+      }
+    } catch (e) {}
+    return "o" + Date.now().toString(36) +
+      Math.floor(Math.random() * 1e9).toString(36) +
+      Math.floor(Math.random() * 1e9).toString(36);
+  }
   function submitOrder(){
     var ok = true;
     /* at a table the guest is already here: contact details are optional */
@@ -2318,11 +2408,11 @@ footer a:hover{color:var(--paper);padding-left:6px}
 
     var btn = $("#drawerPrimary"), label = $("#drawerPrimaryLabel");
     btn.classList.add("loading"); btn.disabled = true;
-    label.textContent = STR[lang].processing;
+    label.textContent = ORDERS.endpoint ? STR[lang].sendingOrder : STR[lang].processing;
 
     var t = cartTotals();
     lastOrder = {
-      id: "o" + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36),
+      id: makeOrderId(),
       no: "AZ-" + Math.floor(1000 + Math.random() * 9000),
       ts: Date.now(), status: "new", lang: lang,
       table: tableNo,
@@ -2331,21 +2421,37 @@ footer a:hover{color:var(--paper);padding-left:6px}
       phone: $("#fPhone").value.trim(),
       note: $("#fNote").value.trim(),
       pickup: tableNo ? null : pickupLabel(),
+      pickupMode: tableNo ? "table" : pickupMode,
       items: Object.keys(cart).map(function(k){
         var line = parseKey(k), p = BY_ID[line.id];
-        return {name: p.name[lang], variant: variantLabels(p, line.grind, line.opts).join(", "),
+        return {id: p.id, name: p.name[lang], variant: variantLabels(p, line.grind, line.opts).join(", "),
+                grind: line.grind, options: line.opts,
                 qty: cart[k], price: unitPrice(p, line.opts)};
       }),
       subtotal: t.subtotal, delivery: t.delivery, total: t.total,
-      deliveryMethod: deliveryMethod, payMethod: payMethod
+      deliveryMethod: tableNo ? "table" : "pickup", payMethod: payMethod,
+      deliveryState: ORDERS.endpoint ? "sending" : "local"
     };
     recordOrder(lastOrder);
 
-    setTimeout(function(){
+    function finish(){
       cart = {}; saveCart(); updateCartBadge(false);
       renderSuccess(); renderCart();
       setStep(3);
-    }, reduced ? 60 : 1300);
+    }
+    if (!ORDERS.endpoint){
+      setTimeout(finish, reduced ? 60 : 900);
+      return;
+    }
+    /* The confirmation waits for the server's answer, so "on its way"
+       is only ever shown for an order the shop really received. */
+    var started = Date.now();
+    sendOrderToServer(lastOrder).then(function(sent){
+      lastOrder.deliveryState = sent ? "sent" : "failed";
+      updateStoredOrder(lastOrder);
+      var wait = reduced ? 0 : Math.max(0, 700 - (Date.now() - started));
+      setTimeout(finish, wait);
+    });
   }
   function orderMessage(o){
     var s = STR[lang];
@@ -2365,9 +2471,10 @@ footer a:hover{color:var(--paper);padding-left:6px}
     if (!lastOrder) return;
     var s = STR[lang], o = lastOrder;
     var firstName = (o.name || "").split(" ")[0];
+    var sent = o.deliveryState === "sent";
     $("#doneText").textContent = o.table
-      ? (ORDERS.endpoint ? s.doneTableLive : s.doneTable).replace("{name}", firstName ? ", " + firstName : "").replace("{n}", o.table)
-      : s.donePickup
+      ? (sent ? s.doneTableLive : s.doneTable).replace("{name}", firstName ? ", " + firstName : "").replace("{n}", o.table)
+      : (sent ? s.donePickupLive : s.donePickupPending)
           .replace("{name}", firstName).replace("{email}", o.email)
           .replace("{pickup}", o.pickup || "").replace("{phone}", o.phone || "");
     $("#orderNo").textContent = s.orderLabel + " " + o.no;
@@ -2382,11 +2489,17 @@ footer a:hover{color:var(--paper);padding-left:6px}
     rows += "<div><span>" + esc(s.coPayment) + "</span><span>" + esc(payLabel) + "</span></div>";
     rows += '<div class="grand"><span>' + esc(s.total) + "</span><span>" + money(o.total) + "</span></div>";
     $("#receipt").innerHTML = rows;
-    /* until the order endpoint is connected, one tap sends the order to
-       the shop by WhatsApp (if a number is set) or email */
-    var wrap = $("#sendWrap"), link = $("#sendToShop");
-    if (ORDERS.endpoint){ wrap.hidden = true; return; }
+    /* Sent orders need nothing more. Until the endpoint is connected —
+       or if sending failed — one tap sends the order to the shop by
+       WhatsApp (if a number is set) or email, with a retry first. */
+    var wrap = $("#sendWrap"), link = $("#sendToShop"), retry = $("#retrySend");
+    if (sent){ wrap.hidden = true; return; }
     wrap.hidden = false;
+    retry.hidden = !(ORDERS.endpoint && o.deliveryState === "failed");
+    retry.disabled = false;
+    $("#retrySendLabel").textContent = s.retrySend;
+    link.classList.toggle("btn-brass", retry.hidden);
+    link.classList.toggle("btn-ghost", !retry.hidden);
     var msg = orderMessage(o);
     if (ORDERS.whatsapp){
       link.href = "https://wa.me/" + ORDERS.whatsapp.replace(/\D/g, "") + "?text=" + encodeURIComponent(msg);
@@ -2397,12 +2510,29 @@ footer a:hover{color:var(--paper);padding-left:6px}
         "&body=" + encodeURIComponent(msg);
       $("#sendToShopLabel").textContent = s.sendToShop;
     }
-    $("#sendHint").textContent = s.sendHint;
+    $("#sendHint").textContent = o.deliveryState === "failed" ? s.sendHintFailed : s.sendHint;
   }
+  $("#retrySend").addEventListener("click", function(){
+    if (!lastOrder || !ORDERS.endpoint) return;
+    var retry = $("#retrySend");
+    retry.disabled = true;
+    $("#retrySendLabel").textContent = STR[lang].sendingOrder;
+    sendOrderToServer(lastOrder).then(function(sent){
+      lastOrder.deliveryState = sent ? "sent" : "failed";
+      updateStoredOrder(lastOrder);
+      renderSuccess();
+      toast(sent ? STR[lang].orderSent : STR[lang].orderSendFailed);
+    });
+  });
 
   /* ---------- orders store + staff board ---------- */
   var ORDERS_KEY = "azzam-caffe-orders-v1";
+  var STAFF_KEY_STORE = "azzam-caffe-staff-key";
   var orderFilter = "active", soundOn = true, knownOrderIds = null, lastOrderFetch = 0;
+  /* device = no endpoint yet · key = endpoint set, staff key missing/rejected
+     live = last fetch succeeded · offline = endpoint unreachable */
+  var ordersConnection = ORDERS.endpoint ? "key" : "device";
+  var staffKeyRejected = false, pendingStatus = {};
   function loadOrders(){
     try {
       var list = JSON.parse(localStorage.getItem(ORDERS_KEY) || "[]");
@@ -2413,29 +2543,127 @@ footer a:hover{color:var(--paper);padding-left:6px}
     try { localStorage.setItem(ORDERS_KEY, JSON.stringify(list.slice(0, 200))); } catch (e) {}
   }
   function recordOrder(order){
-    var list = loadOrders();
+    var list = loadOrders().filter(function(o){ return o.id !== order.id; });
     list.unshift(order);
     saveOrders(list);
-    if (ORDERS.endpoint){
-      fetch(ORDERS.endpoint, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(order)}).catch(function(){});
-    }
+  }
+  function updateStoredOrder(order){
+    var list = loadOrders(), found = false;
+    list = list.map(function(o){
+      if (o.id === order.id){ found = true; return order; }
+      return o;
+    });
+    if (!found) list.unshift(order);
+    saveOrders(list);
+  }
+  /* The staff key lives in sessionStorage only: closing the tab locks the
+     board, and it is never written into the page or localStorage. */
+  function staffKey(){
+    try { return sessionStorage.getItem(STAFF_KEY_STORE) || ""; } catch (e) { return ""; }
+  }
+  function setStaffKey(key){
+    try {
+      if (key) sessionStorage.setItem(STAFF_KEY_STORE, key);
+      else sessionStorage.removeItem(STAFF_KEY_STORE);
+    } catch (e) {}
+  }
+  function fetchWithTimeout(url, options, ms){
+    options = options || {};
+    if (!window.AbortController) return fetch(url, options);
+    var ctrl = new AbortController();
+    var timer = setTimeout(function(){ ctrl.abort(); }, ms || 12000);
+    options.signal = ctrl.signal;
+    return fetch(url, options).then(function(r){ clearTimeout(timer); return r; },
+      function(err){ clearTimeout(timer); throw err; });
+  }
+  /* POST one order to the orders Worker. Resolves true only when the
+     server stored it; adopts the server's order number/timestamp/total.
+     The order id makes retries idempotent on the server. */
+  function sendOrderToServer(order){
+    if (!ORDERS.endpoint) return Promise.resolve(false);
+    var payload = {};
+    Object.keys(order).forEach(function(k){
+      if (k !== "deliveryState") payload[k] = order[k];
+    });
+    return fetchWithTimeout(ORDERS.endpoint, {
+      method:"POST", headers:{"Content-Type":"application/json"},
+      body:JSON.stringify(payload)
+    }, 12000).then(function(r){
+      if (!r.ok) return false;
+      return r.json().then(function(data){
+        var stored = data && data.order;
+        if (stored){
+          order.no = stored.no || order.no;
+          order.ts = stored.ts || order.ts;
+          if (typeof stored.total === "number") order.total = stored.total;
+          if (stored.items && stored.items.length) order.items = stored.items;
+        }
+        return true;
+      }, function(){ return true; });
+    }).catch(function(){ return false; });
+  }
+  function staffFetch(path, options){
+    options = options || {};
+    options.headers = {"Authorization":"Bearer " + staffKey()};
+    if (options.body) options.headers["Content-Type"] = "application/json";
+    return fetchWithTimeout(ORDERS.endpoint + path, options, 12000);
   }
   function setOrderStatus(id, status){
-    var list = loadOrders();
-    list.forEach(function(o){ if (o.id === id) o.status = status; });
+    var list = loadOrders(), previous = null;
+    list.forEach(function(o){ if (o.id === id){ previous = o.status; o.status = status; } });
     saveOrders(list);
-    if (ORDERS.endpoint){
-      fetch(ORDERS.endpoint + "/status", {method:"POST", headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({id:id, status:status})}).catch(function(){});
+    if (!ORDERS.endpoint){ renderOrders(); return; }
+    if (!staffKey()){
+      ordersConnection = "key";
+      list.forEach(function(o){ if (o.id === id) o.status = previous; });
+      saveOrders(list);
+      renderOrders();
+      toast(STR[lang].staffKeyMissing);
+      return;
     }
+    pendingStatus[id] = true;
     renderOrders();
+    staffFetch("/status", {method:"POST", body:JSON.stringify({id:id, status:status})})
+      .then(function(r){
+        if (r.ok){ ordersConnection = "live"; return; }
+        throw r;
+      })
+      .catch(function(r){
+        /* Honest board: a change the server refused is rolled back. */
+        var back = loadOrders();
+        back.forEach(function(o){ if (o.id === id) o.status = previous; });
+        saveOrders(back);
+        if (r && (r.status === 401 || r.status === 403)){
+          ordersConnection = "key"; staffKeyRejected = true;
+        } else {
+          ordersConnection = "offline";
+        }
+        toast(STR[lang].statusFailed);
+      })
+      .then(function(){
+        delete pendingStatus[id];
+        renderOrders();
+        fetchRemoteOrders(true);
+      });
   }
-  function fetchRemoteOrders(){
-    if (!ORDERS.endpoint || Date.now() - lastOrderFetch < 8000) return;
+  function fetchRemoteOrders(force){
+    if (!ORDERS.endpoint) return;
+    if (!staffKey()){ ordersConnection = "key"; return; }
+    if (!force && Date.now() - lastOrderFetch < 8000) return;
     lastOrderFetch = Date.now();
-    fetch(ORDERS.endpoint).then(function(r){ return r.json(); }).then(function(data){
-      var remote = (data && data.orders) || [];
+    staffFetch("", {method:"GET"}).then(function(r){
+      if (r.status === 401 || r.status === 403){
+        ordersConnection = "key"; staffKeyRejected = true;
+        renderOrders();
+        return null;
+      }
+      if (!r.ok) throw new Error("orders " + r.status);
+      return r.json();
+    }).then(function(data){
+      if (!data) return;
+      var remote = data.orders || [];
       if (!Array.isArray(remote)) return;
+      ordersConnection = "live"; staffKeyRejected = false;
       var byId = {};
       loadOrders().forEach(function(o){ byId[o.id] = o; });
       remote.forEach(function(o){ if (o && o.id) byId[o.id] = o; });
@@ -2443,7 +2671,25 @@ footer a:hover{color:var(--paper);padding-left:6px}
         .sort(function(a,b){ return b.ts - a.ts; });
       saveOrders(merged);
       renderOrders();
-    }).catch(function(){});
+    }).catch(function(){
+      if (ordersConnection !== "key") ordersConnection = "offline";
+      renderOrders();
+    });
+  }
+  function renderStaffPanel(){
+    var panel = $("#staffPanel");
+    if (!panel) return;
+    var s = STR[lang], hasKey = !!staffKey();
+    panel.hidden = !ORDERS.endpoint;
+    if (!ORDERS.endpoint) return;
+    $("#staffKeyStatus").textContent = staffKeyRejected ? s.staffKeyRejected
+      : hasKey ? s.staffKeySaved : s.staffKeyMissing;
+    var input = $("#staffKeyInput");
+    input.placeholder = hasKey ? "••••••••••••" : s.staffKeyPlaceholder;
+    $("#staffKeySave").textContent = s.staffKeySave;
+    var clear = $("#staffKeyClear");
+    clear.textContent = s.staffKeyClear;
+    clear.hidden = !hasKey;
   }
   function chime(){
     if (!soundOn) return;
@@ -2493,7 +2739,10 @@ footer a:hover{color:var(--paper);padding-left:6px}
       '<span class="stat-pill s-new"><i class="dot"></i>' + esc(s.statNew) + "<b>" + counts.new + "</b></span>" +
       '<span class="stat-pill s-preparing"><i class="dot"></i>' + esc(s.statPreparing) + "<b>" + counts.preparing + "</b></span>" +
       '<span class="stat-pill s-ready"><i class="dot"></i>' + esc(s.statReady) + "<b>" + counts.ready + "</b></span>";
-    $("#ordersLiveLabel").textContent = ORDERS.endpoint ? s.ordersLiveConnected : s.ordersLiveDevice;
+    $("#ordersLiveLabel").textContent = !ORDERS.endpoint ? s.ordersLiveDevice
+      : ordersConnection === "live" ? s.ordersLiveConnected
+      : ordersConnection === "offline" ? s.ordersLiveOffline : s.ordersLiveKey;
+    renderStaffPanel();
     $("#ordersFilters").innerHTML = [["active",s.filterActive],["done",s.filterDone],["all",s.filterAll]].map(function(f){
       return '<button type="button" role="tab" data-ofilter="' + f[0] + '" aria-selected="' + (f[0] === orderFilter) + '">' + esc(f[1]) + "</button>";
     }).join("");
@@ -2504,7 +2753,9 @@ footer a:hover{color:var(--paper);padding-left:6px}
     soundBtn.textContent = soundOn ? s.soundOn : s.soundOff;
     soundBtn.classList.toggle("on", soundOn);
     $("#ordersClear").textContent = s.clearDone;
-    $("#ordersHint").textContent = ORDERS.endpoint ? s.ordersHintLive : s.ordersHintDevice;
+    $("#ordersHint").textContent = !ORDERS.endpoint ? s.ordersHintDevice
+      : ordersConnection === "live" ? s.ordersHintLive
+      : ordersConnection === "offline" ? s.ordersHintOffline : s.ordersHintKey;
     var shown = list.filter(function(o){
       if (orderFilter === "active") return o.status === "new" || o.status === "preparing" || o.status === "ready";
       if (orderFilter === "done") return o.status === "done" || o.status === "cancelled";
@@ -2512,7 +2763,7 @@ footer a:hover{color:var(--paper);padding-left:6px}
     });
     if (!shown.length){
       board.innerHTML = '<div class="orders-empty"><h3>' + esc(s.ordersEmptyT) + "</h3><p>" +
-        esc(list.length ? s.ordersEmptyActive : s.ordersEmpty) + "</p></div>";
+        esc(list.length ? s.ordersEmptyActive : (ORDERS.endpoint ? s.ordersEmptyLive : s.ordersEmpty)) + "</p></div>";
       return;
     }
     board.innerHTML = '<div class="order-grid">' + shown.map(function(o){
@@ -2529,9 +2780,10 @@ footer a:hover{color:var(--paper);padding-left:6px}
       meta += "<span>" + esc(o.payMethod === "comgate" ? s.payCardWord : s.payCashWord) + "</span>";
       var next = {new:["preparing", s.actStart], preparing:["ready", s.actReady],
                   ready:["done", o.table ? s.actDoneTable : s.actDonePickup]}[o.status];
+      var busy = pendingStatus[o.id] ? " disabled" : "";
       var btns = next
-        ? '<div class="oc-btns"><button type="button" class="btn" data-advance="' + esc(o.id) + '" data-to="' + next[0] + '">' + esc(next[1]) + '</button></div>' +
-          '<button type="button" class="oc-cancel" data-advance="' + esc(o.id) + '" data-to="cancelled">' + esc(s.actCancel) + "</button>"
+        ? '<div class="oc-btns"><button type="button" class="btn" data-advance="' + esc(o.id) + '" data-to="' + next[0] + '"' + busy + '>' + esc(next[1]) + '</button></div>' +
+          '<button type="button" class="oc-cancel" data-advance="' + esc(o.id) + '" data-to="cancelled"' + busy + '>' + esc(s.actCancel) + "</button>"
         : "";
       return '<article class="order-card is-' + esc(o.status) + '">' +
         '<div class="oc-top"><span class="oc-no">' + esc(o.no || "") + '</span><span class="oc-ago">' + esc(timeAgo(o.ts)) + "</span></div>" +
@@ -2553,7 +2805,41 @@ footer a:hover{color:var(--paper);padding-left:6px}
     renderOrders();
   });
   $("#ordersClear").addEventListener("click", function(){
-    saveOrders(loadOrders().filter(function(o){ return o.status !== "done" && o.status !== "cancelled"; }));
+    function clearLocal(){
+      saveOrders(loadOrders().filter(function(o){ return o.status !== "done" && o.status !== "cancelled"; }));
+      renderOrders();
+    }
+    if (!ORDERS.endpoint){ clearLocal(); return; }
+    if (!staffKey()){ ordersConnection = "key"; renderOrders(); toast(STR[lang].staffKeyMissing); return; }
+    staffFetch("/finished", {method:"DELETE"}).then(function(r){
+      if (!r.ok) throw r;
+      ordersConnection = "live";
+      clearLocal();
+    }).catch(function(r){
+      if (r && (r.status === 401 || r.status === 403)){
+        ordersConnection = "key"; staffKeyRejected = true;
+      } else {
+        ordersConnection = "offline";
+      }
+      renderOrders();
+      toast(STR[lang].clearFailed);
+    });
+  });
+  $("#staffKeyForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    var input = $("#staffKeyInput"), key = input.value.trim();
+    if (!key) return;
+    setStaffKey(key);
+    input.value = "";
+    staffKeyRejected = false;
+    ordersConnection = "offline"; /* until the first fetch proves otherwise */
+    renderOrders();
+    fetchRemoteOrders(true);
+  });
+  $("#staffKeyClear").addEventListener("click", function(){
+    setStaffKey("");
+    staffKeyRejected = false;
+    ordersConnection = "key";
     renderOrders();
   });
   window.addEventListener("storage", function(e){
@@ -2694,7 +2980,7 @@ footer a:hover{color:var(--paper);padding-left:6px}
     });
     $$("[data-nav]").forEach(function(a){ a.classList.toggle("active", a.getAttribute("data-nav") === r); });
     document.title = STR[lang].titles[r];
-    if (r === "orders"){ renderOrders(); fetchRemoteOrders(); }
+    if (r === "orders"){ renderOrders(); fetchRemoteOrders(true); }
     if (r === "tables") renderTables();
     window.scrollTo({top:0, behavior:"auto"});
     observeReveals();
@@ -2752,7 +3038,10 @@ footer a:hover{color:var(--paper);padding-left:6px}
   /* keep the staff board fresh: remote orders + "x min ago" labels */
   setInterval(function(){
     if (route === "orders"){ fetchRemoteOrders(); renderOrders(); }
-  }, 15000);
+  }, 10000);
+  document.addEventListener("visibilitychange", function(){
+    if (!document.hidden && route === "orders"){ fetchRemoteOrders(true); renderOrders(); }
+  });
 })();
 </script>
 </body>

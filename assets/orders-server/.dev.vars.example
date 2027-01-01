@@ -1,0 +1,4 @@
+# Local development only: copy to .dev.vars (never commit .dev.vars).
+# Used by `npx wrangler dev`. Production uses `wrangler secret put`.
+STAFF_KEY=replace-with-a-long-random-key-for-local-testing
+ALLOWED_ORIGINS=https://ahdazzam.github.io,http://localhost:8000,http://127.0.0.1:8000

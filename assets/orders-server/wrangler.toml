@@ -1,0 +1,43 @@
+# AZZAM orders server — Cloudflare Worker + D1.
+# Full setup walkthrough: README.md in this folder.
+# Deploy from this folder with:  npx wrangler deploy
+
+name = "azzam-orders"
+main = "worker.js"
+compatibility_date = "2025-06-01"
+workers_dev = true
+
+[vars]
+# Site origins allowed to call the API from a browser. Add the custom
+# domain here if the site ever moves off GitHub Pages, e.g.
+# ALLOWED_ORIGINS = "https://ahdazzam.github.io,https://azzam.coffee"
+ALLOWED_ORIGINS = "https://ahdazzam.github.io"
+
+# Orders database. Create it once with:
+#   npx wrangler d1 create azzam-orders
+# then paste the printed database_id below, and apply schema.sql.
+[[d1_databases]]
+binding = "DB"
+database_name = "azzam-orders"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
+
+# Guest order rate limit: 20 orders per minute per connection. Generous
+# enough for the whole café on one Wi-Fi, tight enough to stop spam.
+# If a deploy ever complains about this block, delete it — worker.js
+# works without the binding.
+[[ratelimits]]
+name = "ORDER_RATE_LIMITER"
+namespace_id = "1001"
+
+[ratelimits.simple]
+limit = 20
+period = 60
+
+# Nightly tidy-up: finished orders kept 30 days, everything 90 days.
+[triggers]
+crons = ["17 3 * * *"]
+
+# Secrets are NOT stored here. Set the staff key once with:
+#   npx wrangler secret put STAFF_KEY
+# Later, for Comgate, the merchant credentials go in the same way
+# (COMGATE_MERCHANT / COMGATE_SECRET) — never into the website.
