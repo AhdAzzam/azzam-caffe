@@ -37,7 +37,9 @@ period = 60
 [triggers]
 crons = ["17 3 * * *"]
 
-# Secrets are NOT stored here. Set the staff key once with:
-#   npx wrangler secret put STAFF_KEY
+# Secrets are NOT stored here. Set the three access keys once with:
+#   npx wrangler secret put STAFF_KEY    (see orders, move them forward)
+#   npx wrangler secret put ADMIN_KEY    (+ cancel, clear finished)
+#   npx wrangler secret put OWNER_KEY    (+ move back/reopen, delete)
 # Later, for Comgate, the merchant credentials go in the same way
 # (COMGATE_MERCHANT / COMGATE_SECRET) — never into the website.

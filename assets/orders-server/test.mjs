@@ -5,6 +5,8 @@
 import worker from "./worker.js";
 
 const STAFF_KEY = "test-staff-key-0123456789abcdef";
+const ADMIN_KEY = "test-admin-key-0123456789abcdef";
+const OWNER_KEY = "test-owner-key-0123456789abcdef";
 const ORIGIN = "https://ahdazzam.github.io";
 
 /* Minimal D1 stand-in covering exactly the statements worker.js prepares. */
@@ -52,6 +54,10 @@ function fakeDb() {
           }
           return { meta: { changes } };
         }
+        if (sql.startsWith("DELETE FROM orders WHERE id")) {
+          const had = rows.delete(args[0]);
+          return { meta: { changes: had ? 1 : 0 } };
+        }
         if (sql.startsWith("DELETE FROM orders WHERE ts")) {
           let changes = 0;
           for (const [id, row] of rows) if (row.ts < args[0]) { rows.delete(id); changes++; }
@@ -69,6 +75,8 @@ function makeEnv(overrides) {
   return Object.assign({
     DB: fakeDb(),
     STAFF_KEY,
+    ADMIN_KEY,
+    OWNER_KEY,
     ALLOWED_ORIGINS: ORIGIN,
   }, overrides || {});
 }
@@ -111,6 +119,9 @@ const env = makeEnv();
 console.log("health + routing");
 let r = await call(env, "GET", "/health");
 check("health ok", r.status === 200 && r.data.ok && r.data.staffKeyConfigured === true);
+check("health names configured keys, never values",
+  r.data.keysConfigured.staff === true && r.data.keysConfigured.admin === true &&
+  r.data.keysConfigured.owner === true && !JSON.stringify(r.data).includes(STAFF_KEY));
 r = await call(env, "GET", "/nope");
 check("unknown route 404", r.status === 404 && r.data.error === "not_found");
 r = await call(env, "PUT", "/orders");
@@ -170,14 +181,19 @@ check("pickup without phone rejected", r.status === 400);
 r = await call(env, "POST", "/orders", { body: { ...pickupOrder, id: "otest000000001003", email: "not-an-email" } });
 check("pickup with bad email rejected", r.status === 400);
 
-console.log("staff board");
+console.log("staff board + access-key roles");
 r = await call(env, "GET", "/orders");
-check("list without key 401", r.status === 401);
+check("list without key 401", r.status === 401 && r.data.error === "access_key_required");
 r = await call(env, "GET", "/orders", { key: "wrong-key" });
 check("list with wrong key 401", r.status === 401);
 r = await call(env, "GET", "/orders", { key: STAFF_KEY });
-check("list with key returns both orders, newest first",
-  r.status === 200 && r.data.orders.length === 2 && r.data.orders[0].id === "otest000000001001");
+check("list with staff key returns both orders, newest first, role named",
+  r.status === 200 && r.data.role === "staff" &&
+  r.data.orders.length === 2 && r.data.orders[0].id === "otest000000001001");
+r = await call(env, "GET", "/orders", { key: ADMIN_KEY });
+check("admin key lists as admin", r.status === 200 && r.data.role === "admin");
+r = await call(env, "GET", "/orders", { key: OWNER_KEY });
+check("owner key lists as owner", r.status === 200 && r.data.role === "owner");
 check("stored item names/prices come from the catalogue",
   r.data.orders[0].items[0].name === "Arabská s kardamónom" &&
   r.data.orders[1].table === 7 &&
@@ -191,21 +207,71 @@ for (const status of ["preparing", "ready", "done"]) {
   check("advance to " + status, r.status === 200 && r.data.order.status === status);
 }
 r = await call(env, "POST", "/orders/status", { body: { id: orderId, status: "preparing" }, key: STAFF_KEY });
-check("done is terminal 409", r.status === 409);
+check("done cannot jump back two steps 409", r.status === 409);
 r = await call(env, "POST", "/orders/status", { body: { id: "missing1", status: "preparing" }, key: STAFF_KEY });
 check("unknown order 404", r.status === 404);
 r = await call(env, "POST", "/orders/status", { body: { id: "otest000000001001", status: "cancelled" } });
 check("status without key 401", r.status === 401);
 
+console.log("admin + owner powers");
+r = await call(env, "POST", "/orders/status", { body: { id: "otest000000001001", status: "cancelled" }, key: STAFF_KEY });
+check("staff cannot cancel (403, needs admin)",
+  r.status === 403 && r.data.error === "insufficient_role" && r.data.required === "admin");
+r = await call(env, "POST", "/orders/status", { body: { id: orderId, status: "ready" }, key: ADMIN_KEY });
+check("admin cannot move an order back (403, needs owner)",
+  r.status === 403 && r.data.error === "insufficient_role" && r.data.required === "owner");
+r = await call(env, "POST", "/orders/status", { body: { id: orderId, status: "ready" }, key: OWNER_KEY });
+check("owner moves done back to ready", r.status === 200 && r.data.order.status === "ready" && r.data.role === "owner");
+r = await call(env, "POST", "/orders/status", { body: { id: orderId, status: "done" }, key: STAFF_KEY });
+check("staff moves it forward again", r.status === 200 && r.data.order.status === "done");
+r = await call(env, "POST", "/orders/status", { body: { id: "otest000000001001", status: "cancelled" }, key: ADMIN_KEY });
+check("admin cancels an active order", r.status === 200 && r.data.order.status === "cancelled");
+r = await call(env, "POST", "/orders/status", { body: { id: "otest000000001001", status: "new" }, key: ADMIN_KEY });
+check("admin cannot reopen (403, needs owner)", r.status === 403 && r.data.required === "owner");
+r = await call(env, "POST", "/orders/status", { body: { id: "otest000000001001", status: "new" }, key: OWNER_KEY });
+check("owner reopens a cancelled order", r.status === 200 && r.data.order.status === "new");
+
 r = await call(env, "DELETE", "/orders/finished", { key: STAFF_KEY });
-check("clear finished deletes done only", r.status === 200 && r.data.deleted === 1);
+check("staff cannot clear finished (403, needs admin)",
+  r.status === 403 && r.data.error === "insufficient_role" && r.data.required === "admin");
+r = await call(env, "DELETE", "/orders/finished", { key: ADMIN_KEY });
+check("admin clear finished deletes done only", r.status === 200 && r.data.deleted === 1);
 r = await call(env, "GET", "/orders", { key: STAFF_KEY });
 check("pickup order still on board", r.data.orders.length === 1 && r.data.orders[0].id === "otest000000001001");
 
+r = await call(env, "POST", "/orders/delete", { body: { id: "otest000000001001" }, key: ADMIN_KEY });
+check("admin cannot delete an order (403, needs owner)",
+  r.status === 403 && r.data.error === "insufficient_role" && r.data.required === "owner");
+r = await call(env, "POST", "/orders/delete", { body: { id: "otest000000001001" }, key: OWNER_KEY });
+check("owner deletes an order outright", r.status === 200 && r.data.deleted === 1);
+r = await call(env, "POST", "/orders/delete", { body: { id: "otest000000001001" }, key: OWNER_KEY });
+check("deleting a missing order 404", r.status === 404);
+r = await call(env, "GET", "/orders", { key: OWNER_KEY });
+check("board empty after owner delete", r.data.orders.length === 0);
+
+console.log("table QR sheet (admin only)");
+r = await call(env, "GET", "/admin/table-qr");
+check("QR sheet without key 401", r.status === 401 && r.data.error === "access_key_required");
+r = await call(env, "GET", "/admin/table-qr", { key: STAFF_KEY });
+check("staff cannot see QR sheet (403, needs admin)",
+  r.status === 403 && r.data.error === "insufficient_role" && r.data.required === "admin" &&
+  !("tables" in r.data));
+r = await call(env, "GET", "/admin/table-qr", { key: ADMIN_KEY });
+check("admin gets all 20 table codes", r.status === 200 && r.data.role === "admin" &&
+  Object.keys(r.data.tables).length === 20 &&
+  typeof r.data.tables["1"] === "string" && typeof r.data.tables["20"] === "string");
+r = await call(env, "GET", "/admin/table-qr", { key: OWNER_KEY });
+check("owner gets the QR sheet too", r.status === 200 && r.data.role === "owner");
+
 console.log("fail-closed + stub + limits");
-const noKeyEnv = makeEnv({ STAFF_KEY: undefined });
+const noKeyEnv = makeEnv({ STAFF_KEY: undefined, ADMIN_KEY: undefined, OWNER_KEY: undefined });
 r = await call(noKeyEnv, "POST", "/orders", { body: { ...tableOrder, id: "otest000000002001" } });
-check("no STAFF_KEY -> intake 503", r.status === 503 && r.data.error === "server_not_configured");
+check("no access key at all -> intake 503", r.status === 503 && r.data.error === "server_not_configured");
+const ownerOnlyEnv = makeEnv({ STAFF_KEY: undefined, ADMIN_KEY: undefined });
+r = await call(ownerOnlyEnv, "POST", "/orders", { body: { ...tableOrder, id: "otest000000002004" } });
+check("owner key alone still takes orders", r.status === 201);
+r = await call(ownerOnlyEnv, "GET", "/orders", { key: OWNER_KEY });
+check("owner key alone reads the board", r.status === 200 && r.data.role === "owner");
 r = await call(env, "POST", "/payments/comgate", { body: { total: 10 } });
 check("Comgate stub 501", r.status === 501 && r.data.error === "comgate_not_configured");
 const limitedEnv = makeEnv({ ORDER_RATE_LIMITER: { limit: async () => ({ success: false }) } });

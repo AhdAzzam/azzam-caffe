@@ -8,7 +8,7 @@ card payments, so the merchant secret never touches the website.
 
 ```
 Guest phone ──POST /orders──────────────▶ Worker ──▶ D1 (orders table)
-Shop screen ──GET /orders (staff key)───▶ Worker ◀── D1
+Shop screen ──GET /orders (access key)──▶ Worker ◀── D1
 Shop screen ──POST /orders/status───────▶ Worker ──▶ D1
 ```
 
@@ -21,15 +21,28 @@ Files: `worker.js` (the whole API), `schema.sql` (database), `wrangler.toml`
 - **Orders endpoint used by the site:** `https://azzam-orders.ahdazzam01.workers.dev/orders`
   (`ORDERS.endpoint` in `../../index.html` is already set to this).
 - **Health check:** `curl https://azzam-orders.ahdazzam01.workers.dev/health`
-- **Staff key:** already set as the Worker secret `STAFF_KEY` on Cloudflare.
-  It is not in this repository or the website. On the shop screen open
-  `#/orders`, type it into **Staff access** and save; the key is kept in
-  that tab's `sessionStorage` only — closing the tab locks the board again.
-  Guests never see it.
+- **Access keys (three levels, added 2027-01-01):** Worker secrets on
+  Cloudflare, never in this repository or the website. Each higher key
+  can do everything the ones below it can:
+  - `STAFF_KEY` — day-to-day board: see orders, move them forward
+    (New → Preparing → Ready → Served/Picked up). Already set since the
+    first deployment.
+  - `ADMIN_KEY` — staff, plus cancel an order, clear finished ones, and see/print the table QR sheet.
+  - `OWNER_KEY` — admin, plus move an order back / reopen a cancelled
+    one and delete an order outright (fixing mistakes, test orders).
+  On the shop screen open `#/orders`, type the key into **Orders access**
+  and save; the panel then names the role it recognised (Staff / Admin /
+  Owner) and only shows the controls that role may use — the Worker
+  enforces the same rules, so a staff key cannot cancel even by calling
+  the API directly (`403 insufficient_role`). The key is kept in that
+  tab's `sessionStorage` only — closing the tab locks the board again.
+  Guests never see any of the keys. Check `/health`: `keysConfigured`
+  says which of the three secrets are set (booleans only, never values);
+  if admin/owner show `false`, set them (step 4 below) and redeploy.
 - **Redeploying from this folder:** `wrangler.toml` already carries the
   live D1 `database_id`, so `npx wrangler deploy` binds to the same
-  database. Secrets (`STAFF_KEY`, later Comgate) live on Cloudflare and
-  are untouched by deploys.
+  database. Secrets (the three access keys, later Comgate) live on
+  Cloudflare and are untouched by deploys.
 
 ## Deploy from scratch / redeploy, step by step
 
@@ -44,16 +57,20 @@ npx wrangler login
 
 # 2. Create the orders database — copy the printed database_id
 #    into wrangler.toml (replace the database_id there;
-#    for the live café it is already set — skip steps 2–4)
+#    for the live café it is already set — skip steps 2–3, and in
+#    step 4 set only the keys /health says are missing)
 npx wrangler d1 create azzam-orders
 
 # 3. Create the table
 npx wrangler d1 execute azzam-orders --remote --file=./schema.sql
 
-# 4. Set the staff key — invent a long random one (30+ characters).
-#    This is the key typed once into the shop's #/orders page.
-#    It is a secret: never commit it, never put it in the website.
+# 4. Set the three access keys — a different long random value
+#    (30+ characters) for each. These are typed once into the shop's
+#    #/orders page, which recognises the role from the key itself.
+#    They are secrets: never commit them, never put them in the website.
 npx wrangler secret put STAFF_KEY
+npx wrangler secret put ADMIN_KEY
+npx wrangler secret put OWNER_KEY
 
 # 5. Deploy — note the printed address, e.g.
 #    https://azzam-orders.ahdazzam01.workers.dev  (the live address)
@@ -68,7 +85,7 @@ var ORDERS = { endpoint: "https://azzam-orders.ahdazzam01.workers.dev/orders", �
 
 Confirmations say the order is on its way once the server accepts it, the
 send-to-shop button only appears as a fallback if sending fails, and the
-orders board shows **Live** once the staff key is typed in (see above).
+orders board shows **Live** once an access key is typed in (see above).
 If the Worker address ever changes, update that one value and publish the
 site as usual (push to GitHub).
 
@@ -76,27 +93,34 @@ site as usual (push to GitHub).
 
 ```bash
 curl https://azzam-orders.ahdazzam01.workers.dev/health
-# {"ok":true,"service":"azzam-orders","staffKeyConfigured":true,…}
+# {"ok":true,"service":"azzam-orders","staffKeyConfigured":true,
+#  "keysConfigured":{"staff":true,"admin":true,"owner":true},…}
 ```
 
 Place a test order from a table link (`?table=1#/shop`), watch it appear on
 `#/orders` within ~10 seconds with a chime, move it
-New → Preparing → Ready → Served, then clear finished.
+New → Preparing → Ready → Served with the staff key, then clear finished
+with the admin (or owner) key.
 
 ## API
 
 | Request | Who | What |
 |---|---|---|
 | `POST /orders` | guest | Place a cash order. Validated; item names/prices/total are checked against the menu catalogue in `worker.js`. Re-sending the same (unguessable) order `id` returns the existing order number/total instead of duplicating it — the receipt never echoes name/email/phone back. Rate-limited per connection. |
-| `GET /orders?limit=200` | staff | Newest orders first. Header: `Authorization: Bearer <STAFF_KEY>`. |
-| `POST /orders/status` | staff | Body `{"id": …, "status": …}`. Only forward moves: `new → preparing → ready → done`, or `cancelled` from any active state. |
-| `DELETE /orders/finished` | staff | Delete all `done`/`cancelled` orders. |
-| `GET /health` | anyone | Liveness + database + staff-key-configured check. |
+| `GET /orders?limit=200` | staff+ | Newest orders first, plus `role` naming the key's level. Header: `Authorization: Bearer <key>`. |
+| `POST /orders/status` | staff+ | Body `{"id": …, "status": …}`. Forward moves `new → preparing → ready → done` need staff; `cancelled` from any active state needs **admin**; moving back one step (`preparing → new`, `ready → preparing`, `done → ready`) or reopening (`cancelled → new`) needs **owner**. |
+| `DELETE /orders/finished` | admin+ | Delete all `done`/`cancelled` orders. |
+| `POST /orders/delete` | owner | Body `{"id": …}`. Delete that one order outright. |
+| `GET /admin/table-qr` | admin+ | The 20 table QR code matrices for the `#/tables` sheet. They are not shipped in the page; the staff key gets `403 insufficient_role`. |
+| `GET /health` | anyone | Liveness + database + which access keys are configured (`keysConfigured`, booleans only). |
 | `POST /payments/comgate` | — | **Stub:** `501 comgate_not_configured` until the merchant account exists. |
 
 Browser calls are accepted only from `ALLOWED_ORIGINS` in `wrangler.toml`
 (the GitHub Pages origin today; add a custom domain there if the site
-moves). Errors are JSON: `{"ok":false,"error":"<code>","message":"…"}`.
+moves). Errors are JSON: `{"ok":false,"error":"<code>","message":"…"}` —
+a valid key that is too low for the action gets
+`403 {"error":"insufficient_role","required":"admin"|"owner",…}`, a missing
+or wrong key `401 access_key_required`.
 
 ## Rules worth knowing
 
@@ -107,21 +131,23 @@ moves). Errors are JSON: `{"ok":false,"error":"<code>","message":"…"}`.
 - **Cash only through `/orders`.** Card orders will be created by the
   Comgate flow after payment verification, so a "paid" order cannot be
   faked from a browser.
-- **Fail closed.** If `STAFF_KEY` or the D1 binding is missing, order
-  intake answers `503` and the website falls back to WhatsApp/email rather
-  than storing orders nobody can read.
+- **Fail closed.** If no access key at all (or the D1 binding) is missing,
+  order intake answers `503` and the website falls back to WhatsApp/email
+  rather than storing orders nobody can read. A missing admin/owner key
+  only disables that level — staff work continues.
 - **Retention.** A nightly cron deletes finished orders after 30 days and
   everything after 90 days (names, phones, emails included). Use
-  **Clear finished** on the board for sooner. Orders are personal data —
-  keep the staff key private and rotate it with
-  `npx wrangler secret put STAFF_KEY` if it ever leaks.
+  **Clear finished** (admin+) on the board for sooner. Orders are personal
+  data — keep all three keys private, give staff only the staff key, and
+  rotate any leaked key with `npx wrangler secret put <NAME>` (the old
+  value stops working immediately; no redeploy needed for a rotation).
 - **Costs.** Workers + D1 free tiers cover a café's order volume many
   times over.
 
 ## Local development & tests
 
 ```bash
-cp .dev.vars.example .dev.vars   # set a local STAFF_KEY, add localhost origin
+cp .dev.vars.example .dev.vars   # set local STAFF/ADMIN/OWNER keys, add localhost origin
 npx wrangler d1 execute azzam-orders --local --file=./schema.sql
 npx wrangler dev                 # API on http://localhost:8787
 node test.mjs                    # offline API tests (fake D1, no network)

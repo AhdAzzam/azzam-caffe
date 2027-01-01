@@ -523,6 +523,7 @@ footer a:hover{color:var(--paper);padding-left:6px}
 .oc-items .oi-var{display:block;font-size:12.5px;color:var(--muted)}
 .oc-items .oi-price{color:var(--muted);white-space:nowrap}
 .oc-note{background:var(--brown-soft);border-radius:14px;padding:12px 16px;font-size:14.5px;color:var(--brown);margin-top:14px}
+.oc-local{background:var(--brown-soft);border:1px dashed var(--wine);border-radius:14px;padding:12px 16px;font-size:14px;font-weight:600;color:var(--wine);margin-top:14px}
 .oc-meta{margin-top:14px;font-size:14px;color:var(--muted);display:grid;gap:3px}
 .oc-meta a{color:var(--brown);font-weight:600;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--brass)}
 .oc-foot{margin-top:auto;padding-top:18px}
@@ -533,6 +534,8 @@ footer a:hover{color:var(--paper);padding-left:6px}
 .oc-btns .btn{flex:1;padding:13px 12px;font-size:11.5px;letter-spacing:.1em;white-space:nowrap}
 .oc-cancel{appearance:none;border:none;background:none;font-size:11.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);padding:10px 4px 0;transition:color .3s}
 .oc-cancel:hover{color:var(--wine)}
+.oc-actions{display:flex;flex-wrap:wrap;gap:2px 16px}
+.oc-actions .oc-cancel.armed{color:var(--wine)}
 .orders-empty{text-align:center;padding:70px 20px;border:1px dashed var(--line);border-radius:28px;background:color-mix(in srgb,var(--card) 60%,transparent)}
 .orders-empty h3{font-size:32px;margin-bottom:8px}
 .orders-empty p{color:var(--muted);max-width:44ch;margin:0 auto}
@@ -571,7 +574,7 @@ footer a:hover{color:var(--paper);padding-left:6px}
 }
 @media print{
   body{background:#fff;padding:0}
-  .bg-motion,.announce,header,footer,.bottom-nav,.sticky-cart,.scrim,.drawer,.modal-scrim,.product-modal,.toast,.tables-actions,.orders-tools,.staff-panel,.oc-btns,.oc-cancel,.orders-hint{display:none !important}
+  .bg-motion,.announce,header,footer,.bottom-nav,.sticky-cart,.scrim,.drawer,.modal-scrim,.product-modal,.toast,.tables-actions,.orders-tools,.staff-panel,.oc-btns,.oc-actions,.oc-cancel,.orders-hint{display:none !important}
   .page{display:none !important}
   .page.active{display:block !important;animation:none}
   section{padding:0}
@@ -970,17 +973,17 @@ footer a:hover{color:var(--paper);padding-left:6px}
     <div class="wrap">
       <div class="staff-panel" id="staffPanel" hidden>
         <div>
-          <b data-i18n="staffAccess">Staff access</b>
+          <b data-i18n="staffAccess">Orders access</b>
           <p id="staffKeyStatus"></p>
         </div>
         <form class="staff-key-form" id="staffKeyForm">
-          <label class="sr-only" for="staffKeyInput" data-i18n="staffKeyLabel">Staff key</label>
+          <label class="sr-only" for="staffKeyInput" data-i18n="staffKeyLabel">Access key</label>
           <input id="staffKeyInput" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false">
           <button type="submit" class="small-btn" id="staffKeySave"></button>
           <button type="button" class="small-btn" id="staffKeyClear" hidden></button>
         </form>
       </div>
-      <div class="orders-tools">
+      <div class="orders-tools" id="ordersTools">
         <div class="orders-stats" id="ordersStats"></div>
         <div class="orders-actions">
           <span class="live-pill"><i aria-hidden="true"></i><span id="ordersLiveLabel"></span></span>
@@ -1005,11 +1008,23 @@ footer a:hover{color:var(--paper);padding-left:6px}
   </div>
   <section style="padding-top:56px">
     <div class="wrap">
-      <div class="tables-actions">
-        <a class="btn" href="assets/table-qr-codes.pdf" download><span data-i18n="downloadPdf">Download print file (PDF)</span><span class="arr" aria-hidden="true">↓</span></a>
+      <div class="staff-panel" id="tablesPanel">
+        <div>
+          <b data-i18n="tablesAccess">Table QR access</b>
+          <p id="tablesKeyStatus"></p>
+        </div>
+        <form class="staff-key-form" id="tablesKeyForm">
+          <label class="sr-only" for="tablesKeyInput" data-i18n="staffKeyLabel">Access key</label>
+          <input id="tablesKeyInput" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false">
+          <button type="submit" class="small-btn" id="tablesKeySave"></button>
+          <button type="button" class="small-btn" id="tablesKeyClear" hidden></button>
+        </form>
+      </div>
+      <div class="tables-actions" id="tablesActions" hidden>
+        <button type="button" class="btn" id="tablesPrint"><span data-i18n="printSheet">Print the sheet</span><span class="arr" aria-hidden="true">↓</span></button>
       </div>
       <div class="tables-grid" id="tablesGrid"></div>
-      <p class="shop-note" data-i18n="tablesHint">Print at 100%, cut along the dashed line, one card per table. The PDF holds the same 20 cards, four to an A4 page.</p>
+      <p class="shop-note" id="tablesHint" data-i18n="tablesHint" hidden>Print at 100%, cut along the dashed line, one card per table.</p>
     </div>
   </section>
 </div>
@@ -1038,8 +1053,6 @@ footer a:hover{color:var(--paper);padding-left:6px}
       <ul>
         <li><a href="#/story" data-i18n="navStory">Story</a></li>
         <li><a href="#/brew" data-i18n="navBrew">Brew guides</a></li>
-        <li><a href="#/orders" data-i18n="footOrders">Orders (staff)</a></li>
-        <li><a href="#/tables" data-i18n="footTables">Table QR codes</a></li>
         <li><a href="mailto:hello@azzam.coffee">hello@azzam.coffee</a></li>
       </ul>
     </div>
@@ -1195,45 +1208,29 @@ footer a:hover{color:var(--paper);padding-left:6px}
 
   /* Table ordering + orders board.
      Each table card's QR code opens this page as ?table=N#/shop (N = 1..20);
-     the table number then travels with the order. The printable cards live
-     in assets/table-qr-codes.pdf and on the #/tables page — the QR module
-     matrices below are baked in (33x33, packed bits, base64) so the sheet
-     renders with no library and no network. Regenerate them if the site
-     address ever changes.
+     the table number then travels with the order. The QR codes themselves
+     are not in this page: the matrices live on the orders server and the
+     #/tables sheet only renders them after an admin or owner key is
+     proved there. The printable PDF is kept in the repository under
+     _private/, which the site does not serve. Neither #/tables nor
+     #/orders is linked from the site — bookmark them on the shop screen.
      Orders: the orders server is live (deployed 2027-01-01, Cloudflare
      Worker + D1, package in assets/orders-server/). Endpoint below points
      at it, so every confirmed order is POSTed there and reaches the
-     shop's #/orders board automatically. The board asks for the staff
+     shop's #/orders board automatically. The board asks for an access
      key (kept in sessionStorage only, sent as a Bearer token); guests
-     never need it. If sending ever fails, the confirmation offers a
+     never need it. Three keys, each able to do everything below it:
+     staff (see orders, move them forward), admin (also cancel and clear
+     finished), owner (also move an order back / reopen it and delete
+     one outright). The Worker reports the key's role and the board only
+     shows the controls that role may use; the Worker enforces it too.
+     If sending ever fails, the confirmation offers a
      retry plus a WhatsApp/email fallback (set whatsapp to the shop
      number in international format, digits only), so no order is lost.
      Clearing endpoint would fall back to keeping orders on the device
      that placed them.
      Menu prices also live in the Worker's catalogue — keep both in sync. */
   var ORDERS = { endpoint:"https://azzam-orders.ahdazzam01.workers.dev/orders", whatsapp:"", email:"hello@azzam.coffee", tables:20 };
-  var TABLE_QR = {
-    1:"/gafP8EXk1Bupwnrt19XNdut07LsFCxFB/qqqv4BUjgAvg/TPny0XJt74GmazB1l3ee6Egnf4L37nByRk5TBeU/M6tB62N7efptE33M+l7mcz+BsyQ3fSNvLForfOH1hOm2Ok/lA+QB2HkV/k+pq0FJT8euqQo/F1N7Gfus4qMEEDTic/rBTkQA=",
-    2:"/kafP8EXk1Burwnrt1pXNdut07LsFCxFB/qqqv4BYjgAvg/TPnyUXJtJ4Gma1ZFl3e+2kgnd4b37nNrxk5TieU/M68B62N7efptnxnI+jzWcj+wuSQ3cyYvLFoifOH0jKm2OkvlA+QB2HkV/i+pq0FoT8euowo/F1J7GfusYqMEEDTic/qBTkQA=",
-    3:"/gafP8EXk1Burwnrt1ZXNduvU7LsFGxFB/qqqv4BcjgAvh/TPni0XJtq4GmaxZFl3e46EgnezX37nNjRk5TDSU/My8B62N7efptl1nI+hj1cz+liqQ3ewBvLFg7/OH1DCm2Os/lA+QB0HkV/mmpq0FrT8euqAo/F1A7Gfus4qMEEPTic/qBTkQA=",
-    4:"/safP8FaJZBunGRLt15XNdujZWrsE0HxB/qqqv4BxOMAt3JlpbyUXJtXxrL3ZjTTBoO6EgnYSqaWK/sHSPihWU/MfhsXbjZIpfbU3vO+gKLxOT200mBsTQvLFN2Sjqay8QA4kulA+QB7qMY/uYfqEFYT8eul9F+t1zNwpus4qMEEm+Px/s3lSgA=",
-    5:"/gafP8E3k1Bupwnrt1JXNdusU7LsFGxFB/qqqv4BYjgAvg/TPji0XJtZ8GmazRll3eI2kgnewL37nJyRk5SAaU/M6sB62Nr+fptWzvO+nzFcz+Vu6Q3eRJvLFoifOH1gCm2Os+lA+QBUHkV/k2pq0FbT8euqgo/F1M7GfusYqMEEHTic/qBTkQA=",
-    6:"/safP8FaJZBulGRLt1dXNduh5WrsEwHxB/qqqv4B5OMAt2JlpbiUXJtGxrL3b7jTBoo6EgnZZ2aWKz9HSPijaU/MXwsXbjZIpfb11/K+kSYxOTS6smBtxcvLFFmyjqaQwQA4sulA+QB5qMY/sAfqEF6T8eultF+t1+Nwpus4qMEEq+Px/t3lSgA=",
-    7:"/gafP8E3k1Burwnrt1tXNduu07LsFCxFB/qqqv4BQjgAvh/TPjy0XJtI8GmaxJVl3eu2kgnf7X37nFjRk5SCWU/My9B62Nr+fpt3x/K+jrWcz+xgiQ3fzFvLFgy/OH1COm2Ok+lA+QBWHkV/mupq0F5T8euqwo/F1B7GfusYqMEELTic/rBTkQA=",
-    8:"/kafP8EHk1Butwnrt1dXNduu07LsFOxFB/qqqv4BcjgAvg/TPniUXJtJ+Gma1R1l3eK0EgnfZL37nF7Rk5TASU/My8B62J7cfJtlxvM+jzGcj+RiqQ3cZAvLFsi/OH0DCm2Os+lA+QB2HkV/kmpq0F4T8euqQo/F1Z7Gfut4qMEEHTic/qBTkQA=",
-    9:"/gafP8EHk1Butwnrt1tXNdusU7LsFKxFB/qqqv4BYjgAvh/TPny0XJtq+GmaxR1l3eM4kgncSH37nFzxk5TheU/M68B62J7cfJtn1vM+hjlcz+EuSQ3ebZvLFk7fOH1jKm2OkulA+QB0HkV/g+pq0F7T8euogo/F1Q7GfutYqMEELTic/qBTkQA=",
-    10:"/mrfP8Eko1BuroHrt1sKNduuebLsFiAFB/qqqv4BIQgAvm7TPiQqXJtXn+ma36Cl3en/OgnfqGn7nYpHs5Savm/MTpVq2M4gXptbg+s+lzwUz+H2443c4w/bFthZOH0DJX2Nk9xQ+QBNPkV/nXNq0FhfseuraA/F1duGfusGqMEETiic/s9DkQA=",
-    11:"/urfP8FJFZBulexLt1MKNdujT2rsEc2xB/qqqv4Bl9MAtwNlpaQKXJtKuTL3bQkTBoHzOgnbA7KWKqmxaPj6jm/M2l4HbiaWhfbKkms+gKO5eTSqmOBtyh/bFE10jqaQzhA7ksxQ+QBCiMY/v57qEFCf8eumPt+t16YwpusmqMEEyPPx/qL1SgA=",
-    12:"/mrfP8Eko1BuroHrt18KNduuebLsFuAFB/qqqv4BIQgAvm7TPmQqXJtlh+ma3yyl3ez7ugnfpSn7nUwHs5T4rm/MboVq2IoiXptbmms+lzTUz+V6I43cS8/bFtwZOH1BNX2NssxQ+QBvPkV/lPJq0FBfseutKA/F1EuGfusGqMEEfiic/t9DkQA=",
-    13:"/mrfP8Eko1BuroHrt1cKNduu+bLsFmAFB/qqqv4BIQgAvm7TPmQKXJtVl+ma1qil3eT3ugneqCn7nQpHs5SYnm/MTpVq2I4iXptKi+s+ljAUz+2wg43dYt/bFppZOH1gBX2Ns9xQ+QBNPkV/jXJq0Fif8eutyA/F1VuGfusmqMEETiic/t9DkQA=",
-    14:"/urfP8FJFZBuhexLt1sKNdujz2rsEQ2xB/qqqv4Bt9MAtwNlpeQKXJtpsTL3bIkTBoz5ugnZinKWKmnxaPj5vm/M2l4HbiK0hfbbims+iCP5eTnquOBuS5/bFE80jqaQ/hA7k8xQ+QBCiMY/pp5qEFifseuiHt+t16YwputmqMEE6PPx/rL1SgA=",
-    15:"/mrfP8Eko1BuvoHrt1MKNduu+bLsFuAFB/qqqv4BAQgAvm7TPmQqXJt0l+ma3iCl3eT1ugndIan7nUoHs5SZjm/MTpVq2MoCXptKm+s+n7xUz+y2w43fYo/bFtoZOH0DFX2NktxQ+QBNPkV/hHPq0FBf8euvSA/F1duGfutGqMEEbiic/t9DkQA=",
-    16:"/mrfP8Eko1BuvoHrt18KNduuebLsFqAFB/qqqv4BAQgAvm7TPiQKXJt2n+ma1yil3en9OgncIen7ncoHs5Sbrm/MTpVq2IoAXptbk+s+nrBUz+Dwo43e41/bFpgZOH1gNX2NstxQ+QBNPkV/lHLq0FCfseup6A/F1VuGfutmqMEEbiic/s9DkQA=",
-    17:"/twEP8FHLVBut6Vrt0t79duv3SLsEa49B/qqqv4AjzAAn8pBS7hbm4cPq3vT/SKdPmcqV78GotEYEKjV+rCKWXO9Shcj/AA4vRVR793l8Yx3QdyoSqlODVOq0kwQHO955vO13nqL/IBMsEW/pNZqkFQuMfuoLJ+N18W+numdxXcE0BB//uvR2AA=",
-    18:"/lwEP8FEIVBupoHrt1d79dumebLsECglB/qqqv4BkwAAgu7TZ3x7m4c2h+ma1ayFX+Ik178EK+HbHYxns5TIeXO9b5Vq2MYi3JNi/t3l5bC0Tek0A43cKYOq0lo5OH1jp3Wt32qL/IBvvkV/nHNq0EiucfunqA/F0gOm/umdxXcE7CC8/t9DkQA=",
-    19:"/twEP8FHLVBur6Vrt0979duv3SLsES49B/qqqv4AnzAAn8pBS/xbm4cPs3vT/a6dPmoo178GKtEYEO61+rCoSXO9axcj/EQ6vRVz713l6IS3QdVs6qlNAJOq0o4wHO9a9vO13nqL/IBOskW/rNfqkFBuMfuubJ+N1pW+num9xXcE0BB//vvR2AA=",
-    20:"/irfP8Eko1BupoHrt14KNduuebLsFiAFB/qqqv4BEQgAvm7TPiQKXJtln+maxiyl3eHzugndqWn7nUwns5S5vm/MT4Vq2M4gXpt4muo+j7AUj+20Y43fYl/bFtoZOH1BNX2NktxQ+QBNPkV/hXNq0FAfseup6A/F1ZuGfusmqMEETiic/t9DkQA="
-  };
 
   var STR = {
     en:{
@@ -1330,8 +1327,7 @@ footer a:hover{color:var(--paper);padding-left:6px}
       optLabels:{grind:"Grind",milk:"Milk",sugar:"Sugar",shot:"Extra shot",size:"Size",ice:"Ice",cardamom:"Extra cardamom",warm:"Warm it up",serve:"Serve with"},
       optValues:{regular:"Regular milk",oat:"Oat milk",lactoseFree:"Lactose-free",sugarNone:"No sugar",sugarLess:"Less sugar",sugarNormal:"Medium sugar",sugarSweet:"Sweet",yes:"Yes",no:"No",sizeRegular:"Regular",sizeLarge:"Large",iceNormal:"Normal ice",iceLess:"Less ice",iceNone:"No ice",serveIceLemon:"Ice & lemon",serveIce:"Ice only",servePlain:"Plain, chilled",warmYes:"Warmed",warmNo:"As it is"},
 
-      footOrders:"Orders (staff)", footTables:"Table QR codes",
-      announceTable:'You are at <b>Table {n}</b> — order here and we will bring it to you',
+            announceTable:'You are at <b>Table {n}</b> — order here and we will bring it to you',
       tableClearLabel:"Leave table", tableClearAria:"Leave table mode",
       shopNoteTable:"You are ordering to Table {n}. Choose what you like, confirm, and we will bring it over.",
       pickupInfoTable:"<b>Table {n}</b> — we will bring your order to your table.",
@@ -1348,37 +1344,60 @@ footer a:hover{color:var(--paper);padding-left:6px}
       orderSent:"Order sent to the shop",
       orderSendFailed:"The order could not be sent — try again, or send it below.",
       sendHintFailed:"Sending did not go through. Try again, or send the order to the shop in one tap:",
-      staffAccess:"Staff access", staffKeyLabel:"Staff key",
-      staffKeyPlaceholder:"Enter the staff key",
+      staffAccess:"Orders access", staffKeyLabel:"Access key",
+      staffKeyPlaceholder:"Enter your key",
       staffKeySave:"Save key", staffKeyClear:"Lock board",
-      staffKeyMissing:"Enter the staff key to receive orders from every table on this screen. It stays in this tab only.",
-      staffKeySaved:"Staff key saved for this tab — orders arrive automatically.",
+      staffKeyMissing:"Enter your staff, admin or owner key to receive orders from every table on this screen. It stays in this tab only.",
+      staffKeySaved:"Key saved for this tab — orders arrive automatically.",
+      staffKeyRoleSaved:"{role} key saved for this tab — orders arrive automatically.",
+      roleStaff:"Staff", roleAdmin:"Admin", roleOwner:"Owner",
       staffKeyRejected:"That key was not accepted. Check it and save again.",
+      needsHigherKey:"That action needs a higher key — sign in with the admin or owner key.",
       ordersTitle:"Orders",
       ordersNote:"Table and pickup orders, newest first. Move each order along as you prepare it.",
       ordersLiveConnected:"Live", ordersLiveDevice:"This device",
-      ordersLiveKey:"Staff key needed", ordersLiveOffline:"Offline — retrying",
+      ordersLiveKey:"Key needed", ordersLiveOffline:"Offline — retrying",
       statNew:"New", statPreparing:"Preparing", statReady:"Ready",
       filterActive:"Active", filterDone:"Finished", filterAll:"All",
       soundOn:"Sound on", soundOff:"Sound off", clearDone:"Clear finished",
       statusNew:"New", statusPreparing:"Preparing", statusReady:"Ready", statusDone:"Done", statusCancelled:"Cancelled",
       actStart:"Start preparing", actReady:"Mark ready", actDoneTable:"Served", actDonePickup:"Picked up", actCancel:"Cancel order",
+      actBack:"Move back", actReopen:"Reopen order", actDelete:"Delete order", actDeleteConfirm:"Tap again to delete",
+      orderDeleted:"Order deleted.", deleteFailed:"That order could not be deleted — try again.",
       ordersEmptyT:"No orders yet",
       ordersEmpty:"Orders placed on this device appear here. Once the order endpoint is connected, guest orders from every table arrive here automatically.",
       ordersEmptyLive:"Guest orders from every table and pickup will appear here automatically, newest first.",
       ordersEmptyActive:"Nothing waiting. New orders will appear here the moment they arrive.",
       ordersHintDevice:"Showing orders placed on this device. To receive orders from guests' phones on this screen automatically, connect the order endpoint — see the README.",
       ordersHintLive:"Connected — orders from every table and pickup arrive here automatically.",
-      ordersHintKey:"The orders server is connected, but this screen needs the staff key above before it can read guest orders.",
+      ordersHintKey:"The orders server is connected, but this screen needs a staff, admin or owner key above before it can read guest orders.",
       ordersHintOffline:"Cannot reach the orders server right now — showing the last orders this screen received, retrying automatically.",
       statusFailed:"That change could not be saved — check the connection and try again.",
+      orderLocalOnly:"On this device only — the server never received this order, so its status cannot be changed yet.",
+      actSendServer:"Send to server", actRemoveLocal:"Remove from this device",
+      localRemoved:"Removed from this device.",
+      statusNotOnServer:"That order is only on this device — send it to the server first, then move it along.",
+      originBlocked:"This address cannot reach the orders server — open the live site instead.",
+      ordersHintOrigin:"This page's address is not allowed to reach the orders server. Open the live site (ahdazzam.github.io/azzam-caffe) and the board will connect.",
       clearFailed:"Finished orders could not be cleared on the server — try again.",
       pickupWord:"Pickup", tableWord:"Table", justNow:"just now", minAgo:"{n} min ago", hourAgo:"{n} h ago",
       noteWord:"Note", payCashWord:"Cash", payCardWord:"Card via Comgate",
       tablesTitle:"Table QR codes",
       tablesNote:"One code for each of the 20 tables. A guest scans it, the menu opens with their table number, and every order carries that number to the shop.",
-      downloadPdf:"Download print file (PDF)",
-      tablesHint:"Print at 100%, cut along the dashed line, one card per table. The PDF holds the same 20 cards, four to an A4 page.",
+      printSheet:"Print the sheet",
+      tablesHint:"Print at 100%, cut along the dashed line, one card per table.",
+      ordersLockedT:"Orders are locked",
+      ordersLockedP:"Enter your staff, admin or owner key above. No orders are shown until the server accepts the key.",
+      tablesAccess:"Table QR access",
+      tablesKeyMissing:"Enter the admin or owner key to see the table QR codes. The staff key cannot open this sheet. It stays in this tab only.",
+      tablesLockedT:"Table QR codes are locked",
+      tablesLockedP:"The 20 table codes are not shown on the public site. Sign in with the admin or owner key above to view and print them.",
+      tablesDeniedT:"This sheet needs a higher key",
+      tablesDeniedP:"The staff key opens the orders board, not the table QR codes. Sign in with the admin or owner key.",
+      tablesLoadingT:"Checking your key…",
+      tablesLoadingP:"One moment — the codes arrive from the orders server.",
+      tablesFailedT:"The codes could not be loaded",
+      tablesFailedP:"The orders server did not answer with the QR sheet. Check the connection — and that the server has been redeployed with the admin and owner keys — then try again.",
       titles:{home:"AZZAM — Coffee Brand, Bratislava",shop:"Shop — AZZAM Coffee",brew:"Brew Guides — AZZAM Coffee",story:"Our Story — AZZAM Coffee",orders:"Orders — AZZAM Coffee",tables:"Table QR Codes — AZZAM Coffee"}
     },
     sk:{
@@ -1475,7 +1494,6 @@ footer a:hover{color:var(--paper);padding-left:6px}
       optLabels:{grind:"Mletie",milk:"Mlieko",sugar:"Cukor",shot:"Extra dávka",size:"Veľkosť",ice:"Ľad",cardamom:"Extra kardamón",warm:"Zohriať",serve:"Podávať s"},
       optValues:{regular:"Klasické mlieko",oat:"Ovsenné mlieko",lactoseFree:"Bez laktózy",sugarNone:"Bez cukru",sugarLess:"Menej cukru",sugarNormal:"Stredne sladké",sugarSweet:"Sladké",yes:"Áno",no:"Nie",sizeRegular:"Klasická",sizeLarge:"Veľká",iceNormal:"Klasický ľad",iceLess:"Menej ľadu",iceNone:"Bez ľadu",serveIceLemon:"Ľad a citrón",serveIce:"Len ľad",servePlain:"Samotná, vychladená",warmYes:"Zohriate",warmNo:"Ako je"},
 
-      footOrders:"Objednávky (personál)", footTables:"QR kódy na stoly",
       announceTable:'Ste pri <b>stole {n}</b> — objednajte tu a prinesieme vám to',
       tableClearLabel:"Opustiť stôl", tableClearAria:"Opustiť režim stola",
       shopNoteTable:"Objednávate k stolu {n}. Vyberte si, potvrďte a prinesieme vám to.",
@@ -1493,37 +1511,60 @@ footer a:hover{color:var(--paper);padding-left:6px}
       orderSent:"Objednávka odoslaná do obchodu",
       orderSendFailed:"Objednávku sa nepodarilo odoslať — skúste to znova alebo ju odošlite nižšie.",
       sendHintFailed:"Odoslanie neprešlo. Skúste to znova alebo odošlite objednávku do obchodu jedným ťuknutím:",
-      staffAccess:"Prístup pre personál", staffKeyLabel:"Kľúč personálu",
-      staffKeyPlaceholder:"Zadajte kľúč personálu",
+      staffAccess:"Prístup k objednávkam", staffKeyLabel:"Prístupový kľúč",
+      staffKeyPlaceholder:"Zadajte svoj kľúč",
       staffKeySave:"Uložiť kľúč", staffKeyClear:"Zamknúť nástenku",
-      staffKeyMissing:"Zadajte kľúč personálu, aby objednávky od každého stola prichádzali na túto obrazovku. Zostane len v tejto karte.",
-      staffKeySaved:"Kľúč personálu je uložený pre túto kartu — objednávky prichádzajú automaticky.",
+      staffKeyMissing:"Zadajte kľúč personálu, admina alebo majiteľa, aby objednávky od každého stola prichádzali na túto obrazovku. Zostane len v tejto karte.",
+      staffKeySaved:"Kľúč je uložený pre túto kartu — objednávky prichádzajú automaticky.",
+      staffKeyRoleSaved:"Kľúč ({role}) je uložený pre túto kartu — objednávky prichádzajú automaticky.",
+      roleStaff:"Personál", roleAdmin:"Admin", roleOwner:"Majiteľ",
       staffKeyRejected:"Tento kľúč nebol prijatý. Skontrolujte ho a uložte znova.",
+      needsHigherKey:"Táto akcia potrebuje vyšší kľúč — prihláste sa kľúčom admina alebo majiteľa.",
       ordersTitle:"Objednávky",
       ordersNote:"Objednávky od stolov a na odber, najnovšie prvé. Posúvajte každú objednávku, ako ju pripravujete.",
       ordersLiveConnected:"Naživo", ordersLiveDevice:"Toto zariadenie",
-      ordersLiveKey:"Treba kľúč personálu", ordersLiveOffline:"Offline — skúšame znova",
+      ordersLiveKey:"Treba kľúč", ordersLiveOffline:"Offline — skúšame znova",
       statNew:"Nové", statPreparing:"Pripravuje sa", statReady:"Hotové",
       filterActive:"Aktívne", filterDone:"Ukončené", filterAll:"Všetky",
       soundOn:"Zvuk zapnutý", soundOff:"Zvuk vypnutý", clearDone:"Vyčistiť ukončené",
       statusNew:"Nová", statusPreparing:"Pripravuje sa", statusReady:"Hotová", statusDone:"Hotovo", statusCancelled:"Zrušená",
       actStart:"Začať pripravovať", actReady:"Označiť ako hotovú", actDoneTable:"Podané", actDonePickup:"Vyzdvihnuté", actCancel:"Zrušiť objednávku",
+      actBack:"Vrátiť späť", actReopen:"Znova otvoriť", actDelete:"Zmazať objednávku", actDeleteConfirm:"Ťuknite znova na zmazanie",
+      orderDeleted:"Objednávka zmazaná.", deleteFailed:"Objednávku sa nepodarilo zmazať — skúste to znova.",
       ordersEmptyT:"Zatiaľ žiadne objednávky",
       ordersEmpty:"Objednávky zadané na tomto zariadení sa objavia tu. Po pripojení endpointu objednávok sem objednávky hostí od každého stola prídu automaticky.",
       ordersEmptyLive:"Objednávky hostí od každého stola aj na odber sa tu objavia automaticky, najnovšie prvé.",
       ordersEmptyActive:"Nič nečaká. Nové objednávky sa tu objavia hneď, ako prídu.",
       ordersHintDevice:"Zobrazujú sa objednávky zadané na tomto zariadení. Aby objednávky z telefónov hostí prichádzali na túto obrazovku automaticky, pripojte endpoint objednávok — pozrite README.",
       ordersHintLive:"Pripojené — objednávky od každého stola aj na odber prichádzajú sem automaticky.",
-      ordersHintKey:"Server objednávok je pripojený, ale táto obrazovka potrebuje kľúč personálu vyššie, aby mohla čítať objednávky hostí.",
+      ordersHintKey:"Server objednávok je pripojený, ale táto obrazovka potrebuje vyššie kľúč personálu, admina alebo majiteľa, aby mohla čítať objednávky hostí.",
       ordersHintOffline:"Server objednávok je momentálne nedostupný — zobrazujú sa posledné prijaté objednávky, skúšame to znova automaticky.",
       statusFailed:"Zmenu sa nepodarilo uložiť — skontrolujte pripojenie a skúste to znova.",
+      orderLocalOnly:"Len na tomto zariadení — server túto objednávku nikdy nedostal, takže jej stav zatiaľ nemožno zmeniť.",
+      actSendServer:"Odoslať na server", actRemoveLocal:"Odstrániť z tohto zariadenia",
+      localRemoved:"Odstránené z tohto zariadenia.",
+      statusNotOnServer:"Táto objednávka je len na tomto zariadení — najprv ju odošlite na server, potom ju posuňte.",
+      originBlocked:"Táto adresa nemá prístup k serveru objednávok — otvorte živú stránku.",
+      ordersHintOrigin:"Adresa tejto stránky nemá prístup k serveru objednávok. Otvorte živú stránku (ahdazzam.github.io/azzam-caffe) a nástenka sa pripojí.",
       clearFailed:"Ukončené objednávky sa na serveri nepodarilo vyčistiť — skúste to znova.",
       pickupWord:"Odber", tableWord:"Stôl", justNow:"práve teraz", minAgo:"pred {n} min", hourAgo:"pred {n} h",
       noteWord:"Poznámka", payCashWord:"Hotovosť", payCardWord:"Kartou cez Comgate",
       tablesTitle:"QR kódy na stoly",
       tablesNote:"Jeden kód pre každý z 20 stolov. Hosť ho naskenuje, menu sa otvorí s číslom jeho stola a každá objednávka nesie toto číslo do obchodu.",
-      downloadPdf:"Stiahnuť tlačový súbor (PDF)",
-      tablesHint:"Tlačte na 100 %, vystrihnite pozdĺž prerušovanej čiary, jedna kartička na stôl. PDF obsahuje tých istých 20 kartičiek, štyri na stránku A4.",
+      printSheet:"Vytlačiť hárok",
+      tablesHint:"Tlačte na 100 %, vystrihnite pozdĺž prerušovanej čiary, jedna kartička na stôl.",
+      ordersLockedT:"Objednávky sú zamknuté",
+      ordersLockedP:"Zadajte vyššie kľúč personálu, admina alebo majiteľa. Kým server kľúč neprijme, žiadne objednávky sa nezobrazia.",
+      tablesAccess:"Prístup ku QR kódom",
+      tablesKeyMissing:"Zadajte kľúč admina alebo majiteľa, aby ste videli QR kódy na stoly. Kľúč personálu tento hárok neotvorí. Zostane len v tejto karte.",
+      tablesLockedT:"QR kódy na stoly sú zamknuté",
+      tablesLockedP:"20 kódov na stoly sa na verejnej stránke nezobrazuje. Prihláste sa vyššie kľúčom admina alebo majiteľa, aby ste ich videli a vytlačili.",
+      tablesDeniedT:"Tento hárok potrebuje vyšší kľúč",
+      tablesDeniedP:"Kľúč personálu otvára nástenku objednávok, nie QR kódy na stoly. Prihláste sa kľúčom admina alebo majiteľa.",
+      tablesLoadingT:"Kontrolujeme váš kľúč…",
+      tablesLoadingP:"Moment — kódy prichádzajú zo servera objednávok.",
+      tablesFailedT:"Kódy sa nepodarilo načítať",
+      tablesFailedP:"Server objednávok neodpovedal hárkom QR kódov. Skontrolujte pripojenie — a či bol server znova nasadený s kľúčmi admina a majiteľa — a skúste to znova.",
       titles:{home:"AZZAM — Značka kávy, Bratislava",shop:"Obchod — AZZAM Coffee",brew:"Príprava — AZZAM Coffee",story:"Náš príbeh — AZZAM Coffee",orders:"Objednávky — AZZAM Coffee",tables:"QR kódy na stoly — AZZAM Coffee"}
     }
   };
@@ -2527,11 +2568,36 @@ footer a:hover{color:var(--paper);padding-left:6px}
   /* ---------- orders store + staff board ---------- */
   var ORDERS_KEY = "azzam-caffe-orders-v1";
   var STAFF_KEY_STORE = "azzam-caffe-staff-key";
+  var ROLE_STORE = "azzam-caffe-access-role";
   var orderFilter = "active", soundOn = true, knownOrderIds = null, lastOrderFetch = 0;
-  /* device = no endpoint yet · key = endpoint set, staff key missing/rejected
+  /* device = no endpoint yet · key = endpoint set, access key missing/rejected
      live = last fetch succeeded · offline = endpoint unreachable */
   var ordersConnection = ORDERS.endpoint ? "key" : "device";
-  var staffKeyRejected = false, pendingStatus = {};
+  var staffKeyRejected = false, pendingStatus = {}, armedDelete = null, armedDeleteTimer = null;
+  /* The role the server reported for the saved key: staff < admin < owner.
+     Unknown (null) until the first successful fetch proves it — the board
+     then shows staff controls only, never controls the key may not use. */
+  var accessRole = null;
+  try {
+    var savedRole = sessionStorage.getItem(ROLE_STORE);
+    if (savedRole === "staff" || savedRole === "admin" || savedRole === "owner") accessRole = savedRole;
+  } catch (e) {}
+  function roleLevel(){ return {staff:1, admin:2, owner:3}[accessRole] || 0; }
+  function canAdmin(){ return !ORDERS.endpoint || roleLevel() >= 2; }
+  /* The board shows nothing — no orders, no counters, no tools — until
+     the server has accepted the key in this tab and named its role.
+     Anyone who opens #/orders without a key sees only the key panel. */
+  function boardUnlocked(){
+    return !ORDERS.endpoint || (!!staffKey() && !staffKeyRejected && !!accessRole);
+  }
+  function canOwner(){ return roleLevel() >= 3; }
+  function setAccessRole(role){
+    accessRole = (role === "staff" || role === "admin" || role === "owner") ? role : null;
+    try {
+      if (accessRole) sessionStorage.setItem(ROLE_STORE, accessRole);
+      else sessionStorage.removeItem(ROLE_STORE);
+    } catch (e) {}
+  }
   function loadOrders(){
     try {
       var list = JSON.parse(localStorage.getItem(ORDERS_KEY) || "[]");
@@ -2555,12 +2621,15 @@ footer a:hover{color:var(--paper);padding-left:6px}
     if (!found) list.unshift(order);
     saveOrders(list);
   }
-  /* The staff key lives in sessionStorage only: closing the tab locks the
-     board, and it is never written into the page or localStorage. */
+  /* The access key (staff, admin or owner) lives in sessionStorage only:
+     closing the tab locks the board, and it is never written into the
+     page or localStorage. Its role is re-proved by the server on every
+     fetch; changing or clearing the key forgets the old role at once. */
   function staffKey(){
     try { return sessionStorage.getItem(STAFF_KEY_STORE) || ""; } catch (e) { return ""; }
   }
   function setStaffKey(key){
+    setAccessRole(null);
     try {
       if (key) sessionStorage.setItem(STAFF_KEY_STORE, key);
       else sessionStorage.removeItem(STAFF_KEY_STORE);
@@ -2582,7 +2651,7 @@ footer a:hover{color:var(--paper);padding-left:6px}
     if (!ORDERS.endpoint) return Promise.resolve(false);
     var payload = {};
     Object.keys(order).forEach(function(k){
-      if (k !== "deliveryState") payload[k] = order[k];
+      if (k !== "deliveryState" && k !== "onServer") payload[k] = order[k];
     });
     return fetchWithTimeout(ORDERS.endpoint, {
       method:"POST", headers:{"Content-Type":"application/json"},
@@ -2607,6 +2676,36 @@ footer a:hover{color:var(--paper);padding-left:6px}
     if (options.body) options.headers["Content-Type"] = "application/json";
     return fetchWithTimeout(ORDERS.endpoint + path, options, 12000);
   }
+  /* An order the server never received (placed on this device before the
+     server went live, or its sending failed) cannot have its status
+     changed on the server — the board offers to send or remove it
+     instead of an advance button that can only fail. */
+  function orderIsLocalOnly(o){
+    return !!ORDERS.endpoint && !o.onServer && o.deliveryState !== "sent";
+  }
+  function readStaffError(r){
+    return r.json().then(function(d){ return {status:r.status, code:(d && d.error) || ""}; },
+      function(){ return {status:r.status, code:""}; });
+  }
+  function noteStaffError(e){
+    /* Returns the toast to show for a refused board request. */
+    if (e && e.code === "origin_not_allowed"){
+      ordersConnection = "origin";
+      return STR[lang].originBlocked;
+    }
+    if (e && e.code === "insufficient_role"){
+      /* The key is valid, just not high enough for that action — the
+         board stays live and the key is not marked rejected. */
+      ordersConnection = "live";
+      return STR[lang].needsHigherKey;
+    }
+    if (e && e.status === 401){
+      ordersConnection = "key"; staffKeyRejected = true;
+      return STR[lang].staffKeyRejected;
+    }
+    ordersConnection = "offline";
+    return null;
+  }
   function setOrderStatus(id, status){
     var list = loadOrders(), previous = null;
     list.forEach(function(o){ if (o.id === id){ previous = o.status; o.status = status; } });
@@ -2625,19 +2724,25 @@ footer a:hover{color:var(--paper);padding-left:6px}
     staffFetch("/status", {method:"POST", body:JSON.stringify({id:id, status:status})})
       .then(function(r){
         if (r.ok){ ordersConnection = "live"; return; }
-        throw r;
+        return readStaffError(r).then(function(e){ throw e; });
       })
-      .catch(function(r){
-        /* Honest board: a change the server refused is rolled back. */
+      .catch(function(e){
+        /* Honest board: a change the server refused is rolled back, and
+           the toast names the real reason instead of blaming the
+           connection for everything. */
         var back = loadOrders();
-        back.forEach(function(o){ if (o.id === id) o.status = previous; });
+        back.forEach(function(o){
+          if (o.id !== id) return;
+          o.status = previous;
+          if (e && e.status === 404){ o.deliveryState = "failed"; o.onServer = false; }
+        });
         saveOrders(back);
-        if (r && (r.status === 401 || r.status === 403)){
-          ordersConnection = "key"; staffKeyRejected = true;
+        if (e && e.status === 404){
+          ordersConnection = "live";
+          toast(STR[lang].statusNotOnServer);
         } else {
-          ordersConnection = "offline";
+          toast(noteStaffError(e) || STR[lang].statusFailed);
         }
-        toast(STR[lang].statusFailed);
       })
       .then(function(){
         delete pendingStatus[id];
@@ -2651,27 +2756,35 @@ footer a:hover{color:var(--paper);padding-left:6px}
     if (!force && Date.now() - lastOrderFetch < 8000) return;
     lastOrderFetch = Date.now();
     staffFetch("", {method:"GET"}).then(function(r){
-      if (r.status === 401 || r.status === 403){
-        ordersConnection = "key"; staffKeyRejected = true;
-        renderOrders();
-        return null;
-      }
-      if (!r.ok) throw new Error("orders " + r.status);
+      if (!r.ok) return readStaffError(r).then(function(e){ throw e; });
       return r.json();
     }).then(function(data){
       if (!data) return;
       var remote = data.orders || [];
       if (!Array.isArray(remote)) return;
       ordersConnection = "live"; staffKeyRejected = false;
-      var byId = {};
-      loadOrders().forEach(function(o){ byId[o.id] = o; });
-      remote.forEach(function(o){ if (o && o.id) byId[o.id] = o; });
-      var merged = Object.keys(byId).map(function(k){ return byId[k]; })
+      /* The server names this key's role; an older Worker that does not
+         is treated as staff, so no admin/owner control is ever shown
+         on a guess. */
+      setAccessRole(data.role || "staff");
+      var remoteIds = {};
+      remote.forEach(function(o){
+        if (o && o.id){ o.onServer = true; o.deliveryState = "sent"; remoteIds[o.id] = true; }
+      });
+      /* The server list is authoritative for orders it received: a local
+         copy the server no longer lists (cleared, expired) is dropped
+         instead of resurrecting. Orders the server never received stay,
+         marked local-only, so staff can send or remove them. */
+      var keptLocal = loadOrders().filter(function(o){
+        return !remoteIds[o.id] && orderIsLocalOnly(o);
+      });
+      var merged = remote.concat(keptLocal)
         .sort(function(a,b){ return b.ts - a.ts; });
       saveOrders(merged);
       renderOrders();
-    }).catch(function(){
-      if (ordersConnection !== "key") ordersConnection = "offline";
+    }).catch(function(e){
+      if (e && (e.status || e.code)) noteStaffError(e);
+      else if (ordersConnection !== "key" && ordersConnection !== "origin") ordersConnection = "offline";
       renderOrders();
     });
   }
@@ -2681,7 +2794,11 @@ footer a:hover{color:var(--paper);padding-left:6px}
     var s = STR[lang], hasKey = !!staffKey();
     panel.hidden = !ORDERS.endpoint;
     if (!ORDERS.endpoint) return;
+    var roleName = accessRole === "owner" ? s.roleOwner
+      : accessRole === "admin" ? s.roleAdmin
+      : accessRole === "staff" ? s.roleStaff : "";
     $("#staffKeyStatus").textContent = staffKeyRejected ? s.staffKeyRejected
+      : hasKey && roleName ? s.staffKeyRoleSaved.replace("{role}", roleName)
       : hasKey ? s.staffKeySaved : s.staffKeyMissing;
     var input = $("#staffKeyInput");
     input.placeholder = hasKey ? "••••••••••••" : s.staffKeyPlaceholder;
@@ -2720,10 +2837,81 @@ footer a:hover{color:var(--paper);padding-left:6px}
     return {new:s.statusNew, preparing:s.statusPreparing, ready:s.statusReady,
             done:s.statusDone, cancelled:s.statusCancelled}[st] || st;
   }
+  function sendLocalOrder(id){
+    var order = null;
+    loadOrders().forEach(function(o){ if (o.id === id) order = o; });
+    if (!order || pendingStatus[id]) return;
+    pendingStatus[id] = true;
+    renderOrders();
+    sendOrderToServer(order).then(function(sent){
+      delete pendingStatus[id];
+      if (sent){
+        /* The server stores it as a new order, whatever its local
+           status was; the next fetch replaces this copy with its own. */
+        order.deliveryState = "sent"; order.onServer = true; order.status = "new";
+        updateStoredOrder(order);
+        toast(STR[lang].orderSent);
+        fetchRemoteOrders(true);
+      } else {
+        order.deliveryState = "failed";
+        updateStoredOrder(order);
+        toast(STR[lang].orderSendFailed);
+      }
+      renderOrders();
+    });
+  }
+  /* Owner only: delete one order outright. Two taps — the first arms the
+     button ("Tap again to delete"), the second sends it. */
+  function deleteOrder(id){
+    if (pendingStatus[id]) return;
+    if (armedDelete !== id){
+      armedDelete = id;
+      if (armedDeleteTimer) clearTimeout(armedDeleteTimer);
+      armedDeleteTimer = setTimeout(function(){ armedDelete = null; renderOrders(); }, 4000);
+      renderOrders();
+      return;
+    }
+    armedDelete = null;
+    if (armedDeleteTimer) clearTimeout(armedDeleteTimer);
+    pendingStatus[id] = true;
+    renderOrders();
+    staffFetch("/delete", {method:"POST", body:JSON.stringify({id:id})})
+      .then(function(r){
+        if (r.ok){ ordersConnection = "live"; return; }
+        return readStaffError(r).then(function(e){ throw e; });
+      })
+      .then(function(){
+        saveOrders(loadOrders().filter(function(o){ return o.id !== id; }));
+        toast(STR[lang].orderDeleted);
+      })
+      .catch(function(e){
+        if (e && e.status === 404){
+          saveOrders(loadOrders().filter(function(o){ return o.id !== id; }));
+          toast(STR[lang].orderDeleted);
+        } else {
+          toast(noteStaffError(e) || STR[lang].deleteFailed);
+        }
+      })
+      .then(function(){
+        delete pendingStatus[id];
+        renderOrders();
+        fetchRemoteOrders(true);
+      });
+  }
   function renderOrders(){
     var board = $("#ordersBoard");
     if (!board) return;
     var s = STR[lang], list = loadOrders();
+    if (!boardUnlocked()){
+      knownOrderIds = null;
+      renderStaffPanel();
+      $("#ordersTools").hidden = true;
+      $("#ordersHint").textContent = s.ordersHintKey;
+      board.innerHTML = '<div class="orders-empty"><h3>' + esc(s.ordersLockedT) + "</h3><p>" +
+        esc(s.ordersLockedP) + "</p></div>";
+      return;
+    }
+    $("#ordersTools").hidden = false;
     /* chime when a genuinely new order lands while the board is open */
     var ids = {};
     list.forEach(function(o){ ids[o.id] = true; });
@@ -2740,7 +2928,7 @@ footer a:hover{color:var(--paper);padding-left:6px}
       '<span class="stat-pill s-ready"><i class="dot"></i>' + esc(s.statReady) + "<b>" + counts.ready + "</b></span>";
     $("#ordersLiveLabel").textContent = !ORDERS.endpoint ? s.ordersLiveDevice
       : ordersConnection === "live" ? s.ordersLiveConnected
-      : ordersConnection === "offline" ? s.ordersLiveOffline : s.ordersLiveKey;
+      : (ordersConnection === "offline" || ordersConnection === "origin") ? s.ordersLiveOffline : s.ordersLiveKey;
     renderStaffPanel();
     $("#ordersFilters").innerHTML = [["active",s.filterActive],["done",s.filterDone],["all",s.filterAll]].map(function(f){
       return '<button type="button" role="tab" data-ofilter="' + f[0] + '" aria-selected="' + (f[0] === orderFilter) + '">' + esc(f[1]) + "</button>";
@@ -2751,9 +2939,13 @@ footer a:hover{color:var(--paper);padding-left:6px}
     var soundBtn = $("#ordersSound");
     soundBtn.textContent = soundOn ? s.soundOn : s.soundOff;
     soundBtn.classList.toggle("on", soundOn);
-    $("#ordersClear").textContent = s.clearDone;
+    var clearBtn = $("#ordersClear");
+    clearBtn.textContent = s.clearDone;
+    /* Clearing finished orders is admin work; staff never see the button. */
+    clearBtn.hidden = !canAdmin();
     $("#ordersHint").textContent = !ORDERS.endpoint ? s.ordersHintDevice
       : ordersConnection === "live" ? s.ordersHintLive
+      : ordersConnection === "origin" ? s.ordersHintOrigin
       : ordersConnection === "offline" ? s.ordersHintOffline : s.ordersHintKey;
     var shown = list.filter(function(o){
       if (orderFilter === "active") return o.status === "new" || o.status === "preparing" || o.status === "ready";
@@ -2780,22 +2972,58 @@ footer a:hover{color:var(--paper);padding-left:6px}
       var next = {new:["preparing", s.actStart], preparing:["ready", s.actReady],
                   ready:["done", o.table ? s.actDoneTable : s.actDonePickup]}[o.status];
       var busy = pendingStatus[o.id] ? " disabled" : "";
-      var btns = next
-        ? '<div class="oc-btns"><button type="button" class="btn" data-advance="' + esc(o.id) + '" data-to="' + next[0] + '"' + busy + '>' + esc(next[1]) + '</button></div>' +
-          '<button type="button" class="oc-cancel" data-advance="' + esc(o.id) + '" data-to="cancelled"' + busy + '>' + esc(s.actCancel) + "</button>"
-        : "";
+      var localOnly = orderIsLocalOnly(o);
+      /* Controls follow the key's role, exactly as the Worker enforces:
+         staff move forward, admin also cancels, owner also moves back /
+         reopens and deletes. A control the key cannot use is not shown. */
+      var small = "";
+      if (!localOnly && ORDERS.endpoint){
+        if (next && canAdmin())
+          small += '<button type="button" class="oc-cancel" data-advance="' + esc(o.id) + '" data-to="cancelled"' + busy + '>' + esc(s.actCancel) + "</button>";
+        var back = {preparing:"new", ready:"preparing", done:"ready", cancelled:"new"}[o.status];
+        if (back && canOwner())
+          small += '<button type="button" class="oc-cancel" data-advance="' + esc(o.id) + '" data-to="' + back + '"' + busy + '>' +
+            esc(o.status === "cancelled" ? s.actReopen : s.actBack) + "</button>";
+        if (canOwner())
+          small += '<button type="button" class="oc-cancel' + (armedDelete === o.id ? " armed" : "") +
+            '" data-delete-order="' + esc(o.id) + '"' + busy + '>' +
+            esc(armedDelete === o.id ? s.actDeleteConfirm : s.actDelete) + "</button>";
+      } else if (!localOnly && next){
+        /* Device-only board (no endpoint): the old local behaviour. */
+        small = '<button type="button" class="oc-cancel" data-advance="' + esc(o.id) + '" data-to="cancelled"' + busy + '>' + esc(s.actCancel) + "</button>";
+      }
+      var btns = localOnly
+        ? (next ? '<div class="oc-btns"><button type="button" class="btn" data-send-server="' + esc(o.id) + '"' + busy + '>' + esc(s.actSendServer) + '</button></div>' : "") +
+          '<div class="oc-actions"><button type="button" class="oc-cancel" data-remove-local="' + esc(o.id) + '"' + busy + '>' + esc(s.actRemoveLocal) + "</button></div>"
+        : (next ? '<div class="oc-btns"><button type="button" class="btn" data-advance="' + esc(o.id) + '" data-to="' + next[0] + '"' + busy + '>' + esc(next[1]) + '</button></div>' : "") +
+          (small ? '<div class="oc-actions">' + small + "</div>" : "");
       return '<article class="order-card is-' + esc(o.status) + '">' +
         '<div class="oc-top"><span class="oc-no">' + esc(o.no || "") + '</span><span class="oc-ago">' + esc(timeAgo(o.ts)) + "</span></div>" +
         '<div class="oc-top"><span class="oc-where">' + esc(where) + '</span>' +
         '<span class="status-pill st-' + esc(o.status) + '">' + esc(statusLabel(o.status)) + "</span></div>" +
         '<ul class="oc-items">' + items + "</ul>" +
         (o.note ? '<p class="oc-note">' + esc(s.noteWord) + ": " + esc(o.note) + "</p>" : "") +
+        (localOnly ? '<p class="oc-local">' + esc(s.orderLocalOnly) + "</p>" : "") +
         '<div class="oc-meta">' + meta + "</div>" +
         '<div class="oc-foot"><div class="oc-total"><span>' + esc(s.total) + "</span><b>" + money(o.total || 0) + "</b></div>" + btns + "</div>" +
         "</article>";
     }).join("") + "</div>";
     $$("[data-advance]", board).forEach(function(b){
       b.addEventListener("click", function(){ setOrderStatus(b.getAttribute("data-advance"), b.getAttribute("data-to")); });
+    });
+    $$("[data-send-server]", board).forEach(function(b){
+      b.addEventListener("click", function(){ sendLocalOrder(b.getAttribute("data-send-server")); });
+    });
+    $$("[data-remove-local]", board).forEach(function(b){
+      b.addEventListener("click", function(){
+        var id = b.getAttribute("data-remove-local");
+        saveOrders(loadOrders().filter(function(o){ return o.id !== id; }));
+        renderOrders();
+        toast(STR[lang].localRemoved);
+      });
+    });
+    $$("[data-delete-order]", board).forEach(function(b){
+      b.addEventListener("click", function(){ deleteOrder(b.getAttribute("data-delete-order")); });
     });
   }
   $("#ordersSound").addEventListener("click", function(){
@@ -2811,17 +3039,12 @@ footer a:hover{color:var(--paper);padding-left:6px}
     if (!ORDERS.endpoint){ clearLocal(); return; }
     if (!staffKey()){ ordersConnection = "key"; renderOrders(); toast(STR[lang].staffKeyMissing); return; }
     staffFetch("/finished", {method:"DELETE"}).then(function(r){
-      if (!r.ok) throw r;
+      if (!r.ok) return readStaffError(r).then(function(e){ throw e; });
       ordersConnection = "live";
       clearLocal();
-    }).catch(function(r){
-      if (r && (r.status === 401 || r.status === 403)){
-        ordersConnection = "key"; staffKeyRejected = true;
-      } else {
-        ordersConnection = "offline";
-      }
+    }).catch(function(e){
       renderOrders();
-      toast(STR[lang].clearFailed);
+      toast(noteStaffError(e) || STR[lang].clearFailed);
     });
   });
   $("#staffKeyForm").addEventListener("submit", function(e){
@@ -2832,22 +3055,70 @@ footer a:hover{color:var(--paper);padding-left:6px}
     input.value = "";
     staffKeyRejected = false;
     ordersConnection = "offline"; /* until the first fetch proves otherwise */
-    renderOrders();
+    tableQrData = null; tablesState = "locked";
+    renderOrders(); renderTables();
     fetchRemoteOrders(true);
   });
   $("#staffKeyClear").addEventListener("click", function(){
     setStaffKey("");
     staffKeyRejected = false;
     ordersConnection = "key";
-    renderOrders();
+    tableQrData = null; tablesState = "locked";
+    renderOrders(); renderTables();
   });
   window.addEventListener("storage", function(e){
     if (e.key === ORDERS_KEY && route === "orders") renderOrders();
   });
 
-  /* ---------- table QR sheet ---------- */
+  /* ---------- table QR sheet (admin / owner only) ---------- */
+  /* The codes are not in this page. They are fetched from the orders
+     server, which only answers an admin or owner key; a staff key gets
+     a refusal and a guest sees only the locked panel. */
+  var tableQrData = null, tablesState = "locked";
+  function ordersBase(){ return ORDERS.endpoint.replace(/\/orders\/?$/, ""); }
+  function fetchTableQr(){
+    if (!ORDERS.endpoint){ tablesState = "failed"; renderTables(); return; }
+    if (!staffKey()){ tablesState = "locked"; renderTables(); return; }
+    if (tableQrData){ tablesState = "ready"; renderTables(); return; }
+    tablesState = "loading"; renderTables();
+    fetchWithTimeout(ordersBase() + "/admin/table-qr", {
+      method:"GET", headers:{"Authorization":"Bearer " + staffKey()}
+    }, 12000).then(function(r){
+      if (r.ok) return r.json();
+      return readStaffError(r).then(function(e){ throw e; });
+    }).then(function(data){
+      if (!data || !data.tables) throw {status:0, code:"bad_response"};
+      tableQrData = data.tables;
+      if (data.role) setAccessRole(data.role);
+      staffKeyRejected = false;
+      tablesState = "ready";
+      renderTables(); renderOrders();
+    }).catch(function(e){
+      if (e && e.code === "insufficient_role") tablesState = "denied";
+      else if (e && e.status === 401){ staffKeyRejected = true; tablesState = "locked"; }
+      else tablesState = "failed";
+      renderTables(); renderOrders();
+    });
+  }
+  function renderTablesPanel(){
+    var panel = $("#tablesPanel");
+    if (!panel) return;
+    var s = STR[lang], hasKey = !!staffKey();
+    var roleName = accessRole === "owner" ? s.roleOwner
+      : accessRole === "admin" ? s.roleAdmin
+      : accessRole === "staff" ? s.roleStaff : "";
+    $("#tablesKeyStatus").textContent = staffKeyRejected ? s.staffKeyRejected
+      : hasKey && roleName ? s.staffKeyRoleSaved.replace("{role}", roleName)
+      : hasKey ? s.staffKeySaved : s.tablesKeyMissing;
+    var input = $("#tablesKeyInput");
+    input.placeholder = hasKey ? "••••••••••••" : s.staffKeyPlaceholder;
+    $("#tablesKeySave").textContent = s.staffKeySave;
+    var clear = $("#tablesKeyClear");
+    clear.textContent = s.staffKeyClear;
+    clear.hidden = !hasKey;
+  }
   function qrSVG(n){
-    var raw = atob(TABLE_QR[n]), bits = "", i, r, c;
+    var raw = atob(tableQrData[n]), bits = "", i, r, c;
     for (i = 0; i < raw.length; i++){
       var b = raw.charCodeAt(i).toString(2);
       bits += ("00000000" + b).slice(-8);
@@ -2870,7 +3141,23 @@ footer a:hover{color:var(--paper);padding-left:6px}
   }
   function renderTables(){
     var grid = $("#tablesGrid");
-    if (!grid || grid.dataset.done) return;
+    if (!grid) return;
+    var s = STR[lang];
+    renderTablesPanel();
+    var ready = tablesState === "ready" && !!tableQrData;
+    $("#tablesActions").hidden = !ready;
+    $("#tablesHint").hidden = !ready;
+    if (!ready){
+      var msg = tablesState === "loading" ? [s.tablesLoadingT, s.tablesLoadingP]
+        : tablesState === "denied" ? [s.tablesDeniedT, s.tablesDeniedP]
+        : tablesState === "failed" ? [s.tablesFailedT, s.tablesFailedP]
+        : [s.tablesLockedT, s.tablesLockedP];
+      grid.innerHTML = '<div class="orders-empty" style="grid-column:1/-1"><h3>' + esc(msg[0]) +
+        "</h3><p>" + esc(msg[1]) + "</p></div>";
+      delete grid.dataset.done;
+      return;
+    }
+    if (grid.dataset.done) return;
     grid.dataset.done = "1";
     var html = "";
     for (var n = 1; n <= ORDERS.tables; n++){
@@ -2885,6 +3172,27 @@ footer a:hover{color:var(--paper);padding-left:6px}
     }
     grid.innerHTML = html;
   }
+  $("#tablesKeyForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    var input = $("#tablesKeyInput"), key = input.value.trim();
+    if (!key) return;
+    setStaffKey(key);
+    input.value = "";
+    staffKeyRejected = false;
+    ordersConnection = "offline"; /* until the server proves the key */
+    tableQrData = null;
+    renderOrders();
+    fetchRemoteOrders(true);
+    fetchTableQr();
+  });
+  $("#tablesKeyClear").addEventListener("click", function(){
+    setStaffKey("");
+    staffKeyRejected = false;
+    ordersConnection = "key";
+    tableQrData = null; tablesState = "locked";
+    renderOrders(); renderTables();
+  });
+  $("#tablesPrint").addEventListener("click", function(){ window.print(); });
   /* ---------- hero / marquee / calc ---------- */
   function renderHeroTitle(){
     var s = STR[lang];
@@ -2980,7 +3288,7 @@ footer a:hover{color:var(--paper);padding-left:6px}
     $$("[data-nav]").forEach(function(a){ a.classList.toggle("active", a.getAttribute("data-nav") === r); });
     document.title = STR[lang].titles[r];
     if (r === "orders"){ renderOrders(); fetchRemoteOrders(true); }
-    if (r === "tables") renderTables();
+    if (r === "tables"){ renderTables(); fetchTableQr(); }
     window.scrollTo({top:0, behavior:"auto"});
     observeReveals();
   }

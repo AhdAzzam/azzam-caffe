@@ -6,17 +6,28 @@
  *                             validated, prices checked against the menu
  *                             catalogue below). Idempotent on the order id,
  *                             so a retry never creates a duplicate.
- *   GET    /orders            Staff list, newest first (staff key required).
- *   POST   /orders/status     Staff move an order along (staff key required).
- *   DELETE /orders/finished   Staff clear finished orders (staff key).
+ *   GET    /orders            Order list, newest first (any access key;
+ *                             the response names the key's role).
+ *   POST   /orders/status     Move an order along. Forward moves need the
+ *                             staff key, cancelling needs admin, moving
+ *                             back / reopening needs the owner key.
+ *   DELETE /orders/finished   Clear finished orders (admin key or higher).
+ *   POST   /orders/delete     Delete one order outright (owner key only).
+ *   GET    /admin/table-qr    The 20 table QR codes (admin key or
+ *                             higher) — never shipped in the page.
  *   GET    /health            Liveness + database check.
  *   POST   /payments/comgate  Stub for now: answers 501 until the Comgate
  *                             merchant account exists. See README.md.
  *
- * Secrets (set with `wrangler secret put`, never commit them):
- *   STAFF_KEY   Long random key the shop types once into the #/orders page.
- *               It is sent as `Authorization: Bearer <key>` and kept by the
- *               page in sessionStorage only.
+ * Secrets (set with `wrangler secret put`, never commit them) — three
+ * access keys, each a long random value typed once into the #/orders
+ * page, sent as `Authorization: Bearer <key>` and kept by the page in
+ * sessionStorage only. A higher key can do everything a lower one can:
+ *   STAFF_KEY   Day-to-day board: see orders, move them forward.
+ *   ADMIN_KEY   Staff, plus cancel orders, clear finished ones, and
+ *               see/print the table QR sheet.
+ *   OWNER_KEY   Admin, plus move an order back / reopen it and delete
+ *               an order outright — fixing mistakes.
  *
  * Vars (wrangler.toml):
  *   ALLOWED_ORIGINS  Comma-separated site origins allowed to call this API,
@@ -33,13 +44,45 @@ const MAX_ITEMS = 50;
 const MAX_TOTAL_QTY = 200;
 const TABLES = 20;
 const STATUSES = ["new", "preparing", "ready", "done", "cancelled"];
-const TRANSITIONS = {
-  new: ["preparing", "cancelled"],
-  preparing: ["ready", "cancelled"],
-  ready: ["done", "cancelled"],
-  done: [],
-  cancelled: [],
+/* Forward = the normal flow (staff). Cancelling an active order is
+   admin. Back = undoing a tap / reopening a finished order (owner). */
+const FORWARD = { new: "preparing", preparing: "ready", ready: "done" };
+const BACK = { preparing: "new", ready: "preparing", done: "ready", cancelled: "new" };
+const ACTIVE = ["new", "preparing", "ready"];
+
+/* Access-key hierarchy: a higher role can do everything below it. */
+const ROLE_LEVEL = { staff: 1, admin: 2, owner: 3 };
+const ROLE_SECRETS = [["owner", "OWNER_KEY"], ["admin", "ADMIN_KEY"], ["staff", "STAFF_KEY"]];
+
+/* Table QR codes: module matrices (33x33, packed bits, base64) for the
+   ?table=N links, one per table. They live here, not in the page, and
+   are only served to an admin/owner key (GET /admin/table-qr) so the
+   public site never shows the sheet. Regenerate if the site address
+   ever changes; the printable PDF is kept in the repository under
+   _private/, which the site does not serve. */
+const TABLE_QR = {
+  1: "/gafP8EXk1Bupwnrt19XNdut07LsFCxFB/qqqv4BUjgAvg/TPny0XJt74GmazB1l3ee6Egnf4L37nByRk5TBeU/M6tB62N7efptE33M+l7mcz+BsyQ3fSNvLForfOH1hOm2Ok/lA+QB2HkV/k+pq0FJT8euqQo/F1N7Gfus4qMEEDTic/rBTkQA=",
+  2: "/kafP8EXk1Burwnrt1pXNdut07LsFCxFB/qqqv4BYjgAvg/TPnyUXJtJ4Gma1ZFl3e+2kgnd4b37nNrxk5TieU/M68B62N7efptnxnI+jzWcj+wuSQ3cyYvLFoifOH0jKm2OkvlA+QB2HkV/i+pq0FoT8euowo/F1J7GfusYqMEEDTic/qBTkQA=",
+  3: "/gafP8EXk1Burwnrt1ZXNduvU7LsFGxFB/qqqv4BcjgAvh/TPni0XJtq4GmaxZFl3e46EgnezX37nNjRk5TDSU/My8B62N7efptl1nI+hj1cz+liqQ3ewBvLFg7/OH1DCm2Os/lA+QB0HkV/mmpq0FrT8euqAo/F1A7Gfus4qMEEPTic/qBTkQA=",
+  4: "/safP8FaJZBunGRLt15XNdujZWrsE0HxB/qqqv4BxOMAt3JlpbyUXJtXxrL3ZjTTBoO6EgnYSqaWK/sHSPihWU/MfhsXbjZIpfbU3vO+gKLxOT200mBsTQvLFN2Sjqay8QA4kulA+QB7qMY/uYfqEFYT8eul9F+t1zNwpus4qMEEm+Px/s3lSgA=",
+  5: "/gafP8E3k1Bupwnrt1JXNdusU7LsFGxFB/qqqv4BYjgAvg/TPji0XJtZ8GmazRll3eI2kgnewL37nJyRk5SAaU/M6sB62Nr+fptWzvO+nzFcz+Vu6Q3eRJvLFoifOH1gCm2Os+lA+QBUHkV/k2pq0FbT8euqgo/F1M7GfusYqMEEHTic/qBTkQA=",
+  6: "/safP8FaJZBulGRLt1dXNduh5WrsEwHxB/qqqv4B5OMAt2JlpbiUXJtGxrL3b7jTBoo6EgnZZ2aWKz9HSPijaU/MXwsXbjZIpfb11/K+kSYxOTS6smBtxcvLFFmyjqaQwQA4sulA+QB5qMY/sAfqEF6T8eultF+t1+Nwpus4qMEEq+Px/t3lSgA=",
+  7: "/gafP8E3k1Burwnrt1tXNduu07LsFCxFB/qqqv4BQjgAvh/TPjy0XJtI8GmaxJVl3eu2kgnf7X37nFjRk5SCWU/My9B62Nr+fpt3x/K+jrWcz+xgiQ3fzFvLFgy/OH1COm2Ok+lA+QBWHkV/mupq0F5T8euqwo/F1B7GfusYqMEELTic/rBTkQA=",
+  8: "/kafP8EHk1Butwnrt1dXNduu07LsFOxFB/qqqv4BcjgAvg/TPniUXJtJ+Gma1R1l3eK0EgnfZL37nF7Rk5TASU/My8B62J7cfJtlxvM+jzGcj+RiqQ3cZAvLFsi/OH0DCm2Os+lA+QB2HkV/kmpq0F4T8euqQo/F1Z7Gfut4qMEEHTic/qBTkQA=",
+  9: "/gafP8EHk1Butwnrt1tXNdusU7LsFKxFB/qqqv4BYjgAvh/TPny0XJtq+GmaxR1l3eM4kgncSH37nFzxk5TheU/M68B62J7cfJtn1vM+hjlcz+EuSQ3ebZvLFk7fOH1jKm2OkulA+QB0HkV/g+pq0F7T8euogo/F1Q7GfutYqMEELTic/qBTkQA=",
+  10: "/mrfP8Eko1BuroHrt1sKNduuebLsFiAFB/qqqv4BIQgAvm7TPiQqXJtXn+ma36Cl3en/OgnfqGn7nYpHs5Savm/MTpVq2M4gXptbg+s+lzwUz+H2443c4w/bFthZOH0DJX2Nk9xQ+QBNPkV/nXNq0FhfseuraA/F1duGfusGqMEETiic/s9DkQA=",
+  11: "/urfP8FJFZBulexLt1MKNdujT2rsEc2xB/qqqv4Bl9MAtwNlpaQKXJtKuTL3bQkTBoHzOgnbA7KWKqmxaPj6jm/M2l4HbiaWhfbKkms+gKO5eTSqmOBtyh/bFE10jqaQzhA7ksxQ+QBCiMY/v57qEFCf8eumPt+t16YwpusmqMEEyPPx/qL1SgA=",
+  12: "/mrfP8Eko1BuroHrt18KNduuebLsFuAFB/qqqv4BIQgAvm7TPmQqXJtlh+ma3yyl3ez7ugnfpSn7nUwHs5T4rm/MboVq2IoiXptbmms+lzTUz+V6I43cS8/bFtwZOH1BNX2NssxQ+QBvPkV/lPJq0FBfseutKA/F1EuGfusGqMEEfiic/t9DkQA=",
+  13: "/mrfP8Eko1BuroHrt1cKNduu+bLsFmAFB/qqqv4BIQgAvm7TPmQKXJtVl+ma1qil3eT3ugneqCn7nQpHs5SYnm/MTpVq2I4iXptKi+s+ljAUz+2wg43dYt/bFppZOH1gBX2Ns9xQ+QBNPkV/jXJq0Fif8eutyA/F1VuGfusmqMEETiic/t9DkQA=",
+  14: "/urfP8FJFZBuhexLt1sKNdujz2rsEQ2xB/qqqv4Bt9MAtwNlpeQKXJtpsTL3bIkTBoz5ugnZinKWKmnxaPj5vm/M2l4HbiK0hfbbims+iCP5eTnquOBuS5/bFE80jqaQ/hA7k8xQ+QBCiMY/pp5qEFifseuiHt+t16YwputmqMEE6PPx/rL1SgA=",
+  15: "/mrfP8Eko1BuvoHrt1MKNduu+bLsFuAFB/qqqv4BAQgAvm7TPmQqXJt0l+ma3iCl3eT1ugndIan7nUoHs5SZjm/MTpVq2MoCXptKm+s+n7xUz+y2w43fYo/bFtoZOH0DFX2NktxQ+QBNPkV/hHPq0FBf8euvSA/F1duGfutGqMEEbiic/t9DkQA=",
+  16: "/mrfP8Eko1BuvoHrt18KNduuebLsFqAFB/qqqv4BAQgAvm7TPiQKXJt2n+ma1yil3en9OgncIen7ncoHs5Sbrm/MTpVq2IoAXptbk+s+nrBUz+Dwo43e41/bFpgZOH1gNX2NstxQ+QBNPkV/lHLq0FCfseup6A/F1VuGfutmqMEEbiic/s9DkQA=",
+  17: "/twEP8FHLVBut6Vrt0t79duv3SLsEa49B/qqqv4AjzAAn8pBS7hbm4cPq3vT/SKdPmcqV78GotEYEKjV+rCKWXO9Shcj/AA4vRVR793l8Yx3QdyoSqlODVOq0kwQHO955vO13nqL/IBMsEW/pNZqkFQuMfuoLJ+N18W+numdxXcE0BB//uvR2AA=",
+  18: "/lwEP8FEIVBupoHrt1d79dumebLsECglB/qqqv4BkwAAgu7TZ3x7m4c2h+ma1ayFX+Ik178EK+HbHYxns5TIeXO9b5Vq2MYi3JNi/t3l5bC0Tek0A43cKYOq0lo5OH1jp3Wt32qL/IBvvkV/nHNq0EiucfunqA/F0gOm/umdxXcE7CC8/t9DkQA=",
+  19: "/twEP8FHLVBur6Vrt0979duv3SLsES49B/qqqv4AnzAAn8pBS/xbm4cPs3vT/a6dPmoo178GKtEYEO61+rCoSXO9axcj/EQ6vRVz713l6IS3QdVs6qlNAJOq0o4wHO9a9vO13nqL/IBOskW/rNfqkFBuMfuubJ+N1pW+num9xXcE0BB//vvR2AA=",
+  20: "/irfP8Eko1BupoHrt14KNduuebLsFiAFB/qqqv4BEQgAvm7TPiQKXJtln+maxiyl3eHzugndqWn7nUwns5S5vm/MT4Vq2M4gXpt4muo+j7AUj+20Y43fYl/bFtoZOH1BNX2NktxQ+QBNPkV/hXNq0FAfseup6A/F1ZuGfusmqMEETiic/t9DkQA=",
 };
+
 
 /* Menu catalogue: id -> { price (EUR), kind, name {en, sk} }.
    Mirrors PRODUCTS in index.html (draft prices, to be confirmed).
@@ -124,10 +167,11 @@ function optionDelta(product, options) {
 }
 
 class HttpError extends Error {
-  constructor(status, code, message) {
+  constructor(status, code, message, required) {
     super(message || code);
     this.status = status;
     this.code = code;
+    if (required) this.required = required;
   }
 }
 
@@ -170,24 +214,51 @@ async function sha256(text) {
   return new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)));
 }
 
-/* Constant-time staff-key check. Fails closed when STAFF_KEY is unset. */
-async function isStaff(request, env) {
-  if (!env.STAFF_KEY) return false;
-  const match = /^Bearer\s+(.+)$/i.exec(request.headers.get("Authorization") || "");
-  if (!match) return false;
-  const [given, expected] = await Promise.all([sha256(match[1].trim()), sha256(env.STAFF_KEY)]);
-  let diff = 0;
-  for (let i = 0; i < given.length; i++) diff |= given[i] ^ expected[i];
-  return diff === 0;
+function keysConfigured(env) {
+  return {
+    staff: !!env.STAFF_KEY,
+    admin: !!env.ADMIN_KEY,
+    owner: !!env.OWNER_KEY,
+  };
 }
 
-async function requireStaff(request, env) {
-  if (!env.STAFF_KEY) {
-    throw new HttpError(503, "server_not_configured", "STAFF_KEY secret is not set on the Worker.");
+/* Which role does the presented key belong to? Constant-time comparison
+   against every configured secret, highest role first (so if two secrets
+   were ever set to the same value, the higher role wins). Returns null
+   for a missing or wrong key. */
+async function accessRole(request, env) {
+  const match = /^Bearer\s+(.+)$/i.exec(request.headers.get("Authorization") || "");
+  if (!match) return null;
+  const given = await sha256(match[1].trim());
+  let role = null;
+  for (const [name, secret] of ROLE_SECRETS) {
+    if (!env[secret]) continue;
+    const expected = await sha256(env[secret]);
+    let diff = 0;
+    for (let i = 0; i < given.length; i++) diff |= given[i] ^ expected[i];
+    if (diff === 0 && !role) role = name;
   }
-  if (!(await isStaff(request, env))) {
-    throw new HttpError(401, "staff_key_required", "A valid staff key is required.");
+  return role;
+}
+
+/* Require at least `minRole`. Fails closed when no key secret is set at
+   all; a valid but too-low key gets 403 insufficient_role (with the role
+   that would be needed), never a misleading "wrong key". */
+async function requireRole(request, env, minRole) {
+  const configured = keysConfigured(env);
+  if (!configured.staff && !configured.admin && !configured.owner) {
+    throw new HttpError(503, "server_not_configured",
+      "No access-key secret (STAFF_KEY / ADMIN_KEY / OWNER_KEY) is set on the Worker.");
   }
+  const role = await accessRole(request, env);
+  if (!role) {
+    throw new HttpError(401, "access_key_required", "A valid staff, admin or owner key is required.");
+  }
+  if (ROLE_LEVEL[role] < ROLE_LEVEL[minRole]) {
+    throw new HttpError(403, "insufficient_role",
+      "This needs the " + minRole + " key or higher.", minRole);
+  }
+  return role;
 }
 
 function requireDb(env) {
@@ -355,10 +426,12 @@ async function getOrder(db, id) {
 
 async function createOrder(request, env, origin) {
   const db = requireDb(env);
-  if (!env.STAFF_KEY) {
-    /* Fail closed: without a staff key nobody could read the order back,
-       so the site falls back to WhatsApp/email instead of losing it. */
-    throw new HttpError(503, "server_not_configured", "STAFF_KEY secret is not set on the Worker.");
+  const configured = keysConfigured(env);
+  if (!configured.staff && !configured.admin && !configured.owner) {
+    /* Fail closed: without any access key nobody could read the order
+       back, so the site falls back to WhatsApp/email instead of losing it. */
+    throw new HttpError(503, "server_not_configured",
+      "No access-key secret (STAFF_KEY / ADMIN_KEY / OWNER_KEY) is set on the Worker.");
   }
   if (env.ORDER_RATE_LIMITER) {
     const ip = request.headers.get("CF-Connecting-IP") ||
@@ -393,18 +466,19 @@ async function createOrder(request, env, origin) {
 }
 
 async function listOrders(request, env, origin) {
-  await requireStaff(request, env);
+  const role = await requireRole(request, env, "staff");
   const db = requireDb(env);
   const url = new URL(request.url);
   let limit = Number(url.searchParams.get("limit") || 200);
   if (!Number.isInteger(limit) || limit < 1) limit = 200;
   limit = Math.min(limit, 200);
   const { results } = await db.prepare("SELECT * FROM orders ORDER BY ts DESC LIMIT ?").bind(limit).all();
-  return json({ ok: true, orders: (results || []).map(rowToOrder) }, 200, origin);
+  /* `role` tells the board which controls to show for this key. */
+  return json({ ok: true, role, orders: (results || []).map(rowToOrder) }, 200, origin);
 }
 
 async function updateStatus(request, env, origin) {
-  await requireStaff(request, env);
+  const role = await requireRole(request, env, "staff");
   const db = requireDb(env);
   const body = await readJson(request);
   const id = cleanString(body && body.id, 80, "id");
@@ -414,10 +488,19 @@ async function updateStatus(request, env, origin) {
   }
   const current = await getOrder(db, id);
   if (!current) throw new HttpError(404, "order_not_found", "No such order.");
-  if (current.status === status) return json({ ok: true, order: current }, 200, origin);
-  if (!TRANSITIONS[current.status].includes(status)) {
+  if (current.status === status) return json({ ok: true, role, order: current }, 200, origin);
+  /* What kind of move is this, and whose key may make it? */
+  let needed = null;
+  if (FORWARD[current.status] === status) needed = "staff";
+  else if (status === "cancelled" && ACTIVE.includes(current.status)) needed = "admin";
+  else if (BACK[current.status] === status) needed = "owner";
+  if (!needed) {
     throw new HttpError(409, "invalid_transition",
       "Order is " + current.status + " and cannot become " + status + ".");
+  }
+  if (ROLE_LEVEL[role] < ROLE_LEVEL[needed]) {
+    throw new HttpError(403, "insufficient_role",
+      "This needs the " + needed + " key or higher.", needed);
   }
   const result = await db.prepare(
     "UPDATE orders SET status = ?, updated_at = datetime('now') WHERE id = ? AND status = ?"
@@ -425,23 +508,47 @@ async function updateStatus(request, env, origin) {
   if (!result || !result.meta || !result.meta.changes) {
     throw new HttpError(409, "invalid_transition", "Order changed in the meantime; refresh the board.");
   }
-  return json({ ok: true, order: await getOrder(db, id) }, 200, origin);
+  return json({ ok: true, role, order: await getOrder(db, id) }, 200, origin);
 }
 
 async function clearFinished(request, env, origin) {
-  await requireStaff(request, env);
+  const role = await requireRole(request, env, "admin");
   const db = requireDb(env);
   const result = await db.prepare("DELETE FROM orders WHERE status IN ('done', 'cancelled')").run();
-  return json({ ok: true, deleted: (result && result.meta && result.meta.changes) || 0 }, 200, origin);
+  return json({ ok: true, role, deleted: (result && result.meta && result.meta.changes) || 0 }, 200, origin);
+}
+
+/* Owner only: remove one order outright (a test order, a duplicate).
+   POST rather than DELETE-with-body so every client can send the id. */
+async function deleteOrder(request, env, origin) {
+  const role = await requireRole(request, env, "owner");
+  const db = requireDb(env);
+  const body = await readJson(request);
+  const id = cleanString(body && body.id, 80, "id");
+  if (!id) throw new HttpError(400, "invalid_order", "Body must be {\"id\": ...}.");
+  const result = await db.prepare("DELETE FROM orders WHERE id = ?").bind(id).run();
+  if (!result || !result.meta || !result.meta.changes) {
+    throw new HttpError(404, "order_not_found", "No such order.");
+  }
+  return json({ ok: true, role, deleted: 1 }, 200, origin);
+}
+
+/* The table QR sheet: admin/owner only. The matrices are not in the
+   page, so this is the only way the site can show the codes. */
+async function tableQr(request, env, origin) {
+  const role = await requireRole(request, env, "admin");
+  return json({ ok: true, role, tables: TABLE_QR }, 200, origin);
 }
 
 async function health(env, origin) {
   const db = requireDb(env);
   await db.prepare("SELECT 1 AS ok").first();
+  const configured = keysConfigured(env);
   return json({
     ok: true,
     service: "azzam-orders",
-    staffKeyConfigured: !!env.STAFF_KEY,
+    staffKeyConfigured: configured.staff,
+    keysConfigured: configured,
     time: new Date().toISOString(),
   }, 200, origin);
 }
@@ -462,13 +569,15 @@ export default {
         return preflight(origin);
       }
       if (path === "/" && method === "GET") {
-        return json({ ok: true, service: "azzam-orders", endpoints: ["/health", "/orders", "/orders/status", "/orders/finished", "/payments/comgate"] }, 200, origin);
+        return json({ ok: true, service: "azzam-orders", endpoints: ["/health", "/orders", "/orders/status", "/orders/finished", "/orders/delete", "/admin/table-qr", "/payments/comgate"] }, 200, origin);
       }
       if (path === "/health" && method === "GET") return await health(env, origin);
       if (path === "/orders" && method === "POST") return await createOrder(request, env, origin);
       if (path === "/orders" && method === "GET") return await listOrders(request, env, origin);
       if (path === "/orders/status" && method === "POST") return await updateStatus(request, env, origin);
       if (path === "/orders/finished" && method === "DELETE") return await clearFinished(request, env, origin);
+      if (path === "/orders/delete" && method === "POST") return await deleteOrder(request, env, origin);
+      if (path === "/admin/table-qr" && method === "GET") return await tableQr(request, env, origin);
       if ((path === "/payments/comgate" || path === "/payments/comgate/webhook") && method === "POST") {
         /* Comgate stub: implemented once the merchant account is approved.
            It will create the order as pending payment, create the Comgate
@@ -478,12 +587,14 @@ export default {
            keeps PAYMENT.createPaymentEndpoint empty. */
         return json({ ok: false, error: "comgate_not_configured", message: "Card payment via Comgate is being activated." }, 501, origin);
       }
-      const known = ["/", "/health", "/orders", "/orders/status", "/orders/finished", "/payments/comgate", "/payments/comgate/webhook"];
+      const known = ["/", "/health", "/orders", "/orders/status", "/orders/finished", "/orders/delete", "/admin/table-qr", "/payments/comgate", "/payments/comgate/webhook"];
       if (known.includes(path)) throw new HttpError(405, "method_not_allowed", method + " is not allowed here.");
       throw new HttpError(404, "not_found", "No such endpoint.");
     } catch (err) {
       if (err instanceof HttpError) {
-        return json({ ok: false, error: err.code, message: err.message }, err.status, origin || null);
+        const body = { ok: false, error: err.code, message: err.message };
+        if (err.required) body.required = err.required;
+        return json(body, err.status, origin || null);
       }
       console.error("azzam-orders error", err);
       return json({ ok: false, error: "internal_error", message: "Something went wrong on the orders server." }, 500, origin || null);
