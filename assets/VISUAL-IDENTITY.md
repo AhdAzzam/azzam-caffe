@@ -3,7 +3,7 @@
 **Brand:** AZZAM Coffee, Bratislava
 **Idea:** Italian espresso discipline meets Arabic cardamom ritual.
 **Tagline in use:** "Espresso discipline with an Arabic soul."
-**Last updated:** 2027-01-01 (Comgate payment chosen; identity unchanged)
+**Last updated:** 2027-01-01 (desserts section added — European café classics with an Arabic touch; Comgate payment chosen earlier the same day; identity unchanged)
 **Source of truth:** the design tokens at the top of `index.html` (`:root`). If this file and the site ever disagree, the site tokens win and this file gets updated.
 
 This file lives in `assets/` so it is saved to GitHub together with every image and icon the brand uses.
@@ -87,7 +87,7 @@ Scale & habits:
 - Cards: radius 28px, 1px `--line` border, `--card` surface. Feature/banner/calculator blocks: radius 36px. Buttons, filters, chips, badges: fully rounded pills (999px).
 - Content width 1200px, side padding 28px (20px on phones). Sections breathe: ≈104px top padding on desktop, 76px on mobile.
 - Shadows are soft and brown-tinted, never grey/black: `0 24px 50px -22px rgba(59,35,20,.35)` (large), `0 10px 28px -14px rgba(59,35,20,.3)` (small).
-- Grids: products 3-up → 2-up (≤1020px) → 1-up (≤600px); category tiles 4-up → 2-up; on phones a floating espresso-brown bottom navigation bar replaces the top nav.
+- Grids: products 3-up → 2-up (≤1020px) → 1-up (≤600px); category tiles 5-up (drinks, desserts, juices, sodas, coming soon) → 3-up (≤1020px) → 2-up on phones with the last tile centered; on phones a floating espresso-brown bottom navigation bar replaces the top nav.
 
 ## 5. Imagery — the circle rule
 
@@ -96,10 +96,10 @@ Scale & habits:
 How it is implemented:
 
 - The image fills the circle (`object-fit: cover`, `object-position: 50% 50%` unless a focal point is set) and is clipped by the circle. On hover the image scales gently to `1.045` inside the circle; the circle itself may lift.
-- Scenic photos (coffee drinks, juices, espresso, cezve) are center-cropped by the circle. If the subject is off-center, a per-product focal point (`pos` in the product data, e.g. Arabic coffee `80% 50%`) keeps it in the middle of the circle.
+- Scenic photos (coffee drinks, desserts, juices, espresso, cezve) are center-cropped by the circle. Dessert photos are square 840×840 masters, subject centered, so the whole piece (or pair) sits complete inside the circle. If the subject is off-center, a per-product focal point (`pos` in the product data, e.g. Arabic coffee `80% 50%`) keeps it in the middle of the circle.
 - Plain-backdrop product shots (coffee bags, soda cans, the cold-brew bottle) use square versions (the `*-sq.jpg` masters in `assets/`, served as the numbered SVG wrappers listed in §9): the original studio backdrop is extended to a square so the whole product stays complete and centered while its own background fills the circle seamlessly. The original portrait files are kept next to them.
 - The same full-bleed circle applies to the small round images: hero product chip, cart thumbnails, and the fly-to-cart animation.
-- Badges (Bestseller / Signature / Coming soon) sit as a small pale pill at the top center of the circle, roasted-chestnut text, uppercase, letter-spacing `0.24em`.
+- Badges (Bestseller / Signature / Arabic classic / Coming soon) sit as a small pale pill at the top center of the circle, roasted-chestnut text, uppercase, letter-spacing `0.24em`.
 - Photography style: warm natural light, shallow depth, neutral studio backdrops for packaged goods, real café scenes for drinks. No cold blue light, no pure-white e-commerce cutouts except the soda cans' own backdrop.
 
 Other imagery:
@@ -107,6 +107,7 @@ Other imagery:
 - Hero: arched photo of the Concept 01 matte-cream Espresso Blend bag (large ring stain) with brass cezve and cup against a deep espresso-brown wall and marble table (`assets/asset-03.svg`, master `brand-hero.jpg`) with living steam rising from the cup (see §6; steam overlay anchored at left 54% / top 34%, width 28%, height 30% to sit on this cup), a rotating circular text badge ("Azzam Coffee — Bratislava —"), and a floating product chip.
 - Feature section: full-height cezve pouring photo beside espresso-brown copy.
 - Brew cards and story use rectangular/arch photos — rectangles are for editorial photography, circles are for products.
+- Desserts (added 2027-01-01): six items — Butter Croissant, Tiramisu, Basque Cheesecake and Viennese Apple Strudel (the European café classics), Pistachio Baklava ("Arabic classic" badge, also the desserts category-tile photo) and Date Ma'amoul (the two from home). Home shows three of them under "Something sweet with it" (croissant, tiramisu, baklava) with a "See all desserts" link into the shop's Desserts category; prices are the same unconfirmed draft as the rest of the menu.
 
 ## 6. Motion — the living background
 
@@ -135,12 +136,12 @@ The background is never static:
 
 - The shop speaks **English and Slovak** (EN/SK switch in the header); product names stay in English where they are blend names, descriptions translate.
 - Tone: calm, classic, confident. Short sentences. Ritual words (cezve, cardamom, small batches, sealed at its peak) over marketing hype.
-- Service model stated everywhere: **order ahead, pick up at the shop in Bratislava**; drinks are prepared when the customer arrives; pay by card via Comgate (being activated — until then the copy says so plainly and offers cash) or cash at pickup.
+- Service model stated everywhere: **order ahead, pick up at the shop in Bratislava**; drinks are prepared when the customer arrives and desserts are baked fresh; pay by card via Comgate (being activated — until then the copy says so plainly and offers cash) or cash at pickup.
 - Arabic appears as a heritage accent (قهوة عزام), never as full UI text.
 
 ## 9. Asset inventory (`assets/`)
 
-**The site references only the numbered files `asset-01.svg` … `asset-27.svg`** (with a `?v=` cache-bust). Those exact names are what exists in the GitHub repository (`AhdAzzam/azzam-caffe`) and on GitHub Pages — pointing `index.html` at the descriptive `.jpg` master names breaks every image on Pages with 404s (this happened on 2026-12-31). Each numbered file is an SVG wrapper embedding the master JPEG unchanged; the descriptive masters are kept alongside for editing, and a wrapper is regenerated from its master whenever a photo changes. Never rename the numbered files or revert references to master names without renaming on GitHub in the same change.
+**The site references only the numbered files `asset-01.svg` … `asset-33.svg`** (with a `?v=` cache-bust). Those exact names are what exists in the GitHub repository (`AhdAzzam/azzam-caffe`) and on GitHub Pages — pointing `index.html` at the descriptive `.jpg` master names breaks every image on Pages with 404s (this happened on 2026-12-31). Each numbered file is an SVG wrapper embedding the master JPEG unchanged; the descriptive masters are kept alongside for editing, and a wrapper is regenerated from its master whenever a photo changes. Never rename the numbered files or revert references to master names without renaming on GitHub in the same change.
 
 | Served file | Master | Subject |
 | --- | --- | --- |
@@ -171,8 +172,14 @@ The background is never static:
 | `asset-25.svg` | `soda-pepsi-sq.jpg` | Pepsi can |
 | `asset-26.svg` | `soda-sprite-sq.jpg` | Sprite can |
 | `asset-27.svg` | `soda-fanta-sq.jpg` | Fanta can |
+| `asset-28.svg` | `dessert-croissant.jpg` | Butter croissant |
+| `asset-29.svg` | `dessert-tiramisu.jpg` | Tiramisu slice |
+| `asset-30.svg` | `dessert-cheesecake.jpg` | Basque cheesecake slice |
+| `asset-31.svg` | `dessert-strudel.jpg` | Viennese apple strudel slice |
+| `asset-32.svg` | `dessert-baklava.jpg` | Pistachio baklava (also the desserts tile) |
+| `asset-33.svg` | `dessert-maamoul.jpg` | Date ma'amoul |
 
-Master naming: lowercase, hyphenated, prefixed by category (`bag-`, `drink-`, `juice-`, `soda-`); plain-backdrop products also keep a `-sq` square master and the portrait original (`bag-*.jpg`, `soda-*.jpg`, `soon-coldbrew.jpg`). A new photo gets the next free `asset-NN.svg` number, added to this table and pushed to GitHub with the page change. `VISUAL-IDENTITY.md` is this file.
+Master naming: lowercase, hyphenated, prefixed by category (`bag-`, `drink-`, `dessert-`, `juice-`, `soda-`); plain-backdrop products also keep a `-sq` square master and the portrait original (`bag-*.jpg`, `soda-*.jpg`, `soon-coldbrew.jpg`). A new photo gets the next free `asset-NN.svg` number, added to this table and pushed to GitHub with the page change. `VISUAL-IDENTITY.md` is this file.
 
 ## 10. Do / don't
 
