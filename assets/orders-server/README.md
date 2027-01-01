@@ -15,14 +15,26 @@ Shop screen ──POST /orders/status───────▶ Worker ──▶ D
 Files: `worker.js` (the whole API), `schema.sql` (database), `wrangler.toml`
 (config), `test.mjs` (offline tests with a fake database).
 
-## What you need
+## Live deployment (since 2027-01-01)
 
-- A free [Cloudflare account](https://dash.cloudflare.com/sign-up) — this is
-  the one thing only the café owner can create. Everything below is then a
-  few commands.
-- Node.js on the computer you deploy from (for `npx wrangler …`).
+- **Worker:** `https://azzam-orders.ahdazzam01.workers.dev`
+- **Orders endpoint used by the site:** `https://azzam-orders.ahdazzam01.workers.dev/orders`
+  (`ORDERS.endpoint` in `../../index.html` is already set to this).
+- **Health check:** `curl https://azzam-orders.ahdazzam01.workers.dev/health`
+- **Staff key:** already set as the Worker secret `STAFF_KEY` on Cloudflare.
+  It is not in this repository or the website. On the shop screen open
+  `#/orders`, type it into **Staff access** and save; the key is kept in
+  that tab's `sessionStorage` only — closing the tab locks the board again.
+  Guests never see it.
+- **Redeploying from this folder:** `wrangler.toml` already carries the
+  live D1 `database_id`, so `npx wrangler deploy` binds to the same
+  database. Secrets (`STAFF_KEY`, later Comgate) live on Cloudflare and
+  are untouched by deploys.
 
-## Deploy, step by step
+## Deploy from scratch / redeploy, step by step
+
+You need the café owner's Cloudflare account and Node.js on the computer
+you deploy from (for `npx wrangler …`).
 
 Run these from this folder (`assets/orders-server/`):
 
@@ -31,7 +43,8 @@ Run these from this folder (`assets/orders-server/`):
 npx wrangler login
 
 # 2. Create the orders database — copy the printed database_id
-#    into wrangler.toml (replace REPLACE_WITH_D1_DATABASE_ID)
+#    into wrangler.toml (replace the database_id there;
+#    for the live café it is already set — skip steps 2–4)
 npx wrangler d1 create azzam-orders
 
 # 3. Create the table
@@ -43,29 +56,26 @@ npx wrangler d1 execute azzam-orders --remote --file=./schema.sql
 npx wrangler secret put STAFF_KEY
 
 # 5. Deploy — note the printed address, e.g.
-#    https://azzam-orders.<your-subdomain>.workers.dev
+#    https://azzam-orders.ahdazzam01.workers.dev  (the live address)
 npx wrangler deploy
 ```
 
-Then connect the website: in `../../index.html` set
+The website is already connected: in `../../index.html`
 
 ```js
-var ORDERS = { endpoint: "https://azzam-orders.<your-subdomain>.workers.dev/orders", … };
+var ORDERS = { endpoint: "https://azzam-orders.ahdazzam01.workers.dev/orders", … };
 ```
 
-and publish the site as usual (push to GitHub). That single value flips the
-site live: confirmations say the order is on its way, the send-to-shop
-button disappears, and the orders board shows **Live**.
-
-Finally, on the shop screen open `#/orders`, type the staff key into
-**Staff access** and save. The key is kept in that tab's `sessionStorage`
-only — closing the tab locks the board again. Guests never see it; without
-it the board can only show orders placed on that same device.
+Confirmations say the order is on its way once the server accepts it, the
+send-to-shop button only appears as a fallback if sending fails, and the
+orders board shows **Live** once the staff key is typed in (see above).
+If the Worker address ever changes, update that one value and publish the
+site as usual (push to GitHub).
 
 ### Check it works
 
 ```bash
-curl https://azzam-orders.<your-subdomain>.workers.dev/health
+curl https://azzam-orders.ahdazzam01.workers.dev/health
 # {"ok":true,"service":"azzam-orders","staffKeyConfigured":true,…}
 ```
 
@@ -132,5 +142,5 @@ full flow before deploying.
    flip the order to `new` + paid so it appears on the board. Never trust
    the browser's return URL alone.
 4. Set `PAYMENT.createPaymentEndpoint` in `../../index.html` to
-   `https://azzam-orders.<your-subdomain>.workers.dev/payments/comgate`.
+   `https://azzam-orders.ahdazzam01.workers.dev/payments/comgate`.
    The checkout copy flips to the live wording by itself.

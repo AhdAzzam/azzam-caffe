@@ -1185,7 +1185,7 @@ footer a:hover{color:var(--paper);padding-left:6px}
      assets/orders-server/ already reserves POST /payments/comgate for this
      (it answers 501 until implemented). Once the Comgate merchant account
      is approved and that route is implemented, set createPaymentEndpoint
-     to "https://azzam-orders.<subdomain>.workers.dev/payments/comgate";
+     to "https://azzam-orders.ahdazzam01.workers.dev/payments/comgate";
      it receives the order as JSON and must answer with
      {"redirectUrl":"https://…"} pointing at Comgate, and the order only
      reaches the staff board after the Worker's webhook verifies payment.
@@ -1200,19 +1200,18 @@ footer a:hover{color:var(--paper);padding-left:6px}
      matrices below are baked in (33x33, packed bits, base64) so the sheet
      renders with no library and no network. Regenerate them if the site
      address ever changes.
-     Orders: with endpoint empty, an order is kept on the device that placed
-     it (so the #/orders board shows it there) and the confirmation offers
-     to send it to the shop by WhatsApp (set whatsapp to the shop number in
-     international format, digits only) or email. The orders server is
-     ready in assets/orders-server/ (Cloudflare Worker + D1, deploy steps in
-     its README): once deployed, set endpoint to
-     "https://azzam-orders.<subdomain>.workers.dev/orders" and every order
-     reaches the shop's #/orders board automatically. The board then asks
-     for the staff key (kept in sessionStorage only, sent as a Bearer
-     token); guests never need it. If sending ever fails, the confirmation
-     offers a retry plus the WhatsApp/email fallback, so no order is lost.
+     Orders: the orders server is live (deployed 2027-01-01, Cloudflare
+     Worker + D1, package in assets/orders-server/). Endpoint below points
+     at it, so every confirmed order is POSTed there and reaches the
+     shop's #/orders board automatically. The board asks for the staff
+     key (kept in sessionStorage only, sent as a Bearer token); guests
+     never need it. If sending ever fails, the confirmation offers a
+     retry plus a WhatsApp/email fallback (set whatsapp to the shop
+     number in international format, digits only), so no order is lost.
+     Clearing endpoint would fall back to keeping orders on the device
+     that placed them.
      Menu prices also live in the Worker's catalogue — keep both in sync. */
-  var ORDERS = { endpoint:"", whatsapp:"", email:"hello@azzam.coffee", tables:20 };
+  var ORDERS = { endpoint:"https://azzam-orders.ahdazzam01.workers.dev/orders", whatsapp:"", email:"hello@azzam.coffee", tables:20 };
   var TABLE_QR = {
     1:"/gafP8EXk1Bupwnrt19XNdut07LsFCxFB/qqqv4BUjgAvg/TPny0XJt74GmazB1l3ee6Egnf4L37nByRk5TBeU/M6tB62N7efptE33M+l7mcz+BsyQ3fSNvLForfOH1hOm2Ok/lA+QB2HkV/k+pq0FJT8euqQo/F1N7Gfus4qMEEDTic/rBTkQA=",
     2:"/kafP8EXk1Burwnrt1pXNdut07LsFCxFB/qqqv4BYjgAvg/TPnyUXJtJ4Gma1ZFl3e+2kgnd4b37nNrxk5TieU/M68B62N7efptnxnI+jzWcj+wuSQ3cyYvLFoifOH0jKm2OkvlA+QB2HkV/i+pq0FoT8euowo/F1J7GfusYqMEEDTic/qBTkQA=",
@@ -2489,9 +2488,9 @@ footer a:hover{color:var(--paper);padding-left:6px}
     rows += "<div><span>" + esc(s.coPayment) + "</span><span>" + esc(payLabel) + "</span></div>";
     rows += '<div class="grand"><span>' + esc(s.total) + "</span><span>" + money(o.total) + "</span></div>";
     $("#receipt").innerHTML = rows;
-    /* Sent orders need nothing more. Until the endpoint is connected —
-       or if sending failed — one tap sends the order to the shop by
-       WhatsApp (if a number is set) or email, with a retry first. */
+    /* Sent orders need nothing more. If sending failed, one tap sends
+       the order to the shop by WhatsApp (if a number is set) or email,
+       with a retry first. */
     var wrap = $("#sendWrap"), link = $("#sendToShop"), retry = $("#retrySend");
     if (sent){ wrap.hidden = true; return; }
     wrap.hidden = false;
