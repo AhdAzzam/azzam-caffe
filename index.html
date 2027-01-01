@@ -1020,11 +1020,8 @@ footer a:hover{color:var(--paper);padding-left:6px}
           <button type="button" class="small-btn" id="tablesKeyClear" hidden></button>
         </form>
       </div>
-      <div class="tables-actions" id="tablesActions" hidden>
-        <button type="button" class="btn" id="tablesPrint"><span data-i18n="printSheet">Print the sheet</span><span class="arr" aria-hidden="true">↓</span></button>
-      </div>
       <div class="tables-grid" id="tablesGrid"></div>
-      <p class="shop-note" id="tablesHint" data-i18n="tablesHint" hidden>Print at 100%, cut along the dashed line, one card per table.</p>
+      <p class="shop-note" id="tablesHint" data-i18n="tablesHint" hidden>Print this sheet from your browser at 100%, cut along the dashed line, one card per table.</p>
     </div>
   </section>
 </div>
@@ -1211,8 +1208,8 @@ footer a:hover{color:var(--paper);padding-left:6px}
      the table number then travels with the order. The QR codes themselves
      are not in this page: the matrices live on the orders server and the
      #/tables sheet only renders them after an admin or owner key is
-     proved there. The printable PDF is kept in the repository under
-     _private/, which the site does not serve. Neither #/tables nor
+     proved there; the codes are generated on the server and stored
+     nowhere in this page or the public repository. Neither #/tables nor
      #/orders is linked from the site — bookmark them on the shop screen.
      Orders: the orders server is live (deployed 2027-01-01, Cloudflare
      Worker + D1, package in assets/orders-server/). Endpoint below points
@@ -1384,8 +1381,7 @@ footer a:hover{color:var(--paper);padding-left:6px}
       noteWord:"Note", payCashWord:"Cash", payCardWord:"Card via Comgate",
       tablesTitle:"Table QR codes",
       tablesNote:"One code for each of the 20 tables. A guest scans it, the menu opens with their table number, and every order carries that number to the shop.",
-      printSheet:"Print the sheet",
-      tablesHint:"Print at 100%, cut along the dashed line, one card per table.",
+      tablesHint:"Print this sheet from your browser at 100%, cut along the dashed line, one card per table.",
       ordersLockedT:"Orders are locked",
       ordersLockedP:"Enter your staff, admin or owner key above. No orders are shown until the server accepts the key.",
       tablesAccess:"Table QR access",
@@ -1551,8 +1547,7 @@ footer a:hover{color:var(--paper);padding-left:6px}
       noteWord:"Poznámka", payCashWord:"Hotovosť", payCardWord:"Kartou cez Comgate",
       tablesTitle:"QR kódy na stoly",
       tablesNote:"Jeden kód pre každý z 20 stolov. Hosť ho naskenuje, menu sa otvorí s číslom jeho stola a každá objednávka nesie toto číslo do obchodu.",
-      printSheet:"Vytlačiť hárok",
-      tablesHint:"Tlačte na 100 %, vystrihnite pozdĺž prerušovanej čiary, jedna kartička na stôl.",
+      tablesHint:"Hárok vytlačte z prehliadača na 100 %, vystrihnite pozdĺž prerušovanej čiary, jedna kartička na stôl.",
       ordersLockedT:"Objednávky sú zamknuté",
       ordersLockedP:"Zadajte vyššie kľúč personálu, admina alebo majiteľa. Kým server kľúč neprijme, žiadne objednávky sa nezobrazia.",
       tablesAccess:"Prístup ku QR kódom",
@@ -3145,7 +3140,6 @@ footer a:hover{color:var(--paper);padding-left:6px}
     var s = STR[lang];
     renderTablesPanel();
     var ready = tablesState === "ready" && !!tableQrData;
-    $("#tablesActions").hidden = !ready;
     $("#tablesHint").hidden = !ready;
     if (!ready){
       var msg = tablesState === "loading" ? [s.tablesLoadingT, s.tablesLoadingP]
@@ -3192,7 +3186,6 @@ footer a:hover{color:var(--paper);padding-left:6px}
     tableQrData = null; tablesState = "locked";
     renderOrders(); renderTables();
   });
-  $("#tablesPrint").addEventListener("click", function(){ window.print(); });
   /* ---------- hero / marquee / calc ---------- */
   function renderHeroTitle(){
     var s = STR[lang];

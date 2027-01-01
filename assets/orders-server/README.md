@@ -111,7 +111,7 @@ with the admin (or owner) key.
 | `POST /orders/status` | staff+ | Body `{"id": …, "status": …}`. Forward moves `new → preparing → ready → done` need staff; `cancelled` from any active state needs **admin**; moving back one step (`preparing → new`, `ready → preparing`, `done → ready`) or reopening (`cancelled → new`) needs **owner**. |
 | `DELETE /orders/finished` | admin+ | Delete all `done`/`cancelled` orders. |
 | `POST /orders/delete` | owner | Body `{"id": …}`. Delete that one order outright. |
-| `GET /admin/table-qr` | admin+ | The 20 table QR code matrices for the `#/tables` sheet. They are not shipped in the page; the staff key gets `403 insufficient_role`. |
+| `GET /admin/table-qr` | admin+ | The 20 table QR codes for the `#/tables` sheet, generated on the server from each table's link. They are stored nowhere — not in the page, not in this repository; the staff key gets `403 insufficient_role`. |
 | `GET /health` | anyone | Liveness + database + which access keys are configured (`keysConfigured`, booleans only). |
 | `POST /payments/comgate` | — | **Stub:** `501 comgate_not_configured` until the merchant account exists. |
 
@@ -131,6 +131,13 @@ or wrong key `401 access_key_required`.
 - **Cash only through `/orders`.** Card orders will be created by the
   Comgate flow after payment verification, so a "paid" order cannot be
   faked from a browser.
+- **Nothing secret in the repository.** The three access keys (and later
+  the Comgate merchant secret) exist only as Cloudflare Worker secrets;
+  `wrangler.toml` carries no secret, `.dev.vars` is gitignored, and the
+  table QR codes are generated on the server rather than stored in any
+  file. Browser calls are accepted only from the exact origins in
+  `ALLOWED_ORIGINS` (no wildcard), responses carry `Cache-Control:
+  no-store`, and key comparison is constant-time.
 - **Fail closed.** If no access key at all (or the D1 binding) is missing,
   order intake answers `503` and the website falls back to WhatsApp/email
   rather than storing orders nobody can read. A missing admin/owner key
@@ -162,11 +169,17 @@ full flow before deploying.
    `npx wrangler secret put COMGATE_SECRET` (names to confirm against
    Comgate's API docs at implementation time).
 2. Implement `POST /payments/comgate` in `worker.js`: validate the order
-   exactly like `/orders`, store it as pending payment, create the Comgate
-   payment server-side, answer `{"redirectUrl": "https://…"}`.
-3. Implement the webhook: verify Comgate's notification, and only then
-   flip the order to `new` + paid so it appears on the board. Never trust
-   the browser's return URL alone.
+   exactly like `/orders`, compute the amount from the Worker's own menu
+   catalogue (never trust a total sent by the browser), store it as
+   pending payment, create the Comgate payment server-side with the
+   merchant secret, answer `{"redirectUrl": "https://…"}`. Card details
+   are entered only on Comgate's hosted page — they never touch the
+   site or this server.
+3. Implement the webhook: verify Comgate's notification signature with
+   the merchant secret, check the paid amount against the stored order,
+   make it idempotent, and only then flip the order to `new` + paid so
+   it appears on the board. Never trust the browser's return URL alone,
+   and never mark an order paid from anything the browser sends.
 4. Set `PAYMENT.createPaymentEndpoint` in `../../index.html` to
    `https://azzam-orders.ahdazzam01.workers.dev/payments/comgate`.
    The checkout copy flips to the live wording by itself.

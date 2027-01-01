@@ -262,6 +262,18 @@ check("admin gets all 20 table codes", r.status === 200 && r.data.role === "admi
   typeof r.data.tables["1"] === "string" && typeof r.data.tables["20"] === "string");
 r = await call(env, "GET", "/admin/table-qr", { key: OWNER_KEY });
 check("owner gets the QR sheet too", r.status === 200 && r.data.role === "owner");
+check("generated codes are 33x33 packed matrices, distinct per table", (() => {
+  const seen = new Set();
+  for (let n = 1; n <= 20; n++) {
+    const raw = Buffer.from(r.data.tables[String(n)], "base64");
+    if (raw.length !== 137) return false; /* 33*33 bits, padded */
+    const bits = [...raw].map((b) => b.toString(2).padStart(8, "0")).join("");
+    if (!bits.startsWith("11111110")) return false; /* finder pattern row */
+    if (seen.has(bits)) return false;
+    seen.add(bits);
+  }
+  return seen.size === 20;
+})());
 
 console.log("fail-closed + stub + limits");
 const noKeyEnv = makeEnv({ STAFF_KEY: undefined, ADMIN_KEY: undefined, OWNER_KEY: undefined });

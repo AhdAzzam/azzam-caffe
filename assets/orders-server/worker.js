@@ -54,34 +54,156 @@ const ACTIVE = ["new", "preparing", "ready"];
 const ROLE_LEVEL = { staff: 1, admin: 2, owner: 3 };
 const ROLE_SECRETS = [["owner", "OWNER_KEY"], ["admin", "ADMIN_KEY"], ["staff", "STAFF_KEY"]];
 
-/* Table QR codes: module matrices (33x33, packed bits, base64) for the
-   ?table=N links, one per table. They live here, not in the page, and
-   are only served to an admin/owner key (GET /admin/table-qr) so the
-   public site never shows the sheet. Regenerate if the site address
-   ever changes; the printable PDF is kept in the repository under
-   _private/, which the site does not serve. */
-const TABLE_QR = {
-  1: "/gafP8EXk1Bupwnrt19XNdut07LsFCxFB/qqqv4BUjgAvg/TPny0XJt74GmazB1l3ee6Egnf4L37nByRk5TBeU/M6tB62N7efptE33M+l7mcz+BsyQ3fSNvLForfOH1hOm2Ok/lA+QB2HkV/k+pq0FJT8euqQo/F1N7Gfus4qMEEDTic/rBTkQA=",
-  2: "/kafP8EXk1Burwnrt1pXNdut07LsFCxFB/qqqv4BYjgAvg/TPnyUXJtJ4Gma1ZFl3e+2kgnd4b37nNrxk5TieU/M68B62N7efptnxnI+jzWcj+wuSQ3cyYvLFoifOH0jKm2OkvlA+QB2HkV/i+pq0FoT8euowo/F1J7GfusYqMEEDTic/qBTkQA=",
-  3: "/gafP8EXk1Burwnrt1ZXNduvU7LsFGxFB/qqqv4BcjgAvh/TPni0XJtq4GmaxZFl3e46EgnezX37nNjRk5TDSU/My8B62N7efptl1nI+hj1cz+liqQ3ewBvLFg7/OH1DCm2Os/lA+QB0HkV/mmpq0FrT8euqAo/F1A7Gfus4qMEEPTic/qBTkQA=",
-  4: "/safP8FaJZBunGRLt15XNdujZWrsE0HxB/qqqv4BxOMAt3JlpbyUXJtXxrL3ZjTTBoO6EgnYSqaWK/sHSPihWU/MfhsXbjZIpfbU3vO+gKLxOT200mBsTQvLFN2Sjqay8QA4kulA+QB7qMY/uYfqEFYT8eul9F+t1zNwpus4qMEEm+Px/s3lSgA=",
-  5: "/gafP8E3k1Bupwnrt1JXNdusU7LsFGxFB/qqqv4BYjgAvg/TPji0XJtZ8GmazRll3eI2kgnewL37nJyRk5SAaU/M6sB62Nr+fptWzvO+nzFcz+Vu6Q3eRJvLFoifOH1gCm2Os+lA+QBUHkV/k2pq0FbT8euqgo/F1M7GfusYqMEEHTic/qBTkQA=",
-  6: "/safP8FaJZBulGRLt1dXNduh5WrsEwHxB/qqqv4B5OMAt2JlpbiUXJtGxrL3b7jTBoo6EgnZZ2aWKz9HSPijaU/MXwsXbjZIpfb11/K+kSYxOTS6smBtxcvLFFmyjqaQwQA4sulA+QB5qMY/sAfqEF6T8eultF+t1+Nwpus4qMEEq+Px/t3lSgA=",
-  7: "/gafP8E3k1Burwnrt1tXNduu07LsFCxFB/qqqv4BQjgAvh/TPjy0XJtI8GmaxJVl3eu2kgnf7X37nFjRk5SCWU/My9B62Nr+fpt3x/K+jrWcz+xgiQ3fzFvLFgy/OH1COm2Ok+lA+QBWHkV/mupq0F5T8euqwo/F1B7GfusYqMEELTic/rBTkQA=",
-  8: "/kafP8EHk1Butwnrt1dXNduu07LsFOxFB/qqqv4BcjgAvg/TPniUXJtJ+Gma1R1l3eK0EgnfZL37nF7Rk5TASU/My8B62J7cfJtlxvM+jzGcj+RiqQ3cZAvLFsi/OH0DCm2Os+lA+QB2HkV/kmpq0F4T8euqQo/F1Z7Gfut4qMEEHTic/qBTkQA=",
-  9: "/gafP8EHk1Butwnrt1tXNdusU7LsFKxFB/qqqv4BYjgAvh/TPny0XJtq+GmaxR1l3eM4kgncSH37nFzxk5TheU/M68B62J7cfJtn1vM+hjlcz+EuSQ3ebZvLFk7fOH1jKm2OkulA+QB0HkV/g+pq0F7T8euogo/F1Q7GfutYqMEELTic/qBTkQA=",
-  10: "/mrfP8Eko1BuroHrt1sKNduuebLsFiAFB/qqqv4BIQgAvm7TPiQqXJtXn+ma36Cl3en/OgnfqGn7nYpHs5Savm/MTpVq2M4gXptbg+s+lzwUz+H2443c4w/bFthZOH0DJX2Nk9xQ+QBNPkV/nXNq0FhfseuraA/F1duGfusGqMEETiic/s9DkQA=",
-  11: "/urfP8FJFZBulexLt1MKNdujT2rsEc2xB/qqqv4Bl9MAtwNlpaQKXJtKuTL3bQkTBoHzOgnbA7KWKqmxaPj6jm/M2l4HbiaWhfbKkms+gKO5eTSqmOBtyh/bFE10jqaQzhA7ksxQ+QBCiMY/v57qEFCf8eumPt+t16YwpusmqMEEyPPx/qL1SgA=",
-  12: "/mrfP8Eko1BuroHrt18KNduuebLsFuAFB/qqqv4BIQgAvm7TPmQqXJtlh+ma3yyl3ez7ugnfpSn7nUwHs5T4rm/MboVq2IoiXptbmms+lzTUz+V6I43cS8/bFtwZOH1BNX2NssxQ+QBvPkV/lPJq0FBfseutKA/F1EuGfusGqMEEfiic/t9DkQA=",
-  13: "/mrfP8Eko1BuroHrt1cKNduu+bLsFmAFB/qqqv4BIQgAvm7TPmQKXJtVl+ma1qil3eT3ugneqCn7nQpHs5SYnm/MTpVq2I4iXptKi+s+ljAUz+2wg43dYt/bFppZOH1gBX2Ns9xQ+QBNPkV/jXJq0Fif8eutyA/F1VuGfusmqMEETiic/t9DkQA=",
-  14: "/urfP8FJFZBuhexLt1sKNdujz2rsEQ2xB/qqqv4Bt9MAtwNlpeQKXJtpsTL3bIkTBoz5ugnZinKWKmnxaPj5vm/M2l4HbiK0hfbbims+iCP5eTnquOBuS5/bFE80jqaQ/hA7k8xQ+QBCiMY/pp5qEFifseuiHt+t16YwputmqMEE6PPx/rL1SgA=",
-  15: "/mrfP8Eko1BuvoHrt1MKNduu+bLsFuAFB/qqqv4BAQgAvm7TPmQqXJt0l+ma3iCl3eT1ugndIan7nUoHs5SZjm/MTpVq2MoCXptKm+s+n7xUz+y2w43fYo/bFtoZOH0DFX2NktxQ+QBNPkV/hHPq0FBf8euvSA/F1duGfutGqMEEbiic/t9DkQA=",
-  16: "/mrfP8Eko1BuvoHrt18KNduuebLsFqAFB/qqqv4BAQgAvm7TPiQKXJt2n+ma1yil3en9OgncIen7ncoHs5Sbrm/MTpVq2IoAXptbk+s+nrBUz+Dwo43e41/bFpgZOH1gNX2NstxQ+QBNPkV/lHLq0FCfseup6A/F1VuGfutmqMEEbiic/s9DkQA=",
-  17: "/twEP8FHLVBut6Vrt0t79duv3SLsEa49B/qqqv4AjzAAn8pBS7hbm4cPq3vT/SKdPmcqV78GotEYEKjV+rCKWXO9Shcj/AA4vRVR793l8Yx3QdyoSqlODVOq0kwQHO955vO13nqL/IBMsEW/pNZqkFQuMfuoLJ+N18W+numdxXcE0BB//uvR2AA=",
-  18: "/lwEP8FEIVBupoHrt1d79dumebLsECglB/qqqv4BkwAAgu7TZ3x7m4c2h+ma1ayFX+Ik178EK+HbHYxns5TIeXO9b5Vq2MYi3JNi/t3l5bC0Tek0A43cKYOq0lo5OH1jp3Wt32qL/IBvvkV/nHNq0EiucfunqA/F0gOm/umdxXcE7CC8/t9DkQA=",
-  19: "/twEP8FHLVBur6Vrt0979duv3SLsES49B/qqqv4AnzAAn8pBS/xbm4cPs3vT/a6dPmoo178GKtEYEO61+rCoSXO9axcj/EQ6vRVz713l6IS3QdVs6qlNAJOq0o4wHO9a9vO13nqL/IBOskW/rNfqkFBuMfuubJ+N1pW+num9xXcE0BB//vvR2AA=",
-  20: "/irfP8Eko1BupoHrt14KNduuebLsFiAFB/qqqv4BEQgAvm7TPiQKXJtln+maxiyl3eHzugndqWn7nUwns5S5vm/MT4Vq2M4gXpt4muo+j7AUj+20Y43fYl/bFtoZOH1BNX2NktxQ+QBNPkV/hXNq0FAfseup6A/F1ZuGfusmqMEETiic/t9DkQA=",
-};
+/* Table QR codes are generated here, on the server, from each table's
+   link — the matrices are not stored in this file, the page, or the
+   repository, and GET /admin/table-qr only answers an admin/owner key.
+   Byte mode, version 4 (33x33), error correction M, mask chosen by the standard penalty rules; output is
+   the packed-bits base64 the sheet renders. If the site address ever
+   changes, change TABLE_QR_BASE and redeploy. */
+const TABLE_QR_BASE = "https://ahdazzam.github.io/azzam-caffe/?table=";
+const GF_EXP = new Array(512), GF_LOG = new Array(256);
+for (let i = 0, x = 1; i < 255; i++) {
+  GF_EXP[i] = x; GF_LOG[x] = i;
+  x <<= 1; if (x & 0x100) x ^= 0x11d;
+}
+for (let i = 255; i < 512; i++) GF_EXP[i] = GF_EXP[i - 255];
+const gfMul = (a, b) => (a === 0 || b === 0) ? 0 : GF_EXP[GF_LOG[a] + GF_LOG[b]];
+function rsEcc(data, eccLen) {
+  let gen = [1];
+  for (let i = 0; i < eccLen; i++) {
+    const next = new Array(gen.length + 1).fill(0);
+    gen.forEach((c, j) => { next[j] ^= c; next[j + 1] ^= gfMul(c, GF_EXP[i]); });
+    gen = next;
+  }
+  const res = new Array(eccLen).fill(0);
+  for (const b of data) {
+    const factor = b ^ res.shift(); res.push(0);
+    for (let i = 0; i < eccLen; i++) res[i] ^= gfMul(gen[i + 1], factor);
+  }
+  return res;
+}
+function tableQrMatrix(n) {
+  const bytes = new TextEncoder().encode(TABLE_QR_BASE + n + "#/shop");
+  let bits = "0100" + bytes.length.toString(2).padStart(8, "0");
+  for (const b of bytes) bits += b.toString(2).padStart(8, "0");
+  const cap = 64 * 8; /* version 4-M: 64 data codewords, 2 blocks, 18 ECC each */
+  bits += "0".repeat(Math.min(4, cap - bits.length));
+  while (bits.length % 8) bits += "0";
+  if (bits.length + 8 <= cap) bits += "00000000"; /* matches the printed cards */
+  for (let i = 0; bits.length < cap; i++) bits += i % 2 ? "00010001" : "11101100";
+  const cw = [];
+  for (let i = 0; i < cap; i += 8) cw.push(parseInt(bits.slice(i, i + 8), 2));
+  const blocks = [cw.slice(0, 32), cw.slice(32)];
+  const eccs = blocks.map((b) => rsEcc(b, 18));
+  const final = [];
+  for (let i = 0; i < 32; i++) final.push(blocks[0][i], blocks[1][i]);
+  for (let i = 0; i < 18; i++) final.push(eccs[0][i], eccs[1][i]);
+  const fbits = final.map((b) => b.toString(2).padStart(8, "0")).join("") + "0000000";
+  const N = 33;
+  const maskFlip = [
+    (r, c) => (r + c) % 2 === 0,
+    (r) => r % 2 === 0,
+    (r, c) => c % 3 === 0,
+    (r, c) => (r + c) % 3 === 0,
+    (r, c) => (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0,
+    (r, c) => ((r * c) % 2 + (r * c) % 3) === 0,
+    (r, c) => (((r * c) % 2 + (r * c) % 3) % 2) === 0,
+    (r, c) => (((r + c) % 2 + (r * c) % 3) % 2) === 0,
+  ];
+  function build(mask) {
+    const m = Array.from({ length: N }, () => new Array(N).fill(null));
+    const finder = (r0, c0) => {
+      for (let dr = -1; dr < 8; dr++) for (let dc = -1; dc < 8; dc++) {
+        const r = r0 + dr, c = c0 + dc;
+        if (r < 0 || r >= N || c < 0 || c >= N) continue;
+        m[r][c] = ((dr >= 0 && dr <= 6 && (dc === 0 || dc === 6)) ||
+                   (dc >= 0 && dc <= 6 && (dr === 0 || dr === 6)) ||
+                   (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4)) ? 1 : 0;
+      }
+    };
+    finder(0, 0); finder(0, N - 7); finder(N - 7, 0);
+    for (let i = 8; i < N - 8; i++) { m[6][i] = i % 2 ? 0 : 1; m[i][6] = i % 2 ? 0 : 1; }
+    for (let dr = -2; dr <= 2; dr++) for (let dc = -2; dc <= 2; dc++)
+      m[26 + dr][26 + dc] = Math.max(Math.abs(dr), Math.abs(dc)) === 1 ? 0 : 1;
+    for (let i = 0; i < 9; i++) {
+      if (m[8][i] === null) m[8][i] = 0;
+      if (m[i][8] === null) m[i][8] = 0;
+    }
+    for (let i = 0; i < 8; i++) { m[8][N - 1 - i] = 0; m[N - 1 - i][8] = 0; }
+    let idx = 0, upward = true;
+    for (let col = N - 1; col > 0; col -= 2) {
+      if (col === 6) col -= 1;
+      for (let k = 0; k < N; k++) {
+        const r = upward ? N - 1 - k : k;
+        for (const c of [col, col - 1]) {
+          if (m[r][c] !== null) continue;
+          const bit = idx < fbits.length ? fbits.charCodeAt(idx) - 48 : 0;
+          idx++;
+          m[r][c] = bit ^ (maskFlip[mask](r, c) ? 1 : 0);
+        }
+      }
+      upward = !upward;
+    }
+    /* Format information: ECC level M (00) + mask. */
+    const fmt = mask;
+    let rem = fmt;
+    for (let i = 0; i < 10; i++) rem = (rem << 1) ^ (((rem >> 9) & 1) * 0x537);
+    const fb = (((fmt << 10) | rem) ^ 0x5412).toString(2).padStart(15, "0");
+    const pos1 = [[8,0],[8,1],[8,2],[8,3],[8,4],[8,5],[8,7],[8,8],[7,8],[5,8],[4,8],[3,8],[2,8],[1,8],[0,8]];
+    const pos2 = [[N-1,8],[N-2,8],[N-3,8],[N-4,8],[N-5,8],[N-6,8],[N-7,8],[8,N-8],[8,N-7],[8,N-6],[8,N-5],[8,N-4],[8,N-3],[8,N-2],[8,N-1]];
+    pos1.forEach(([r, c], i) => { m[r][c] = fb.charCodeAt(i) - 48; });
+    pos2.forEach(([r, c], i) => { m[r][c] = fb.charCodeAt(i) - 48; });
+    m[N - 8][8] = 1; /* dark module */
+    return m;
+  }
+  /* Standard mask penalty evaluation; the lowest score wins, as on the
+     printed cards. */
+  function penalty(m) {
+    let score = 0;
+    const lines = [];
+    for (let r = 0; r < N; r++) lines.push(m[r]);
+    for (let c = 0; c < N; c++) lines.push(m.map((row) => row[c]));
+    for (const line of lines) {
+      let run = 1;
+      for (let i = 1; i <= N; i++) {
+        if (i < N && line[i] === line[i - 1]) run++;
+        else { if (run >= 5) score += 3 + (run - 5); run = 1; }
+      }
+      const s = line.join("");
+      for (let i = 0; i + 11 <= N; i++) {
+        const w = s.slice(i, i + 11);
+        if (w === "10111010000" || w === "00001011101") score += 40;
+      }
+    }
+    for (let r = 0; r < N - 1; r++) for (let c = 0; c < N - 1; c++)
+      if (m[r][c] === m[r][c + 1] && m[r][c] === m[r + 1][c] && m[r][c] === m[r + 1][c + 1]) score += 3;
+    let dark = 0;
+    for (const row of m) for (const v of row) dark += v;
+    const k = Math.ceil(Math.abs(dark * 20 - N * N * 10) / (N * N)) - 1;
+    if (k > 0) score += k * 10;
+    return score;
+  }
+  let best = null, bestScore = Infinity;
+  for (let mask = 0; mask < 8; mask++) {
+    const m = build(mask), s = penalty(m);
+    if (s < bestScore) { bestScore = s; best = m; }
+  }
+  let packed = "";
+  for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) packed += best[r][c];
+  while (packed.length % 8) packed += "0";
+  let bin = "";
+  for (let i = 0; i < packed.length; i += 8)
+    bin += String.fromCharCode(parseInt(packed.slice(i, i + 8), 2));
+  return btoa(bin);
+}
+let tableQrCache = null;
+function tableQrCodes() {
+  if (!tableQrCache) {
+    tableQrCache = {};
+    for (let n = 1; n <= TABLES; n++) tableQrCache[n] = tableQrMatrix(n);
+  }
+  return tableQrCache;
+}
 
 
 /* Menu catalogue: id -> { price (EUR), kind, name {en, sk} }.
@@ -182,7 +304,9 @@ function corsOrigin(request, env) {
   if (!origin) return null; /* curl / server-to-server: no CORS needed */
   const allowed = String(env.ALLOWED_ORIGINS || "https://ahdazzam.github.io")
     .split(",").map((s) => s.trim()).filter(Boolean);
-  return allowed.includes(origin) || allowed.includes("*") ? origin : false;
+  /* Explicit origins only — never a wildcard: order data and the QR
+     sheet must not be readable from arbitrary websites. */
+  return allowed.includes(origin) ? origin : false;
 }
 
 function json(data, status, origin) {
@@ -533,11 +657,12 @@ async function deleteOrder(request, env, origin) {
   return json({ ok: true, role, deleted: 1 }, 200, origin);
 }
 
-/* The table QR sheet: admin/owner only. The matrices are not in the
-   page, so this is the only way the site can show the codes. */
+/* The table QR sheet: admin/owner only. The codes are generated on
+   the server and are not in the page or the repository, so this is
+   the only way the site can show them. */
 async function tableQr(request, env, origin) {
   const role = await requireRole(request, env, "admin");
-  return json({ ok: true, role, tables: TABLE_QR }, 200, origin);
+  return json({ ok: true, role, tables: tableQrCodes() }, 200, origin);
 }
 
 async function health(env, origin) {
