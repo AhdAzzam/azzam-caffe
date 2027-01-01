@@ -13,12 +13,12 @@
  *   GET    /orders            Order list, newest first (any access key;
  *                             the response names the key's role).
  *   POST   /orders/status     Move an order along. Forward moves need the
- *                             staff key, cancelling needs admin, moving
- *                             back / reopening needs the owner key.
- *   DELETE /orders/finished   Clear finished orders (admin key or higher).
- *   POST   /orders/delete     Delete one order outright (owner key only).
- *   GET    /admin/table-qr    The 20 table QR codes (admin key or
- *                             higher) — never shipped in the page.
+ *                             staff or admin key; cancelling, moving back
+ *                             and reopening need the admin key.
+ *   DELETE /orders/finished   Clear finished orders (admin key).
+ *   POST   /orders/delete     Delete one order outright (admin key).
+ *   GET    /admin/table-qr    The 20 table QR codes (admin or owner key)
+ *                             — never shipped in the page.
  *   GET    /table/verify      Check a table link's signed token before
  *                             the site enters table mode.
  *   GET    /health            Liveness + database check.
@@ -28,12 +28,15 @@
  * Secrets (set with `wrangler secret put`, never commit them) — three
  * access keys, each a long random value typed once into the #/orders
  * page, sent as `Authorization: Bearer <key>` and kept by the page in
- * sessionStorage only. A higher key can do everything a lower one can:
- *   STAFF_KEY   Day-to-day board: see orders, move them forward.
- *   ADMIN_KEY   Staff, plus cancel orders, clear finished ones, and
- *               see/print the table QR sheet.
- *   OWNER_KEY   Admin, plus move an order back / reopen it and delete
- *               an order outright — fixing mistakes.
+ * sessionStorage only:
+ *   STAFF_KEY   Day-to-day board: see orders, move them forward, take
+ *               orders at the order point.
+ *   ADMIN_KEY   Full access to everything: staff work, plus cancel
+ *               orders, clear finished ones, move an order back /
+ *               reopen it, delete an order outright, and see/print the
+ *               table QR sheet.
+ *   OWNER_KEY   Read-only: sees everything (orders, table QR sheet) but
+ *               cannot change anything — every write is refused.
  *   TABLE_TOKEN_SECRET
  *               Signs each table QR link (?table=N&t=<token>). Without
  *               a valid token the server refuses table orders, so the
@@ -56,15 +59,20 @@ const MAX_ITEMS = 50;
 const MAX_TOTAL_QTY = 200;
 const TABLES = 20;
 const STATUSES = ["new", "preparing", "ready", "done", "cancelled"];
-/* Forward = the normal flow (staff). Cancelling an active order is
-   admin. Back = undoing a tap / reopening a finished order (owner). */
+/* Forward = the normal flow (staff or admin). Cancelling, back =
+   undoing a tap / reopening a finished order: admin only. The owner
+   key is read-only and may make none of these moves. */
 const FORWARD = { new: "preparing", preparing: "ready", ready: "done" };
 const BACK = { preparing: "new", ready: "preparing", done: "ready", cancelled: "new" };
 const ACTIVE = ["new", "preparing", "ready"];
 
-/* Access-key hierarchy: a higher role can do everything below it. */
-const ROLE_LEVEL = { staff: 1, admin: 2, owner: 3 };
-const ROLE_SECRETS = [["owner", "OWNER_KEY"], ["admin", "ADMIN_KEY"], ["staff", "STAFF_KEY"]];
+/* Who may do what. Admin has full access; staff run the day; owner
+   sees everything and changes nothing, so owner appears only in the
+   read lists. If two secrets were ever set to the same value, the
+   first match in ROLE_SECRETS wins (admin before owner before staff). */
+const ROLE_SECRETS = [["admin", "ADMIN_KEY"], ["owner", "OWNER_KEY"], ["staff", "STAFF_KEY"]];
+const READ_ROLES = ["staff", "admin", "owner"];
+const ACT_ROLES = ["staff", "admin"];
 
 /* Table QR codes are generated here, on the server — the matrices are
    not stored in this file, the page, or the repository, and
@@ -397,9 +405,8 @@ function keysConfigured(env) {
 }
 
 /* Which role does the presented key belong to? Constant-time comparison
-   against every configured secret, highest role first (so if two secrets
-   were ever set to the same value, the higher role wins). Returns null
-   for a missing or wrong key. */
+   against every configured secret. Returns null for a missing or wrong
+   key. */
 async function accessRole(request, env) {
   const match = /^Bearer\s+(.+)$/i.exec(request.headers.get("Authorization") || "");
   if (!match) return null;
@@ -415,10 +422,12 @@ async function accessRole(request, env) {
   return role;
 }
 
-/* Require at least `minRole`. Fails closed when no key secret is set at
-   all; a valid but too-low key gets 403 insufficient_role (with the role
-   that would be needed), never a misleading "wrong key". */
-async function requireRole(request, env, minRole) {
+/* Require one of `allowed` roles (`required` names the key that would
+   work, for the error). Fails closed when no key secret is set at all;
+   a valid key that may not do this — staff cancelling, or the read-only
+   owner trying to change anything — gets 403 insufficient_role, never a
+   misleading "wrong key". */
+async function requireRole(request, env, allowed, required) {
   const configured = keysConfigured(env);
   if (!configured.staff && !configured.admin && !configured.owner) {
     throw new HttpError(503, "server_not_configured",
@@ -428,9 +437,11 @@ async function requireRole(request, env, minRole) {
   if (!role) {
     throw new HttpError(401, "access_key_required", "A valid staff, admin or owner key is required.");
   }
-  if (ROLE_LEVEL[role] < ROLE_LEVEL[minRole]) {
+  if (!allowed.includes(role)) {
     throw new HttpError(403, "insufficient_role",
-      "This needs the " + minRole + " key or higher.", minRole);
+      role === "owner"
+        ? "The owner key is read-only — this needs the " + required + " key."
+        : "This needs the " + required + " key.", required);
   }
   return role;
 }
@@ -623,6 +634,13 @@ async function createOrder(request, env, origin) {
      An order that claims to come from there (source "pos") without one
      is refused outright, never quietly treated as a guest order. */
   const role = await accessRole(request, env);
+  /* The owner key is read-only: it cannot take orders at the order
+     point (or anywhere). Refuse outright rather than quietly treating
+     it as a guest order. */
+  if (role === "owner") {
+    throw new HttpError(403, "insufficient_role",
+      "The owner key is read-only — orders are taken with the staff or admin key.", "staff");
+  }
   if (env.ORDER_RATE_LIMITER && !role) {
     const ip = request.headers.get("CF-Connecting-IP") ||
       (request.headers.get("X-Forwarded-For") || "").split(",")[0].trim() || "unknown";
@@ -637,7 +655,7 @@ async function createOrder(request, env, origin) {
   const input = await readJson(request);
   if (input && input.source === "pos" && !role) {
     throw new HttpError(401, "access_key_required",
-      "Orders from the order point need a valid staff, admin or owner key.");
+      "Orders from the order point need a valid staff or admin key.");
   }
   const order = validateOrder(input, !!role);
   /* Staff taking a table order at the counter need no QR token — the key
@@ -664,7 +682,7 @@ async function createOrder(request, env, origin) {
 }
 
 async function listOrders(request, env, origin) {
-  const role = await requireRole(request, env, "staff");
+  const role = await requireRole(request, env, READ_ROLES, "staff");
   const db = requireDb(env);
   const url = new URL(request.url);
   let limit = Number(url.searchParams.get("limit") || 200);
@@ -676,7 +694,7 @@ async function listOrders(request, env, origin) {
 }
 
 async function updateStatus(request, env, origin) {
-  const role = await requireRole(request, env, "staff");
+  const role = await requireRole(request, env, ACT_ROLES, "staff");
   const db = requireDb(env);
   const body = await readJson(request);
   const id = cleanString(body && body.id, 80, "id");
@@ -691,14 +709,14 @@ async function updateStatus(request, env, origin) {
   let needed = null;
   if (FORWARD[current.status] === status) needed = "staff";
   else if (status === "cancelled" && ACTIVE.includes(current.status)) needed = "admin";
-  else if (BACK[current.status] === status) needed = "owner";
+  else if (BACK[current.status] === status) needed = "admin";
   if (!needed) {
     throw new HttpError(409, "invalid_transition",
       "Order is " + current.status + " and cannot become " + status + ".");
   }
-  if (ROLE_LEVEL[role] < ROLE_LEVEL[needed]) {
+  if (needed === "admin" && role !== "admin") {
     throw new HttpError(403, "insufficient_role",
-      "This needs the " + needed + " key or higher.", needed);
+      "This needs the admin key.", needed);
   }
   const result = await db.prepare(
     "UPDATE orders SET status = ?, updated_at = datetime('now') WHERE id = ? AND status = ?"
@@ -710,16 +728,16 @@ async function updateStatus(request, env, origin) {
 }
 
 async function clearFinished(request, env, origin) {
-  const role = await requireRole(request, env, "admin");
+  const role = await requireRole(request, env, ["admin"], "admin");
   const db = requireDb(env);
   const result = await db.prepare("DELETE FROM orders WHERE status IN ('done', 'cancelled')").run();
   return json({ ok: true, role, deleted: (result && result.meta && result.meta.changes) || 0 }, 200, origin);
 }
 
-/* Owner only: remove one order outright (a test order, a duplicate).
+/* Admin only: remove one order outright (a test order, a duplicate).
    POST rather than DELETE-with-body so every client can send the id. */
 async function deleteOrder(request, env, origin) {
-  const role = await requireRole(request, env, "owner");
+  const role = await requireRole(request, env, ["admin"], "admin");
   const db = requireDb(env);
   const body = await readJson(request);
   const id = cleanString(body && body.id, 80, "id");
@@ -731,11 +749,12 @@ async function deleteOrder(request, env, origin) {
   return json({ ok: true, role, deleted: 1 }, 200, origin);
 }
 
-/* The table QR sheet: admin/owner only. The codes are generated on
+/* The table QR sheet: admin and the read-only owner may view it; the
+   staff key may not. The codes are generated on
    the server and are not in the page or the repository, so this is
    the only way the site can show them. */
 async function tableQr(request, env, origin) {
-  const role = await requireRole(request, env, "admin");
+  const role = await requireRole(request, env, ["admin", "owner"], "admin");
   return json({ ok: true, role, size: 37, tables: await tableQrCodes(env) }, 200, origin);
 }
 

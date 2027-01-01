@@ -21,15 +21,19 @@ Files: `worker.js` (the whole API), `schema.sql` (database), `wrangler.toml`
 - **Orders endpoint used by the site:** `https://azzam-orders.ahdazzam01.workers.dev/orders`
   (`ORDERS.endpoint` in `../../index.html` is already set to this).
 - **Health check:** `curl https://azzam-orders.ahdazzam01.workers.dev/health`
-- **Access keys (three levels, added 2027-01-01):** Worker secrets on
-  Cloudflare, never in this repository or the website. Each higher key
-  can do everything the ones below it can:
-  - `STAFF_KEY` — day-to-day board: see orders, move them forward
-    (New → Preparing → Ready → Served/Picked up). Already set since the
-    first deployment.
-  - `ADMIN_KEY` — staff, plus cancel an order, clear finished ones, and see/print the table QR sheet.
-  - `OWNER_KEY` — admin, plus move an order back / reopen a cancelled
-    one and delete an order outright (fixing mistakes, test orders).
+- **Access keys (three roles, added 2027-01-01):** Worker secrets on
+  Cloudflare, never in this repository or the website:
+  - `STAFF_KEY` — limited day-to-day responsibilities only: see orders,
+    take orders at the order point, move them forward
+    (New → Preparing → Ready → Served/Picked up), print invoices. No
+    cancelling, no moving back, no deleting, no table QR sheet. Already
+    set since the first deployment.
+  - `ADMIN_KEY` — full access to everything: all staff work, plus cancel
+    an order, move it back / reopen it, clear finished ones, delete an
+    order outright, and see/print the table QR sheet.
+  - `OWNER_KEY` — read-only: sees everything (orders board, order point,
+    invoices, table QR sheet) but cannot change anything; the Worker
+    refuses every write from this key (`403 insufficient_role`).
   On the shop screen open `#/orders`, type the key into **Orders access**
   and save; the panel then names the role it recognised (Staff / Admin /
   Owner) and only shows the controls that role may use — the Worker
@@ -111,12 +115,12 @@ with the admin (or owner) key.
 
 | Request | Who | What |
 |---|---|---|
-| `POST /orders` | guest, or staff+ with key | Place an order. Guests: cash only, pickup needs contact details, table orders need the signed QR token, rate-limited per connection. With a valid access key it is a staff order from the order point (`source:"pos"`, `pickupMode:"counter"` or a table number): no QR token, no guest contact details, cash or `card` (paid at the counter terminal; `comgate` is still refused for everyone). A `source:"pos"` order without a valid key gets `401`. Validated either way; item names/prices/total are checked against the menu catalogue in `worker.js`. Re-sending the same (unguessable) order `id` returns the existing order number/total instead of duplicating it — the receipt never echoes name/email/phone back. |
-| `GET /orders?limit=200` | staff+ | Newest orders first, plus `role` naming the key's level. Header: `Authorization: Bearer <key>`. |
-| `POST /orders/status` | staff+ | Body `{"id": …, "status": …}`. Forward moves `new → preparing → ready → done` need staff; `cancelled` from any active state needs **admin**; moving back one step (`preparing → new`, `ready → preparing`, `done → ready`) or reopening (`cancelled → new`) needs **owner**. |
-| `DELETE /orders/finished` | admin+ | Delete all `done`/`cancelled` orders. |
-| `POST /orders/delete` | owner | Body `{"id": …}`. Delete that one order outright. |
-| `GET /admin/table-qr` | admin+ | The 20 table QR codes for the `#/tables` sheet, generated on the server. Each code carries a token signed with `TABLE_TOKEN_SECRET`; the codes are stored nowhere — not in the page, not in this repository — and cannot be recreated from public code. The staff key gets `403 insufficient_role`. |
+| `POST /orders` | guest, or staff/admin with key (owner read-only: refused) | Place an order. Guests: cash only, pickup needs contact details, table orders need the signed QR token, rate-limited per connection. With a valid access key it is a staff order from the order point (`source:"pos"`, `pickupMode:"counter"` or a table number): no QR token, no guest contact details, cash or `card` (paid at the counter terminal; `comgate` is still refused for everyone). A `source:"pos"` order without a valid key gets `401`. Validated either way; item names/prices/total are checked against the menu catalogue in `worker.js`. Re-sending the same (unguessable) order `id` returns the existing order number/total instead of duplicating it — the receipt never echoes name/email/phone back. |
+| `GET /orders?limit=200` | staff/admin/owner | Newest orders first, plus `role` naming the key's role. Header: `Authorization: Bearer <key>`. |
+| `POST /orders/status` | staff/admin | Body `{"id": …, "status": …}`. Forward moves `new → preparing → ready → done` need staff or admin; `cancelled` from any active state, moving back one step (`preparing → new`, `ready → preparing`, `done → ready`) and reopening (`cancelled → new`) need **admin**. The owner key is read-only and is refused. |
+| `DELETE /orders/finished` | admin | Delete all `done`/`cancelled` orders. |
+| `POST /orders/delete` | admin | Body `{"id": …}`. Delete that one order outright. |
+| `GET /admin/table-qr` | admin/owner (view) | The 20 table QR codes for the `#/tables` sheet, generated on the server. Each code carries a token signed with `TABLE_TOKEN_SECRET`; the codes are stored nowhere — not in the page, not in this repository — and cannot be recreated from public code. The staff key gets `403 insufficient_role`. |
 | `GET /table/verify?table=N&t=…` | guest | Verifies a table link's signed token before the site enters table mode. Table orders must carry the same token (`tableToken`); unsigned or guessed links get `403 invalid_table_link`. |
 | `GET /health` | anyone | Liveness + database + which access keys are configured (`keysConfigured`, booleans only). |
 | `POST /payments/comgate` | — | **Stub:** `501 comgate_not_configured` until the merchant account exists. |

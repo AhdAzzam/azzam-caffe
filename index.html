@@ -733,6 +733,7 @@ a.bar-btn{text-decoration:none}
 .pos-place:hover{filter:brightness(1.1)}
 .pos-place:active{transform:scale(.985)}
 .pos-place[disabled]{background:var(--mist);color:var(--faint);pointer-events:none}
+.pos-readonly{margin-top:16px;padding:12px 14px;border:1.5px dashed var(--st-line);border-radius:12px;color:var(--muted);font-size:13.5px;font-weight:600;line-height:1.45}
 .pos-clear{appearance:none;border:none;background:none;display:block;margin:12px auto 0;padding:10px 16px;
   font-size:13px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
 .pos-clear:hover{color:var(--wine)}
@@ -1612,12 +1613,14 @@ a.bar-btn{text-decoration:none}
      counter/table orders themselves (sent with the access key, so no
      table token or guest contact details are needed). It asks for an
      access key (kept in sessionStorage only, sent as a Bearer
-     credential); guests never need it. Three keys, each able to do
-     everything below it: staff (see orders, move them forward, take
-     orders), admin (also cancel and clear finished), owner (also move
-     an order back / reopen it and delete one outright). The Worker
-     reports the key's role and the workspace only shows the controls
-     that role may use; the Worker enforces it too.
+     credential); guests never need it. Three keys: staff (see orders,
+     move them forward, take orders), admin (full access to everything —
+     also cancel, clear finished, move an order back / reopen it, delete
+     one outright, and the table QR sheet), owner (read-only: sees
+     everything — board, order point, invoices, table QR sheet — but
+     cannot change anything). The Worker reports the key's role and the
+     workspace only shows the controls that role may use; the Worker
+     enforces it too.
      If sending ever fails, the confirmation offers a
      retry plus a WhatsApp/email fallback (set whatsapp to the shop
      number in international format, digits only), so no order is lost.
@@ -1746,7 +1749,8 @@ a.bar-btn{text-decoration:none}
       staffKeyRoleSaved:"{role} key saved for this tab — orders arrive automatically.",
       roleStaff:"Staff", roleAdmin:"Admin", roleOwner:"Owner",
       staffKeyRejected:"That key was not accepted. Check it and save again.",
-      needsHigherKey:"That action needs a higher key — sign in with the admin or owner key.",
+      needsHigherKey:"That action needs the admin key — the owner key is read-only.",
+      ownerReadOnly:"Owner view — read-only. You can see everything, but nothing can be changed with this key.",
       ordersTitle:"Orders",
       ordersNote:"Table, counter and pickup orders, longest waiting first.",
       ordersLiveConnected:"Live", ordersLiveDevice:"This device",
@@ -1812,7 +1816,7 @@ a.bar-btn{text-decoration:none}
       tablesKeyMissing:"Enter the admin or owner key to see the table QR codes. The staff key cannot open this sheet. It stays in this tab only.",
       tablesLockedT:"Table QR codes are locked",
       tablesLockedP:"The 20 table codes are not shown on the public site. Sign in with the admin or owner key above to view and print them.",
-      tablesDeniedT:"This sheet needs a higher key",
+      tablesDeniedT:"This sheet needs the admin or owner key",
       tablesDeniedP:"The staff key opens the orders board, not the table QR codes. Sign in with the admin or owner key.",
       tablesLoadingT:"Checking your key…",
       tablesLoadingP:"One moment — the codes arrive from the orders server.",
@@ -1939,7 +1943,8 @@ a.bar-btn{text-decoration:none}
       staffKeyRoleSaved:"Kľúč ({role}) je uložený pre túto kartu — objednávky prichádzajú automaticky.",
       roleStaff:"Personál", roleAdmin:"Admin", roleOwner:"Majiteľ",
       staffKeyRejected:"Tento kľúč nebol prijatý. Skontrolujte ho a uložte znova.",
-      needsHigherKey:"Táto akcia potrebuje vyšší kľúč — prihláste sa kľúčom admina alebo majiteľa.",
+      needsHigherKey:"Táto akcia potrebuje kľúč admina — kľúč majiteľa je len na čítanie.",
+      ownerReadOnly:"Pohľad majiteľa — len na čítanie. Vidíte všetko, ale s týmto kľúčom sa nedá nič zmeniť.",
       ordersTitle:"Objednávky",
       ordersNote:"Objednávky od stolov, pultu a na odber, najdlhšie čakajúce prvé.",
       ordersLiveConnected:"Naživo", ordersLiveDevice:"Toto zariadenie",
@@ -2005,7 +2010,7 @@ a.bar-btn{text-decoration:none}
       tablesKeyMissing:"Zadajte kľúč admina alebo majiteľa, aby ste videli QR kódy na stoly. Kľúč personálu tento hárok neotvorí. Zostane len v tejto karte.",
       tablesLockedT:"QR kódy na stoly sú zamknuté",
       tablesLockedP:"20 kódov na stoly sa na verejnej stránke nezobrazuje. Prihláste sa vyššie kľúčom admina alebo majiteľa, aby ste ich videli a vytlačili.",
-      tablesDeniedT:"Tento hárok potrebuje vyšší kľúč",
+      tablesDeniedT:"Tento hárok potrebuje kľúč admina alebo majiteľa",
       tablesDeniedP:"Kľúč personálu otvára nástenku objednávok, nie QR kódy na stoly. Prihláste sa kľúčom admina alebo majiteľa.",
       tablesLoadingT:"Kontrolujeme váš kľúč…",
       tablesLoadingP:"Moment — kódy prichádzajú zo servera objednávok.",
@@ -3042,23 +3047,29 @@ a.bar-btn{text-decoration:none}
      live = last fetch succeeded · offline = endpoint unreachable */
   var ordersConnection = ORDERS.endpoint ? "key" : "device";
   var staffKeyRejected = false, pendingStatus = {}, armedDelete = null, armedDeleteTimer = null;
-  /* The role the server reported for the saved key: staff < admin < owner.
-     Unknown (null) until the first successful fetch proves it — the board
-     then shows staff controls only, never controls the key may not use. */
+  /* The role the server reported for the saved key. Staff run the day,
+     admin has full access to everything, owner is read-only (sees
+     everything, changes nothing). Unknown (null) until the first
+     successful fetch proves it — the board then shows no action
+     controls at all, never controls the key may not use. */
   var accessRole = null;
   try {
     var savedRole = sessionStorage.getItem(ROLE_STORE);
     if (savedRole === "staff" || savedRole === "admin" || savedRole === "owner") accessRole = savedRole;
   } catch (e) {}
-  function roleLevel(){ return {staff:1, admin:2, owner:3}[accessRole] || 0; }
-  function canAdmin(){ return !ORDERS.endpoint || roleLevel() >= 2; }
+  function isOwner(){ return accessRole === "owner"; }
+  /* Full access: admin only (or the device-only board, which has no
+     server and no keys). The owner key never passes this. */
+  function canAdmin(){ return !ORDERS.endpoint || accessRole === "admin"; }
+  /* Day-to-day actions (move forward, take orders): staff and admin.
+     The owner is read-only, so no action control is shown for it. */
+  function canAct(){ return !ORDERS.endpoint || accessRole === "staff" || accessRole === "admin"; }
   /* The board shows nothing — no orders, no counters, no tools — until
      the server has accepted the key in this tab and named its role.
      Anyone who opens #/orders without a key sees only the key panel. */
   function boardUnlocked(){
     return !ORDERS.endpoint || (!!staffKey() && !staffKeyRejected && !!accessRole);
   }
-  function canOwner(){ return roleLevel() >= 3; }
   function setAccessRole(role){
     accessRole = (role === "staff" || role === "admin" || role === "owner") ? role : null;
     try {
@@ -3338,7 +3349,7 @@ a.bar-btn{text-decoration:none}
       renderOrders();
     });
   }
-  /* Owner only: delete one order outright. Two taps — the first arms the
+  /* Admin only: delete one order outright. Two taps — the first arms the
      button ("Tap again to delete"), the second sends it. */
   function deleteOrder(id){
     if (pendingStatus[id]) return;
@@ -3463,7 +3474,8 @@ a.bar-btn{text-decoration:none}
     var hint = $("#ordersHint");
     hint.textContent = !ORDERS.endpoint ? s.ordersHintDevice
       : ordersConnection === "origin" ? s.ordersHintOrigin
-      : ordersConnection === "offline" ? s.ordersHintOffline : "";
+      : ordersConnection === "offline" ? s.ordersHintOffline
+      : isOwner() ? s.ownerReadOnly : "";
     hint.hidden = !hint.textContent;
     /* Longest waiting first: the top card is always the next job.
        Finished orders are history, so newest first there. */
@@ -3504,17 +3516,19 @@ a.bar-btn{text-decoration:none}
       var busy = pendingStatus[o.id] ? " disabled" : "";
       var localOnly = orderIsLocalOnly(o);
       /* Controls follow the key's role, exactly as the Worker enforces:
-         staff move forward, admin also cancels, owner also moves back /
-         reopens and deletes. A control the key cannot use is not shown. */
+         staff move forward; admin can do everything (cancel, move back /
+         reopen, delete); owner is read-only and gets no action controls
+         at all, only the invoice print. A control the key cannot use is
+         not shown. */
       var small = "";
       if (!localOnly && ORDERS.endpoint){
         if (next && canAdmin())
           small += '<button type="button" data-advance="' + esc(o.id) + '" data-to="cancelled"' + busy + '>' + esc(s.actCancel) + "</button>";
         var back = {preparing:"new", ready:"preparing", done:"ready", cancelled:"new"}[o.status];
-        if (back && canOwner())
+        if (back && canAdmin())
           small += '<button type="button" data-advance="' + esc(o.id) + '" data-to="' + back + '"' + busy + '>' +
             esc(o.status === "cancelled" ? s.actReopen : s.actBack) + "</button>";
-        if (canOwner())
+        if (canAdmin())
           small += '<button type="button" class="' + (armedDelete === o.id ? "armed" : "") +
             '" data-delete-order="' + esc(o.id) + '"' + busy + '>' +
             esc(armedDelete === o.id ? s.actDeleteConfirm : s.actDelete) + "</button>";
@@ -3527,9 +3541,9 @@ a.bar-btn{text-decoration:none}
           : "") +
         '<button type="button" data-print-order="' + esc(o.id) + '">' + esc(s.printInvoice) + "</button>";
       var btns = localOnly
-        ? (next ? '<button type="button" class="oc-main send" data-send-server="' + esc(o.id) + '"' + busy + '>' + esc(s.actSendServer) + "</button>" : "") +
-          '<div class="oc-actions">' + printBtn + '<button type="button" data-remove-local="' + esc(o.id) + '"' + busy + '>' + esc(s.actRemoveLocal) + "</button></div>"
-        : (next ? '<button type="button" class="oc-main" data-advance="' + esc(o.id) + '" data-to="' + next[0] + '"' + busy + '>' + esc(next[1]) + " →</button>" : "") +
+        ? (next && canAct() ? '<button type="button" class="oc-main send" data-send-server="' + esc(o.id) + '"' + busy + '>' + esc(s.actSendServer) + "</button>" : "") +
+          '<div class="oc-actions">' + printBtn + (canAct() ? '<button type="button" data-remove-local="' + esc(o.id) + '"' + busy + '>' + esc(s.actRemoveLocal) + "</button>" : "") + "</div>"
+        : (next && canAct() ? '<button type="button" class="oc-main" data-advance="' + esc(o.id) + '" data-to="' + next[0] + '"' + busy + '>' + esc(next[1]) + " →</button>" : "") +
           '<div class="oc-actions">' + printBtn + small + "</div>";
       var ageMin = (Date.now() - o.ts) / 60000;
       var late = (o.status === "new" && ageMin > 10) ||
@@ -3770,15 +3784,17 @@ a.bar-btn{text-decoration:none}
         '<div class="change-row"><span>' + esc(s.posChange) + '</span><b id="posChangeVal">' +
           (change == null ? "—" : money(change)) + "</b></div>";
     }
+    if (isOwner())
+      html += '<p class="pos-readonly">' + esc(s.ownerReadOnly) + "</p>";
     html += '<button type="button" class="pos-place" data-pos-place' +
-      (n && !posBusy ? "" : " disabled") + ">" +
+      (n && !posBusy && canAct() ? "" : " disabled") + ">" +
       esc(posBusy ? s.posPlacing : placeLabel) + (n ? " · " + money(total) : "") + "</button>" +
       (n ? '<button type="button" class="pos-clear" data-pos-clear>' + esc(s.posClear) + "</button>" : "");
     $("#posTicket").innerHTML = html;
     $("#posMobileBar").innerHTML =
       '<span class="mb-total">' + esc(n === 1 ? s.posItem : s.posItems.replace("{n}", n)) +
       "<b>" + money(total) + "</b></span>" +
-      '<button type="button" data-pos-place' + (n && !posBusy ? "" : " disabled") + ">" +
+      '<button type="button" data-pos-place' + (n && !posBusy && canAct() ? "" : " disabled") + ">" +
       esc(posBusy ? s.posPlacing : placeLabel) + "</button>";
     syncPosBadge();
     $$("[data-pos-where]").forEach(function(b){
@@ -3846,6 +3862,7 @@ a.bar-btn{text-decoration:none}
   }
   function placePosOrder(){
     var s = STR[lang];
+    if (!canAct()){ toast(s.ownerReadOnly); return; }
     if (posBusy || !posLines.length) return;
     if (posWhere === "table" && !posTable){
       var pad = $("#posTablePad");

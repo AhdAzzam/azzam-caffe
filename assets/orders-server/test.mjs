@@ -224,23 +224,26 @@ check("unknown order 404", r.status === 404);
 r = await call(env, "POST", "/orders/status", { body: { id: "otest000000001001", status: "cancelled" } });
 check("status without key 401", r.status === 401);
 
-console.log("admin + owner powers");
+console.log("admin full access + owner read-only");
 r = await call(env, "POST", "/orders/status", { body: { id: "otest000000001001", status: "cancelled" }, key: STAFF_KEY });
 check("staff cannot cancel (403, needs admin)",
   r.status === 403 && r.data.error === "insufficient_role" && r.data.required === "admin");
-r = await call(env, "POST", "/orders/status", { body: { id: orderId, status: "ready" }, key: ADMIN_KEY });
-check("admin cannot move an order back (403, needs owner)",
-  r.status === 403 && r.data.error === "insufficient_role" && r.data.required === "owner");
+r = await call(env, "POST", "/orders/status", { body: { id: orderId, status: "ready" }, key: STAFF_KEY });
+check("staff cannot move an order back (403, needs admin)",
+  r.status === 403 && r.data.error === "insufficient_role" && r.data.required === "admin");
 r = await call(env, "POST", "/orders/status", { body: { id: orderId, status: "ready" }, key: OWNER_KEY });
-check("owner moves done back to ready", r.status === 200 && r.data.order.status === "ready" && r.data.role === "owner");
+check("owner cannot move an order back (403, read-only)",
+  r.status === 403 && r.data.error === "insufficient_role");
+r = await call(env, "POST", "/orders/status", { body: { id: orderId, status: "ready" }, key: ADMIN_KEY });
+check("admin moves done back to ready", r.status === 200 && r.data.order.status === "ready" && r.data.role === "admin");
 r = await call(env, "POST", "/orders/status", { body: { id: orderId, status: "done" }, key: STAFF_KEY });
 check("staff moves it forward again", r.status === 200 && r.data.order.status === "done");
 r = await call(env, "POST", "/orders/status", { body: { id: "otest000000001001", status: "cancelled" }, key: ADMIN_KEY });
 check("admin cancels an active order", r.status === 200 && r.data.order.status === "cancelled");
-r = await call(env, "POST", "/orders/status", { body: { id: "otest000000001001", status: "new" }, key: ADMIN_KEY });
-check("admin cannot reopen (403, needs owner)", r.status === 403 && r.data.required === "owner");
 r = await call(env, "POST", "/orders/status", { body: { id: "otest000000001001", status: "new" }, key: OWNER_KEY });
-check("owner reopens a cancelled order", r.status === 200 && r.data.order.status === "new");
+check("owner cannot reopen (403, read-only)", r.status === 403 && r.data.error === "insufficient_role");
+r = await call(env, "POST", "/orders/status", { body: { id: "otest000000001001", status: "new" }, key: ADMIN_KEY });
+check("admin reopens a cancelled order", r.status === 200 && r.data.order.status === "new");
 
 r = await call(env, "DELETE", "/orders/finished", { key: STAFF_KEY });
 check("staff cannot clear finished (403, needs admin)",
@@ -250,15 +253,21 @@ check("admin clear finished deletes done only", r.status === 200 && r.data.delet
 r = await call(env, "GET", "/orders", { key: STAFF_KEY });
 check("pickup order still on board", r.data.orders.length === 1 && r.data.orders[0].id === "otest000000001001");
 
+r = await call(env, "POST", "/orders/delete", { body: { id: "otest000000001001" }, key: STAFF_KEY });
+check("staff cannot delete an order (403, needs admin)",
+  r.status === 403 && r.data.error === "insufficient_role" && r.data.required === "admin");
+r = await call(env, "POST", "/orders/delete", { body: { id: "otest000000001001" }, key: OWNER_KEY });
+check("owner cannot delete an order (403, read-only)",
+  r.status === 403 && r.data.error === "insufficient_role" && r.data.required === "admin");
+r = await call(env, "DELETE", "/orders/finished", { key: OWNER_KEY });
+check("owner cannot clear finished (403, read-only)",
+  r.status === 403 && r.data.error === "insufficient_role" && r.data.required === "admin");
 r = await call(env, "POST", "/orders/delete", { body: { id: "otest000000001001" }, key: ADMIN_KEY });
-check("admin cannot delete an order (403, needs owner)",
-  r.status === 403 && r.data.error === "insufficient_role" && r.data.required === "owner");
-r = await call(env, "POST", "/orders/delete", { body: { id: "otest000000001001" }, key: OWNER_KEY });
-check("owner deletes an order outright", r.status === 200 && r.data.deleted === 1);
-r = await call(env, "POST", "/orders/delete", { body: { id: "otest000000001001" }, key: OWNER_KEY });
+check("admin deletes an order outright", r.status === 200 && r.data.deleted === 1);
+r = await call(env, "POST", "/orders/delete", { body: { id: "otest000000001001" }, key: ADMIN_KEY });
 check("deleting a missing order 404", r.status === 404);
 r = await call(env, "GET", "/orders", { key: OWNER_KEY });
-check("board empty after owner delete", r.data.orders.length === 0);
+check("owner still sees the (empty) board after admin delete", r.status === 200 && r.data.orders.length === 0);
 
 console.log("table QR sheet (admin only)");
 r = await call(env, "GET", "/admin/table-qr");
@@ -343,9 +352,15 @@ r = await call(noKeyEnv, "POST", "/orders", { body: { ...tableOrder, id: "otest0
 check("no access key at all -> intake 503", r.status === 503 && r.data.error === "server_not_configured");
 const ownerOnlyEnv = makeEnv({ STAFF_KEY: undefined, ADMIN_KEY: undefined });
 r = await call(ownerOnlyEnv, "POST", "/orders", { body: { ...tableOrder, id: "otest000000002004" } });
-check("owner key alone still takes orders", r.status === 201);
+check("guest orders still land with only the owner key set", r.status === 201);
 r = await call(ownerOnlyEnv, "GET", "/orders", { key: OWNER_KEY });
 check("owner key alone reads the board", r.status === 200 && r.data.role === "owner");
+r = await call(env, "POST", "/orders", { body: { ...tableOrder, id: "otest000000002005", source: "pos" }, key: OWNER_KEY });
+check("owner cannot take an order-point order (403, read-only)",
+  r.status === 403 && r.data.error === "insufficient_role");
+r = await call(env, "POST", "/orders/status", { body: { id: "otest000000002004", status: "preparing" }, key: OWNER_KEY });
+check("owner cannot move an order forward either (403, read-only)",
+  r.status === 403 && r.data.error === "insufficient_role");
 r = await call(env, "POST", "/payments/comgate", { body: { total: 10 } });
 check("Comgate stub 501", r.status === 501 && r.data.error === "comgate_not_configured");
 const limitedEnv = makeEnv({ ORDER_RATE_LIMITER: { limit: async () => ({ success: false }) } });
