@@ -488,15 +488,21 @@ footer a:hover{color:var(--paper);padding-left:6px}
 .send-wrap{margin-top:26px}
 .send-wrap .btn{width:100%}
 .send-hint{font-size:13px;color:var(--muted);margin-top:12px;text-align:center}
-.orders-tools{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;margin-bottom:30px}
-.orders-stats{display:flex;gap:10px;flex-wrap:wrap}
-.stat-pill{display:inline-flex;align-items:center;gap:9px;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:9px 18px;font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
-.stat-pill b{font-family:var(--serif);font-size:20px;letter-spacing:0;color:var(--brown);line-height:1}
-.stat-pill .dot{width:9px;height:9px;border-radius:50%;background:var(--mist)}
+/* Orders board: a tally header over three status columns, so the shop
+   screen reads at a glance — what just landed, what is being made,
+   what is waiting to go out. */
+.orders-tools{display:flex;flex-direction:column;gap:20px;margin-bottom:34px}
+.orders-stats{display:flex;align-items:stretch;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.stat-pill{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:18px 10px 14px;font-size:11px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--muted)}
+.stat-pill + .stat-pill{border-left:1px solid var(--line)}
+.stat-pill b{font-family:var(--serif);font-size:46px;font-weight:700;letter-spacing:0;line-height:1;color:var(--brown)}
+.stat-pill .dot{width:8px;height:8px;border-radius:50%;background:var(--mist);margin-bottom:6px}
 .stat-pill.s-new .dot{background:var(--wine)}
-.stat-pill.s-preparing .dot{background:var(--brass)}
+.stat-pill.s-new b{color:var(--wine)}
+.stat-pill.s-preparing .dot{background:var(--brass2)}
 .stat-pill.s-ready .dot{background:var(--brown)}
 .orders-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.orders-actions .filters{margin-right:auto}
 .orders-actions .filters button{padding:9px 18px}
 .small-btn{appearance:none;border:1px solid var(--line);background:transparent;border-radius:999px;padding:9px 18px;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);transition:all .3s var(--ease)}
 .small-btn:hover{border-color:var(--brass);color:var(--brown)}
@@ -504,19 +510,31 @@ footer a:hover{color:var(--paper);padding-left:6px}
 .live-pill{display:inline-flex;align-items:center;gap:8px;font-size:11.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--brass)}
 .live-pill i{width:8px;height:8px;border-radius:50%;background:var(--brass);animation:livePulse 2.2s ease-in-out infinite}
 @keyframes livePulse{50%{opacity:.25}}
+.oc-cols{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;align-items:start}
+.oc-col-head{display:flex;align-items:baseline;gap:10px;padding-bottom:12px;margin-bottom:18px;border-bottom:2px solid var(--line)}
+.oc-col-head h3{font-family:var(--serif);font-size:25px;font-weight:700;color:var(--brown);line-height:1}
+.oc-col-head span{font-size:12px;font-weight:700;letter-spacing:.18em;color:var(--faint)}
+.oc-col.c-new .oc-col-head{border-bottom-color:var(--wine)}
+.oc-col.c-preparing .oc-col-head{border-bottom-color:var(--brass2)}
+.oc-col.c-ready .oc-col-head{border-bottom-color:var(--brown)}
+.oc-col-cards{display:grid;gap:18px}
+.oc-col-empty{border:1px dashed var(--line);border-radius:20px;padding:34px 18px;text-align:center;color:var(--faint);font-size:13.5px;font-weight:600;letter-spacing:.08em}
 .order-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
-.order-card{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:24px;display:flex;flex-direction:column;animation:cardIn .6s var(--ease) both}
-.order-card.is-new{border-color:var(--wine);box-shadow:0 18px 38px -24px rgba(92,42,26,.55)}
+.order-card{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--mist);border-radius:20px;padding:22px;display:flex;flex-direction:column;animation:cardIn .6s var(--ease) both}
+.order-card.is-new{border-top-color:var(--wine);box-shadow:0 18px 38px -24px rgba(92,42,26,.55)}
+.order-card.is-preparing{border-top-color:var(--brass2)}
+.order-card.is-ready{border-top-color:var(--brown)}
 .order-card.is-done,.order-card.is-cancelled{opacity:.62}
-.oc-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px}
+.oc-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:2px}
 .oc-no{font-size:12px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--faint)}
-.oc-ago{font-size:12.5px;color:var(--faint);font-weight:600}
+.oc-ago{font-size:12.5px;color:var(--faint);font-weight:600;white-space:nowrap}
+.oc-ago.late{color:var(--wine);font-weight:800}
 .status-pill{font-size:10.5px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;border-radius:999px;padding:6px 13px;color:#fff;background:var(--wine)}
 .status-pill.st-preparing{background:var(--brass)}
 .status-pill.st-ready{background:var(--brown)}
 .status-pill.st-done{background:var(--mist);color:var(--brown)}
 .status-pill.st-cancelled{background:transparent;border:1px solid var(--line);color:var(--faint)}
-.oc-where{font-family:var(--serif);font-size:34px;font-weight:700;color:var(--brown);line-height:1.1;margin:4px 0 14px}
+.oc-where{font-family:var(--serif);font-size:36px;font-weight:700;color:var(--brown);line-height:1.1;margin:2px 0 12px}
 .oc-items{list-style:none;border-top:1px solid var(--line)}
 .oc-items li{display:flex;justify-content:space-between;gap:14px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
 .oc-items .oi-name{color:var(--ink);font-weight:500}
@@ -531,19 +549,20 @@ footer a:hover{color:var(--paper);padding-left:6px}
 .oc-total span{font-size:12px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--faint)}
 .oc-total b{font-family:var(--serif);font-size:27px;color:var(--brown)}
 .oc-btns{display:flex;gap:9px}
-.oc-btns .btn{flex:1;padding:13px 12px;font-size:11.5px;letter-spacing:.1em;white-space:nowrap}
+.oc-btns .btn{flex:1;padding:14px 12px;font-size:11.5px;letter-spacing:.1em;white-space:nowrap}
 .oc-cancel{appearance:none;border:none;background:none;font-size:11.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);padding:10px 4px 0;transition:color .3s}
 .oc-cancel:hover{color:var(--wine)}
 .oc-actions{display:flex;flex-wrap:wrap;gap:2px 16px}
 .oc-actions .oc-cancel.armed{color:var(--wine)}
-.orders-empty{text-align:center;padding:70px 20px;border:1px dashed var(--line);border-radius:28px;background:color-mix(in srgb,var(--card) 60%,transparent)}
-.orders-empty h3{font-size:32px;margin-bottom:8px}
+.orders-empty{text-align:center;padding:64px 24px;border:1px dashed var(--line);border-radius:28px;background:color-mix(in srgb,var(--card) 60%,transparent)}
+.orders-empty .mark{width:52px;height:52px;margin:0 auto 16px;opacity:.85}
+.orders-empty h3{font-family:var(--serif);font-size:34px;font-weight:700;color:var(--brown);margin-bottom:8px;line-height:1.15}
 .orders-empty p{color:var(--muted);max-width:44ch;margin:0 auto}
 .orders-hint{margin-top:34px;text-align:center;color:var(--faint);font-size:13.5px;max-width:62ch;margin-left:auto;margin-right:auto}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
-.staff-panel{display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:space-between;background:var(--brown-soft);border-radius:22px;padding:20px 24px;margin-bottom:30px}
+.staff-panel{display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px 24px;margin-bottom:26px}
 .staff-panel b{font-family:var(--serif);font-size:23px;color:var(--brown);display:block;line-height:1.15}
-.staff-panel p{font-size:13.5px;color:#5d4128;margin-top:3px;max-width:46ch}
+.staff-panel p{font-size:13.5px;color:var(--muted);margin-top:3px;max-width:46ch}
 .staff-key-form{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
 .staff-key-form input{appearance:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:12px 20px;font-family:var(--sans);font-size:15px;color:var(--ink);width:min(280px,72vw);transition:border-color .3s,box-shadow .3s}
 .staff-key-form input:focus{outline:none;border-color:var(--brass);box-shadow:0 0 0 4px rgba(201,164,92,.18)}
@@ -564,13 +583,15 @@ footer a:hover{color:var(--paper);padding-left:6px}
 .table-card .tc-url{font-size:10.5px;color:var(--faint);margin-top:9px;letter-spacing:.04em}
 @media (max-width:1020px){
   .order-grid{grid-template-columns:repeat(2,1fr)}
+  .oc-cols{grid-template-columns:1fr;gap:34px}
   .tables-grid{grid-template-columns:repeat(3,1fr)}
 }
 @media (max-width:640px){
   .order-grid{grid-template-columns:1fr}
   .tables-grid{grid-template-columns:repeat(2,1fr);gap:14px}
   .table-card{padding:20px 12px 16px}
-  .orders-tools{flex-direction:column;align-items:stretch}
+  .stat-pill b{font-size:36px}
+  .orders-actions .filters{margin-right:0}
 }
 @media print{
   body{background:#fff;padding:0}
@@ -581,7 +602,7 @@ footer a:hover{color:var(--paper);padding-left:6px}
   .page-head{padding:0 0 18px}
   .tables-grid{grid-template-columns:repeat(2,1fr);gap:16px}
   .table-card{break-inside:avoid;border-color:#bbb}
-  .order-grid{grid-template-columns:repeat(2,1fr)}
+  .order-grid,.oc-cols{grid-template-columns:repeat(2,1fr)}
   .order-card{break-inside:avoid}
 }
 
@@ -1385,6 +1406,7 @@ footer a:hover{color:var(--paper);padding-left:6px}
       tablesNote:"One code for each of the 20 tables. A guest scans it, the menu opens with their table number, and every order carries that number to the shop.",
       tablesHint:"Print this sheet from your browser at 100%, cut along the dashed line, one card per table.",
       tableLinkInvalid:"This table link could not be verified — please scan the card on your table, or order for pickup.",
+      colEmpty:"Nothing here",
       ordersLockedT:"Orders are locked",
       ordersLockedP:"Enter your staff, admin or owner key above. No orders are shown until the server accepts the key.",
       tablesAccess:"Table QR access",
@@ -1552,6 +1574,7 @@ footer a:hover{color:var(--paper);padding-left:6px}
       tablesNote:"Jeden kód pre každý z 20 stolov. Hosť ho naskenuje, menu sa otvorí s číslom jeho stola a každá objednávka nesie toto číslo do obchodu.",
       tablesHint:"Hárok vytlačte z prehliadača na 100 %, vystrihnite pozdĺž prerušovanej čiary, jedna kartička na stôl.",
       tableLinkInvalid:"Tento odkaz na stôl sa nepodarilo overiť — naskenujte kartičku na vašom stole alebo objednajte na odber.",
+      colEmpty:"Nič tu nie je",
       ordersLockedT:"Objednávky sú zamknuté",
       ordersLockedP:"Zadajte vyššie kľúč personálu, admina alebo majiteľa. Kým server kľúč neprijme, žiadne objednávky sa nezobrazia.",
       tablesAccess:"Prístup ku QR kódom",
@@ -2928,8 +2951,8 @@ footer a:hover{color:var(--paper);padding-left:6px}
       renderStaffPanel();
       $("#ordersTools").hidden = true;
       $("#ordersHint").textContent = s.ordersHintKey;
-      board.innerHTML = '<div class="orders-empty"><h3>' + esc(s.ordersLockedT) + "</h3><p>" +
-        esc(s.ordersLockedP) + "</p></div>";
+      board.innerHTML = '<div class="orders-empty"><svg class="mark" aria-hidden="true"><use href="#ring-mark"/></svg><h3>' +
+        esc(s.ordersLockedT) + "</h3><p>" + esc(s.ordersLockedP) + "</p></div>";
       return;
     }
     $("#ordersTools").hidden = false;
@@ -2974,11 +2997,11 @@ footer a:hover{color:var(--paper);padding-left:6px}
       return true;
     });
     if (!shown.length){
-      board.innerHTML = '<div class="orders-empty"><h3>' + esc(s.ordersEmptyT) + "</h3><p>" +
+      board.innerHTML = '<div class="orders-empty"><svg class="mark" aria-hidden="true"><use href="#ring-mark"/></svg><h3>' + esc(s.ordersEmptyT) + "</h3><p>" +
         esc(list.length ? s.ordersEmptyActive : (ORDERS.endpoint ? s.ordersEmptyLive : s.ordersEmpty)) + "</p></div>";
       return;
     }
-    board.innerHTML = '<div class="order-grid">' + shown.map(function(o){
+    function cardHtml(o){
       var where = o.table ? s.tableWord + " " + o.table : s.pickupWord;
       var items = (o.items || []).map(function(it){
         return '<li><span class="oi-name">' + it.qty + " × " + esc(it.name) +
@@ -3018,8 +3041,9 @@ footer a:hover{color:var(--paper);padding-left:6px}
           '<div class="oc-actions"><button type="button" class="oc-cancel" data-remove-local="' + esc(o.id) + '"' + busy + '>' + esc(s.actRemoveLocal) + "</button></div>"
         : (next ? '<div class="oc-btns"><button type="button" class="btn" data-advance="' + esc(o.id) + '" data-to="' + next[0] + '"' + busy + '>' + esc(next[1]) + '</button></div>' : "") +
           (small ? '<div class="oc-actions">' + small + "</div>" : "");
+      var late = o.status === "new" && Date.now() - o.ts > 10 * 60000;
       return '<article class="order-card is-' + esc(o.status) + '">' +
-        '<div class="oc-top"><span class="oc-no">' + esc(o.no || "") + '</span><span class="oc-ago">' + esc(timeAgo(o.ts)) + "</span></div>" +
+        '<div class="oc-top"><span class="oc-no">' + esc(o.no || "") + '</span><span class="oc-ago' + (late ? " late" : "") + '">' + esc(timeAgo(o.ts)) + "</span></div>" +
         '<div class="oc-top"><span class="oc-where">' + esc(where) + '</span>' +
         '<span class="status-pill st-' + esc(o.status) + '">' + esc(statusLabel(o.status)) + "</span></div>" +
         '<ul class="oc-items">' + items + "</ul>" +
@@ -3028,7 +3052,21 @@ footer a:hover{color:var(--paper);padding-left:6px}
         '<div class="oc-meta">' + meta + "</div>" +
         '<div class="oc-foot"><div class="oc-total"><span>' + esc(s.total) + "</span><b>" + money(o.total || 0) + "</b></div>" + btns + "</div>" +
         "</article>";
-    }).join("") + "</div>";
+    }
+    if (orderFilter === "active"){
+      /* Three columns by status — the board the shop works from. */
+      board.innerHTML = '<div class="oc-cols">' + ["new","preparing","ready"].map(function(st){
+        var inCol = shown.filter(function(o){ return o.status === st; });
+        return '<section class="oc-col c-' + st + '"><div class="oc-col-head"><h3>' +
+          esc(statusLabel(st)) + "</h3><span>" + inCol.length + "</span></div>" +
+          (inCol.length
+            ? '<div class="oc-col-cards">' + inCol.map(cardHtml).join("") + "</div>"
+            : '<div class="oc-col-empty">' + esc(s.colEmpty) + "</div>") +
+          "</section>";
+      }).join("") + "</div>";
+    } else {
+      board.innerHTML = '<div class="order-grid">' + shown.map(cardHtml).join("") + "</div>";
+    }
     $$("[data-advance]", board).forEach(function(b){
       b.addEventListener("click", function(){ setOrderStatus(b.getAttribute("data-advance"), b.getAttribute("data-to")); });
     });
