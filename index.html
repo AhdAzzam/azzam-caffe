@@ -376,6 +376,13 @@ footer a:hover{color:var(--paper);padding-left:6px}
 .choice span{font-size:13px;color:var(--muted)}
 .choice.on{border-color:var(--brown);background:var(--brown-soft);box-shadow:inset 0 0 0 1px var(--brown)}
 .pay-note{font-size:12.5px;color:var(--faint);text-align:center;margin-top:14px}
+.pay-panel{border:1px solid var(--line);background:var(--card);border-radius:18px;padding:20px 22px;margin-bottom:16px}
+.pay-panel.attention{border-color:var(--wine);box-shadow:0 0 0 4px rgba(92,42,26,.1);animation:shake .4s}
+.pay-panel-head{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:8px}
+.pay-panel-head b{font-family:var(--serif);font-size:22px;color:var(--brown);line-height:1.15}
+.pay-status{flex:none;font-size:10.5px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--brass);border:1px solid var(--mist);border-radius:999px;padding:6px 11px;background:var(--ground)}
+.pay-panel p{font-size:14.5px;color:var(--muted)}
+.pay-methods{margin-top:14px;padding-top:14px;border-top:1px solid var(--line);font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--brown)}
 .spinner{width:19px;height:19px;border-radius:50%;border:2.5px solid rgba(243,233,215,.35);border-top-color:var(--paper);animation:spin .7s linear infinite;display:none}
 .btn.loading .spinner{display:block}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -441,6 +448,7 @@ footer a:hover{color:var(--paper);padding-left:6px}
   .field-row,.choice-grid{grid-template-columns:1fr}
   .foot-top{grid-template-columns:1fr;padding:56px 20px 40px}
   .drawer-head,.drawer-body,.drawer-foot{padding-left:22px;padding-right:22px}
+  .drawer-foot .btn{font-size:12.5px;letter-spacing:.1em;padding:15px 18px;white-space:nowrap}
   .announce{font-size:10.5px;letter-spacing:.16em}
   .calc{padding:32px 22px}
 }
@@ -642,7 +650,7 @@ footer a:hover{color:var(--paper);padding-left:6px}
 
       <div class="banner reveal">
         <h2 data-i18n-html="subTitle">Fresh coffee, on your rhythm</h2>
-        <p data-i18n="subText">Order and pay online, or pay cash at pickup. Drinks are prepared when you arrive; bags are roasted to order.</p>
+        <p id="subText">Order ahead and pick up fresh. Pay cash at the shop today; secure card payment via Comgate is being activated.</p>
         <a class="btn btn-paper" href="#/shop"><span data-i18n="subCta">Build your order</span><span class="arr" aria-hidden="true">→</span></a>
       </div>
     </div>
@@ -846,18 +854,16 @@ footer a:hover{color:var(--paper);padding-left:6px}
         <div class="field"><label for="fNote" data-i18n="coNote">Note for us (optional)</label><input id="fNote" type="text" placeholder="—"></div>
         <h4 class="form-sec" data-i18n="coPayment">Payment</h4>
         <div class="choice-grid" id="payChoices">
-          <button type="button" class="choice on" data-pay="card"><b data-i18n="coCard">Online payment</b><span>Visa, Mastercard, Apple Pay</span></button>
-          <button type="button" class="choice" data-pay="cod"><b data-i18n="coCod">Cash at pickup</b><span data-i18n="coCodNote">Pay at the shop</span></button>
+          <button type="button" class="choice" data-pay="comgate"><b data-i18n="coCard">Card via Comgate</b><span>Visa, Mastercard, Apple Pay</span></button>
+          <button type="button" class="choice on" data-pay="cod"><b data-i18n="coCod">Cash at pickup</b><span data-i18n="coCodNote">Pay at the shop</span></button>
         </div>
-        <div id="cardFields">
-          <div class="field"><label for="fCard" data-i18n="coCardNo">Card number</label><input id="fCard" type="text" inputmode="numeric" autocomplete="cc-number" placeholder="4242 4242 4242 4242" maxlength="19"></div>
-          <div class="field-row">
-            <div class="field"><label for="fExp" data-i18n="coExp">Expiry</label><input id="fExp" type="text" inputmode="numeric" autocomplete="cc-exp" placeholder="MM/YY" maxlength="5"></div>
-            <div class="field"><label for="fCvc">CVC</label><input id="fCvc" type="text" inputmode="numeric" autocomplete="cc-csc" placeholder="123" maxlength="4"></div>
-          </div>
+        <div class="pay-panel" id="comgatePanel" hidden>
+          <div class="pay-panel-head"><b data-i18n="coComgateTitle">Secure payment by Comgate</b><span class="pay-status" id="comgateStatus">Being activated</span></div>
+          <p id="comgateText">Online card payment through Comgate is being activated. For now, please choose cash at pickup — card payment will open here as soon as our Comgate merchant account is approved.</p>
+          <div class="pay-methods">Visa · Mastercard · Apple Pay</div>
         </div>
         <div class="totals" id="checkoutTotals"></div>
-        <p class="pay-note" data-i18n="coDemoNote">Demo checkout — no real payment is taken.</p>
+        <p class="pay-note" id="payNote">Preview checkout — orders are not sent yet. Card payment via Comgate is being activated.</p>
       </form>
     </div>
     <!-- step 3: success -->
@@ -892,6 +898,17 @@ footer a:hover{color:var(--paper);padding-left:6px}
   function esc(s){ return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
   function money(n){ return n.toFixed(2).replace(".",",") + " €"; }
 
+  /* Comgate card payment.
+     The customer pays on Comgate's hosted page, so card details never touch
+     this site. Creating a Comgate payment needs the merchant secret, which
+     must stay on a server — never put it in this page. Once the Comgate
+     merchant account is approved, set createPaymentEndpoint to the server
+     endpoint that creates the payment; it receives the order as JSON and
+     must answer with {"redirectUrl":"https://…"} pointing at Comgate.
+     Until then the endpoint stays empty and card payment shows as being
+     activated, with cash at pickup as the available option. */
+  var PAYMENT = { provider:"Comgate", createPaymentEndpoint:"", currency:"EUR" };
+
   var STR = {
     en:{
       announce:'Order ahead for <b>pickup at the shop</b> in Bratislava, roasted in small batches',
@@ -910,7 +927,8 @@ footer a:hover{color:var(--paper);padding-left:6px}
       storyText1:"AZZAM began with a simple question: why choose between the two-minute espresso at an Italian bar and the unhurried Arabic coffee at a Levantine table?",
       storyText2:"We roast in Bratislava in small batches, blend with intention, and seal every bag within hours — so both traditions are at their peak when you pick them up.",
       storyCta:"Brew it properly", subTitle:"Skip the queue, pick up fresh",
-      subText:"Order and pay online, or pay cash at pickup. Drinks are prepared when you arrive; bags are roasted to order.",
+      subTextLive:"Order ahead and pay securely by card via Comgate, or pay cash at pickup. Drinks are prepared when you arrive; bags are roasted to order.",
+      subTextPending:"Order ahead and pick up fresh. Pay cash at the shop today; secure card payment via Comgate is being activated.",
       subCta:"Build your order", shopTitle:"Shop AZZAM",
       shopNote:"Coffee bags, coffee drinks, fresh juices and sodas — order ahead, pick up at the shop in Bratislava.",
       sortLabel:"Sort",
@@ -951,12 +969,17 @@ footer a:hover{color:var(--paper);padding-left:6px}
       coContact:"Contact", coName:"Full name", coPickupTitle:"Pickup", coPickupPlace:"AZZAM shop, Bratislava",
       coPickupWhen:"Order ahead and pick up at the shop — drinks are prepared when you arrive, coffee bags are roasted to order.",
       coNote:"Note for us (optional)",
-      coPayment:"Payment", coCard:"Online payment", coCod:"Cash at pickup", coCodNote:"Pay at the shop",
-      coCardNo:"Card number", coExp:"Expiry", coDemoNote:"Demo checkout — no real payment is taken.",
-      payNow:"Pay", processing:"Processing…",
+      coPayment:"Payment", coCard:"Card via Comgate", coCod:"Cash at pickup", coCodNote:"Pay at the shop",
+      coComgateTitle:"Secure payment by Comgate", coComgateStatusLive:"Secure redirect", coComgateStatusPending:"Being activated",
+      coComgateLive:"You will be redirected to Comgate’s secure payment page to pay by card. Your card details never touch this site, and you will return here once payment is complete.",
+      coComgatePending:"Online card payment through Comgate is being activated. For now, please choose cash at pickup — card payment will open here as soon as our Comgate merchant account is approved.",
+      coComgatePendingToast:"Card payment via Comgate is not active yet — please choose cash at pickup.",
+      coPayNoteLive:"Card payments are processed securely by Comgate. Cash at pickup is also available.",
+      coPayNotePending:"Preview checkout — orders are not sent yet. Card payment via Comgate is being activated.",
+      payNow:"Pay via Comgate", processing:"Processing…", redirecting:"Redirecting to Comgate…", payError:"Payment could not be started. Please try again or choose cash at pickup.",
       doneTitle:"Order confirmed",
       donePickup:"Thank you, {name}. Your order will be ready for pickup at the AZZAM shop in Bratislava — drinks are prepared when you arrive. A confirmation is on its way to {email}.",
-      orderLabel:"Order", paidCard:"Paid online", payCod:"Cash at pickup", payPickup:"Cash at pickup",
+      orderLabel:"Order", paidCard:"Paid via Comgate", payCod:"Cash at pickup", payPickup:"Cash at pickup",
       addedToast:"added to your cart",
       errToast:"Please check the highlighted fields.",
       titles:{home:"AZZAM — Coffee Brand, Bratislava",shop:"Shop — AZZAM Coffee",brew:"Brew Guides — AZZAM Coffee",story:"Our Story — AZZAM Coffee"}
@@ -978,7 +1001,8 @@ footer a:hover{color:var(--paper);padding-left:6px}
       storyText1:"AZZAM vznikol z jednoduchej otázky: prečo si vyberať medzi dvojminútovým espressom pri talianskom bare a neuponáhľanou arabskou kávou pri levantskom stole?",
       storyText2:"Pražíme v Bratislave v malých dávkach, miešame s úmyslom a každé vrecko uzavrieme v priebehu hodín — aby obe tradície boli na vrchole, keď si ich vyzdvihnete.",
       storyCta:"Pripraviť správne", subTitle:"Preskočte rad, vyzdvihnite čerstvé",
-      subText:"Objednajte a zaplaťte online, alebo hotovosťou pri odbere. Nápoje pripravíme, keď prídete; vrecká pražíme na objednávku.",
+      subTextLive:"Objednajte vopred a zaplaťte bezpečne kartou cez Comgate, alebo hotovosťou pri odbere. Nápoje pripravíme, keď prídete; vrecká pražíme na objednávku.",
+      subTextPending:"Objednajte vopred a vyzdvihnite čerstvé. Dnes zaplatíte hotovosťou v obchode; bezpečná platba kartou cez Comgate sa aktivuje.",
       subCta:"Zostaviť objednávku", shopTitle:"Obchod AZZAM",
       shopNote:"Vrecká kávy, kávové nápoje, čerstvé šťavy a limonády — objednajte vopred, vyzdvihnite v obchode v Bratislave.",
       sortLabel:"Radiť",
@@ -1019,12 +1043,17 @@ footer a:hover{color:var(--paper);padding-left:6px}
       coContact:"Kontakt", coName:"Celé meno", coPickupTitle:"Osobný odber", coPickupPlace:"Obchod AZZAM, Bratislava",
       coPickupWhen:"Objednajte vopred a vyzdvihnite v obchode — nápoje pripravíme, keď prídete, vrecká pražíme na objednávku.",
       coNote:"Poznámka pre nás (voliteľné)",
-      coPayment:"Platba", coCard:"Online platba", coCod:"Hotovosť pri odbere", coCodNote:"Zaplatíte v obchode",
-      coCardNo:"Číslo karty", coExp:"Platnosť", coDemoNote:"Demo pokladňa — skutočná platba sa neuskutoční.",
-      payNow:"Zaplatiť", processing:"Spracúva sa…",
+      coPayment:"Platba", coCard:"Kartou cez Comgate", coCod:"Hotovosť pri odbere", coCodNote:"Zaplatíte v obchode",
+      coComgateTitle:"Bezpečná platba cez Comgate", coComgateStatusLive:"Bezpečné presmerovanie", coComgateStatusPending:"Aktivuje sa",
+      coComgateLive:"Budete presmerovaní na zabezpečenú platobnú stránku Comgate, kde zaplatíte kartou. Údaje vašej karty sa nikdy nedostanú na tento web a po dokončení platby sa vrátite sem.",
+      coComgatePending:"Online platba kartou cez Comgate sa aktivuje. Zatiaľ si, prosím, vyberte hotovosť pri odbere — platba kartou sa tu otvorí hneď po schválení nášho obchodného účtu Comgate.",
+      coComgatePendingToast:"Platba kartou cez Comgate ešte nie je aktívna — vyberte si, prosím, hotovosť pri odbere.",
+      coPayNoteLive:"Platby kartou bezpečne spracúva Comgate. K dispozícii je aj hotovosť pri odbere.",
+      coPayNotePending:"Náhľad pokladne — objednávky sa zatiaľ neodosielajú. Platba kartou cez Comgate sa aktivuje.",
+      payNow:"Zaplatiť cez Comgate", processing:"Spracúva sa…", redirecting:"Presmerovanie na Comgate…", payError:"Platbu sa nepodarilo spustiť. Skúste to znova alebo si vyberte hotovosť pri odbere.",
       doneTitle:"Objednávka potvrdená",
       donePickup:"Ďakujeme, {name}. Vaša objednávka bude pripravená na odber v obchode AZZAM v Bratislave — nápoje pripravíme, keď prídete. Potvrdenie smeruje na {email}.",
-      orderLabel:"Objednávka", paidCard:"Zaplatené online", payCod:"Hotovosť pri odbere", payPickup:"Hotovosť pri odbere",
+      orderLabel:"Objednávka", paidCard:"Zaplatené cez Comgate", payCod:"Hotovosť pri odbere", payPickup:"Hotovosť pri odbere",
       addedToast:"pridané do košíka",
       errToast:"Skontrolujte zvýraznené polia.",
       titles:{home:"AZZAM — Značka kávy, Bratislava",shop:"Obchod — AZZAM Coffee",brew:"Príprava — AZZAM Coffee",story:"Náš príbeh — AZZAM Coffee"}
@@ -1107,7 +1136,7 @@ footer a:hover{color:var(--paper);padding-left:6px}
   var lang = "en", route = "home", activeCat = "all", sortBy = "featured";
   var grindSel = {};   /* productId -> grind */
   var cart = {};       /* "id|grind" -> qty */
-  var drawerStep = 1, deliveryMethod = "ship", payMethod = "card";
+  var drawerStep = 1, deliveryMethod = "ship", payMethod = PAYMENT.createPaymentEndpoint ? "comgate" : "cod";
   var lastOrder = null;
 
   /* ---------- toast ---------- */
@@ -1342,7 +1371,7 @@ footer a:hover{color:var(--paper);padding-left:6px}
       primary.style.display = t.count ? "" : "none";
       back.textContent = s.keepShopping;
     } else if (drawerStep === 2){
-      label.textContent = (payMethod === "card" ? s.payNow : s.toCheckout.replace("Checkout","Confirm order").replace("K pokladni","Potvrdiť objednávku")) + " — " + money(t.total);
+      label.textContent = (payMethod === "comgate" ? s.payNow : s.toCheckout.replace("Checkout","Confirm order").replace("K pokladni","Potvrdiť objednávku")) + " — " + money(t.total);
       primary.style.display = "";
       back.textContent = s.backToCart;
     } else {
@@ -1377,27 +1406,26 @@ footer a:hover{color:var(--paper);padding-left:6px}
     else { closeDrawer(); location.hash = "#/shop"; }
   });
 
-  /* choices */
+  /* payment choices: card via Comgate (hosted page) or cash at pickup */
+  function renderPayPanel(){
+    var s = STR[lang], live = !!PAYMENT.createPaymentEndpoint;
+    $$("#payChoices .choice").forEach(function(x){
+      x.classList.toggle("on", x.getAttribute("data-pay") === payMethod);
+    });
+    $("#comgatePanel").hidden = payMethod !== "comgate";
+    $("#comgateStatus").textContent = live ? s.coComgateStatusLive : s.coComgateStatusPending;
+    $("#comgateText").textContent = live ? s.coComgateLive : s.coComgatePending;
+    $("#payNote").textContent = live ? s.coPayNoteLive : s.coPayNotePending;
+    var sub = $("#subText");
+    if (sub) sub.textContent = live ? s.subTextLive : s.subTextPending;
+  }
   $$("#payChoices .choice").forEach(function(b){
     b.addEventListener("click", function(){
       payMethod = b.getAttribute("data-pay");
-      $$("#payChoices .choice").forEach(function(x){ x.classList.toggle("on", x === b); });
-      $("#cardFields").style.display = payMethod === "card" ? "" : "none";
+      $("#comgatePanel").classList.remove("attention");
+      renderPayPanel();
       syncDrawerFoot();
     });
-  });
-
-  /* card input formatting */
-  $("#fCard").addEventListener("input", function(e){
-    var v = e.target.value.replace(/\D/g,"").slice(0,16);
-    e.target.value = v.replace(/(\d{4})(?=\d)/g, "$1 ");
-  });
-  $("#fExp").addEventListener("input", function(e){
-    var v = e.target.value.replace(/\D/g,"").slice(0,4);
-    e.target.value = v.length > 2 ? v.slice(0,2) + "/" + v.slice(2) : v;
-  });
-  $("#fCvc").addEventListener("input", function(e){
-    e.target.value = e.target.value.replace(/\D/g,"").slice(0,4);
   });
   $$("#checkoutForm input").forEach(function(inp){
     inp.addEventListener("input", function(){ inp.classList.remove("err"); });
@@ -1408,22 +1436,58 @@ footer a:hover{color:var(--paper);padding-left:6px}
     el.classList.toggle("err", bad);
     return !bad;
   }
+  function startComgatePayment(){
+    var btn = $("#drawerPrimary"), label = $("#drawerPrimaryLabel");
+    var t = cartTotals();
+    btn.classList.add("loading"); btn.disabled = true;
+    label.textContent = STR[lang].redirecting;
+    var order = {
+      provider: PAYMENT.provider,
+      currency: PAYMENT.currency,
+      lang: lang,
+      name: $("#fName").value.trim(),
+      email: $("#fEmail").value.trim(),
+      note: $("#fNote").value.trim(),
+      items: Object.keys(cart).map(function(k){
+        var parts = k.split("|"), p = BY_ID[parts[0]];
+        return {id: p.id, name: p.name[lang], grind: parts[1], qty: cart[k], unitPrice: p.price};
+      }),
+      total: t.total
+    };
+    fetch(PAYMENT.createPaymentEndpoint, {
+      method: "POST",
+      headers: {"Content-Type":"application/json"},
+      body: JSON.stringify(order)
+    }).then(function(res){
+      if (!res.ok) throw new Error("payment endpoint " + res.status);
+      return res.json();
+    }).then(function(data){
+      var url = data && (data.redirectUrl || data.url);
+      if (!url) throw new Error("no redirect url");
+      window.location.assign(url);
+    }).catch(function(){
+      btn.classList.remove("loading"); btn.disabled = false;
+      syncDrawerFoot();
+      toast(STR[lang].payError);
+    });
+  }
   function submitOrder(){
     var ok = true;
     ok = markErr("#fName", $("#fName").value.trim().length < 2) && ok;
     ok = markErr("#fEmail", !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test($("#fEmail").value.trim())) && ok;
-    if (payMethod === "card"){
-      ok = markErr("#fCard", $("#fCard").value.replace(/\D/g,"").length !== 16) && ok;
-      var exp = $("#fExp").value, expOk = false;
-      var m = exp.match(/^(\d{2})\/(\d{2})$/);
-      if (m){
-        var mm = parseInt(m[1],10), yy = 2000 + parseInt(m[2],10), now = new Date();
-        expOk = mm >= 1 && mm <= 12 && (yy > now.getFullYear() || (yy === now.getFullYear() && mm >= now.getMonth() + 1));
-      }
-      ok = markErr("#fExp", !expOk) && ok;
-      ok = markErr("#fCvc", $("#fCvc").value.length < 3) && ok;
-    }
     if (!ok){ toast(STR[lang].errToast); return; }
+
+    if (payMethod === "comgate"){
+      if (!PAYMENT.createPaymentEndpoint){
+        var panel = $("#comgatePanel");
+        panel.classList.remove("attention"); void panel.offsetWidth;
+        panel.classList.add("attention");
+        toast(STR[lang].coComgatePendingToast);
+        return;
+      }
+      startComgatePayment();
+      return;
+    }
 
     var btn = $("#drawerPrimary"), label = $("#drawerPrimaryLabel");
     btn.classList.add("loading"); btn.disabled = true;
@@ -1454,7 +1518,7 @@ footer a:hover{color:var(--paper);padding-left:6px}
     $("#doneText").textContent = s.donePickup
       .replace("{name}", o.name).replace("{email}", o.email);
     $("#orderNo").textContent = s.orderLabel + " " + o.no;
-    var payLabel = o.payMethod === "card" ? s.paidCard : s.payCod;
+    var payLabel = o.payMethod === "comgate" ? s.paidCard : s.payCod;
     var rows = o.items.map(function(it){
       return "<div><span>" + it.qty + " × " + esc(it.name) + (it.grind !== "std" ? ", " + esc(s.grinds[it.grind]) : "") + "</span><span>" + money(it.price * it.qty) + "</span></div>";
     }).join("");
@@ -1515,7 +1579,7 @@ footer a:hover{color:var(--paper);padding-left:6px}
     });
     document.title = s.titles[route];
     renderHeroTitle(); renderMarquee(); renderBest(); renderFilters(); renderShop();
-    renderCalc(); renderCart(); renderSuccess();
+    renderCalc(); renderCart(); renderSuccess(); renderPayPanel();
     bindStaticAdd();
   }
   function bindStaticAdd(){

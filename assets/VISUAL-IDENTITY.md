@@ -3,7 +3,7 @@
 **Brand:** AZZAM Coffee, Bratislava
 **Idea:** Italian espresso discipline meets Arabic cardamom ritual.
 **Tagline in use:** "Espresso discipline with an Arabic soul."
-**Last updated:** 2026-12-31
+**Last updated:** 2027-01-01 (Comgate payment chosen; identity unchanged)
 **Source of truth:** the design tokens at the top of `index.html` (`:root`). If this file and the site ever disagree, the site tokens win and this file gets updated.
 
 This file lives in `assets/` so it is saved to GitHub together with every image and icon the brand uses.
@@ -126,7 +126,8 @@ The background is never static:
 - **Primary button:** espresso-brown pill, warm-paper uppercase text; hover lightens to `--brown2` and lifts 2px; arrow slides right. Variants: brass, ghost (brown outline), paper (on dark).
 - **Filters / grind options:** outline pills; selected = espresso-brown fill (filters) or `--brown-soft` with brown border (grind).
 - **Product card:** white card, full-bleed circle photo, brass category label, serif name, muted tasting notes, roast dots (brass = on), price + brown pill add button.
-- **Cart drawer:** pale ground panel sliding from the right, 3-step progress (Cart → Details → Payment), brown-soft free-shipping/pickup boxes, round thumbnails, animated success ring.
+- **Cart drawer:** pale ground panel sliding from the right, 3-step progress (Cart → Checkout → Done), brown-soft pickup box, round thumbnails, animated success ring.
+- **Payment (Comgate, chosen 2027-01-01):** two choice pills — "Card via Comgate" (Visa, Mastercard, Apple Pay) and "Cash at pickup". Choosing card opens a pay panel in the brand's own materials: `--card` surface, 1px `--line` border, 18px radius, Cormorant heading "Secure payment by Comgate", a small brass uppercase status pill ("Being activated" until the merchant account is approved, then "Secure redirect"), muted explanation, and a hairline-topped methods line (`Visa · Mastercard · Apple Pay`). No Comgate logo, badge or brand color is used — the provider is named in type only, in EN and SK. The customer pays on Comgate's hosted page, so card details never touch this site; the merchant secret stays on a server and only the endpoint URL (`PAYMENT.createPaymentEndpoint` in `index.html`) is set here when activation completes. Until then cash at pickup is preselected, trying to pay by card shakes the panel with a roasted-chestnut attention outline, and the banner/checkout copy says card payment is being activated.
 - **Announcement bar:** espresso-brown strip, warm-paper uppercase micro-type, brass highlight words: "Order ahead for **pickup at the shop** in Bratislava, roasted in small batches".
 - **Icons:** thin-line (1.9 stroke) outline icons only — shopping bag, chevron (`assets/asset-02.svg`); the ring-stain logo mark is the one solid-fill exception. No emoji as icons, no sparkle glyphs; → is the only decorative glyph.
 
@@ -134,7 +135,7 @@ The background is never static:
 
 - The shop speaks **English and Slovak** (EN/SK switch in the header); product names stay in English where they are blend names, descriptions translate.
 - Tone: calm, classic, confident. Short sentences. Ritual words (cezve, cardamom, small batches, sealed at its peak) over marketing hype.
-- Service model stated everywhere: **order ahead, pick up at the shop in Bratislava**; drinks are prepared when the customer arrives; pay online or cash at pickup.
+- Service model stated everywhere: **order ahead, pick up at the shop in Bratislava**; drinks are prepared when the customer arrives; pay by card via Comgate (being activated — until then the copy says so plainly and offers cash) or cash at pickup.
 - Arabic appears as a heritage accent (قهوة عزام), never as full UI text.
 
 ## 9. Asset inventory (`assets/`)
@@ -183,3 +184,4 @@ Master naming: lowercase, hyphenated, prefixed by category (`bag-`, `drink-`, `j
 - ❌ Emerald/green interface colors (the old identity), pure white or grey page backgrounds, black shadows, cold/blue photography.
 - ❌ New accent colors, gradient headings, large or fast sparkle/star decoration (the background stains stay soft brown/brass and move calmly, however many there are), three-card icon rows, invented statistics, emoji icons.
 - ❌ Setting the wordmark in another font, closing the ring stain's gap, evening out its thickness, or recoloring it outside espresso brown / warm paper with its brass droplet.
+- ❌ Payment-provider logos, badges or brand colors in the checkout, card fields on this site, or copy that presents Comgate card payment as live before the merchant account is approved and the payment endpoint is set.
