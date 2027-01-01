@@ -305,6 +305,38 @@ check("QR sheet without token secret fails closed 503",
 r = await call(noTokenSecretEnv, "POST", "/orders", { body: { ...tableOrder, id: "otest000000003003" } });
 check("table order without token secret fails closed 503", r.status === 503);
 
+console.log("order point (staff orders)");
+const posCounter = {
+  id: "otest000000004001", lang: "en", source: "pos", table: null, name: "Martin",
+  email: "", phone: "", note: "", pickup: null, pickupMode: "counter",
+  items: [{ id: "d-cappuccino", name: "Cappuccino", variant: "180 ml", grind: "std",
+    options: { milk: "oat", sugar: "sugarNone", shot: "no" }, qty: 2, price: 3.90 }],
+  subtotal: 7.80, delivery: 0, total: 7.80, deliveryMethod: "pickup", payMethod: "card",
+};
+r = await call(env, "POST", "/orders", { body: posCounter, key: STAFF_KEY });
+check("staff counter order, no contact details, card at terminal",
+  r.status === 201 && r.data.order.total === 7.80, JSON.stringify(r.data));
+r = await call(env, "POST", "/orders", { body: { ...posCounter, id: "otest000000004002",
+  table: 5, pickupMode: "table", payMethod: "cod" }, key: STAFF_KEY });
+check("staff table order needs no QR token", r.status === 201, JSON.stringify(r.data));
+r = await call(env, "POST", "/orders", { body: { ...posCounter, id: "otest000000004003" } });
+check("order-point order without key 401", r.status === 401 && r.data.error === "access_key_required");
+r = await call(env, "POST", "/orders", { body: { ...posCounter, id: "otest000000004004" }, key: "wrong-key" });
+check("order-point order with wrong key 401", r.status === 401);
+r = await call(env, "POST", "/orders", { body: { ...pickupOrder, id: "otest000000004005",
+  payMethod: "card" } });
+check("guest cannot fake a card order", r.status === 400);
+r = await call(env, "POST", "/orders", { body: { ...posCounter, id: "otest000000004006",
+  payMethod: "comgate" }, key: STAFF_KEY });
+check("staff cannot fake a Comgate order either", r.status === 400);
+r = await call(env, "POST", "/orders", { body: { ...pickupOrder, id: "otest000000004007",
+  pickupMode: "counter" } });
+check("guest cannot use counter mode", r.status === 400);
+r = await call(env, "GET", "/orders", { key: STAFF_KEY });
+check("counter order reads back as counter + card",
+  r.data.orders.some((o) => o.id === "otest000000004001" &&
+    o.pickupMode === "counter" && o.payMethod === "card" && o.table === null));
+
 console.log("fail-closed + stub + limits");
 const noKeyEnv = makeEnv({ STAFF_KEY: undefined, ADMIN_KEY: undefined, OWNER_KEY: undefined });
 r = await call(noKeyEnv, "POST", "/orders", { body: { ...tableOrder, id: "otest000000002001" } });

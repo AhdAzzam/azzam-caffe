@@ -100,7 +100,9 @@ curl https://azzam-orders.ahdazzam01.workers.dev/health
 #  "keysConfigured":{"staff":true,"admin":true,"owner":true},…}
 ```
 
-Place a test order from a table link (`?table=1#/shop`), watch it appear on
+Place a test order from a signed table link (scan a card from the
+admin/owner-unlocked `#/tables` sheet — a hand-typed `?table=1#/shop`
+without its `&t=` token is refused), watch it appear on
 `#/orders` within ~10 seconds with a chime, move it
 New → Preparing → Ready → Served with the staff key, then clear finished
 with the admin (or owner) key.
@@ -109,7 +111,7 @@ with the admin (or owner) key.
 
 | Request | Who | What |
 |---|---|---|
-| `POST /orders` | guest | Place a cash order. Validated; item names/prices/total are checked against the menu catalogue in `worker.js`. Re-sending the same (unguessable) order `id` returns the existing order number/total instead of duplicating it — the receipt never echoes name/email/phone back. Rate-limited per connection. |
+| `POST /orders` | guest, or staff+ with key | Place an order. Guests: cash only, pickup needs contact details, table orders need the signed QR token, rate-limited per connection. With a valid access key it is a staff order from the order point (`source:"pos"`, `pickupMode:"counter"` or a table number): no QR token, no guest contact details, cash or `card` (paid at the counter terminal; `comgate` is still refused for everyone). A `source:"pos"` order without a valid key gets `401`. Validated either way; item names/prices/total are checked against the menu catalogue in `worker.js`. Re-sending the same (unguessable) order `id` returns the existing order number/total instead of duplicating it — the receipt never echoes name/email/phone back. |
 | `GET /orders?limit=200` | staff+ | Newest orders first, plus `role` naming the key's level. Header: `Authorization: Bearer <key>`. |
 | `POST /orders/status` | staff+ | Body `{"id": …, "status": …}`. Forward moves `new → preparing → ready → done` need staff; `cancelled` from any active state needs **admin**; moving back one step (`preparing → new`, `ready → preparing`, `done → ready`) or reopening (`cancelled → new`) needs **owner**. |
 | `DELETE /orders/finished` | admin+ | Delete all `done`/`cancelled` orders. |
@@ -132,9 +134,11 @@ or wrong key `401 access_key_required`.
   `MENU` in `worker.js`. Change both and redeploy the Worker, or orders at
   the new price are rejected and the guest is offered the WhatsApp/email
   fallback instead (nothing is silently lost). Same for new products.
-- **Cash only through `/orders`.** Card orders will be created by the
-  Comgate flow after payment verification, so a "paid" order cannot be
-  faked from a browser.
+- **Cash only for guests through `/orders`.** Online card orders will be
+  created by the Comgate flow after payment verification, so a "paid"
+  order cannot be faked from a browser. Staff with a valid key may record
+  `card` for a payment taken on the counter terminal — that is the order
+  point, and it needs this Worker version deployed.
 - **Nothing secret in the repository.** The three access keys (and later
   the Comgate merchant secret) exist only as Cloudflare Worker secrets;
   `wrangler.toml` carries no secret, `.dev.vars` is gitignored, and the

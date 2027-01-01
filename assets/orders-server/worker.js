@@ -5,7 +5,11 @@
  *   POST   /orders            Guest places an order (public, rate-limited,
  *                             validated, prices checked against the menu
  *                             catalogue below). Idempotent on the order id,
- *                             so a retry never creates a duplicate.
+ *                             so a retry never creates a duplicate. With a
+ *                             valid access key it is instead a staff order
+ *                             from the order point (counter / table taken
+ *                             by staff): no table token, no guest contact
+ *                             details, cash or card-at-the-terminal.
  *   GET    /orders            Order list, newest first (any access key;
  *                             the response names the key's role).
  *   POST   /orders/status     Move an order along. Forward moves need the
@@ -501,9 +505,13 @@ function validateItem(raw, lang) {
   };
 }
 
-/* Validate and normalise a guest order. The server is authoritative for
-   the order number, timestamp, item names, prices and total. */
-function validateOrder(input) {
+/* Validate and normalise an order. The server is authoritative for the
+   order number, timestamp, item names, prices and total. `staff` is true
+   only when the request carried a valid access key (the order point):
+   the customer is standing at the counter or already seated, so contact
+   details stay optional and payment may be card at the terminal. A guest
+   order keeps every public check. */
+function validateOrder(input, staff) {
   if (!input || typeof input !== "object" || Array.isArray(input)) {
     throw new HttpError(400, "invalid_order", "Order must be a JSON object.");
   }
@@ -529,25 +537,33 @@ function validateOrder(input) {
   const note = cleanString(input.note, 500, "note");
   const pickup = table ? null : cleanString(input.pickup, 80, "pickup") || null;
   const pickupMode = table ? "table" : cleanString(input.pickupMode, 20, "pickupMode") || "asap";
-  if (!table && !["asap", "30", "60", "custom"].includes(pickupMode)) {
+  /* "counter" is the order point: taken by staff, handed over at the
+     counter. Only a keyed request may use it. */
+  const pickupModes = staff ? ["asap", "30", "60", "custom", "counter"]
+    : ["asap", "30", "60", "custom"];
+  if (!table && !pickupModes.includes(pickupMode)) {
     throw new HttpError(400, "invalid_order", "Unknown pickup mode.");
   }
 
-  /* Pickup orders need contact details; at a table the guest is already
-     here, so they stay optional — but validated when provided. */
-  if (!table && name.length < 2) throw new HttpError(400, "invalid_order", "Name is required for pickup.");
-  if ((email || !table) && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+  /* Guest pickup orders need contact details; at a table, and for every
+     staff order, the customer is already here, so they stay optional —
+     but validated when provided. */
+  const contactOptional = !!table || !!staff;
+  if (!contactOptional && name.length < 2) throw new HttpError(400, "invalid_order", "Name is required for pickup.");
+  if ((email || !contactOptional) && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     throw new HttpError(400, "invalid_order", "A valid email is required.");
   }
   const digits = phone.replace(/\D/g, "");
-  if ((phone || !table) && (digits.length < 9 || digits.length > 15 || !/^\+?[0-9\s\-()]+$/.test(phone))) {
+  if ((phone || !contactOptional) && (digits.length < 9 || digits.length > 15 || !/^\+?[0-9\s\-()]+$/.test(phone))) {
     throw new HttpError(400, "invalid_order", "A valid phone number is required.");
   }
 
-  /* Card orders are created by the Comgate flow after payment is verified,
-     never through this public endpoint — so nobody can fake a paid order. */
+  /* Online card orders are created by the Comgate flow after payment is
+     verified, never through this public endpoint — so nobody can fake a
+     paid order. Staff may record "card" for a payment taken on the
+     counter terminal; "comgate" is refused for everyone here. */
   const payMethod = input.payMethod || "cod";
-  if (payMethod !== "cod") {
+  if (payMethod !== "cod" && !(staff && payMethod === "card")) {
     throw new HttpError(400, "invalid_order", "Only cash orders are accepted here; card payment goes through Comgate.");
   }
 
@@ -603,7 +619,11 @@ async function createOrder(request, env, origin) {
     throw new HttpError(503, "server_not_configured",
       "No access-key secret (STAFF_KEY / ADMIN_KEY / OWNER_KEY) is set on the Worker.");
   }
-  if (env.ORDER_RATE_LIMITER) {
+  /* A valid access key makes this a staff order from the order point.
+     An order that claims to come from there (source "pos") without one
+     is refused outright, never quietly treated as a guest order. */
+  const role = await accessRole(request, env);
+  if (env.ORDER_RATE_LIMITER && !role) {
     const ip = request.headers.get("CF-Connecting-IP") ||
       (request.headers.get("X-Forwarded-For") || "").split(",")[0].trim() || "unknown";
     try {
@@ -615,8 +635,14 @@ async function createOrder(request, env, origin) {
     }
   }
   const input = await readJson(request);
-  const order = validateOrder(input);
-  if (order.table) await requireTableToken(env, order.table, input.tableToken);
+  if (input && input.source === "pos" && !role) {
+    throw new HttpError(401, "access_key_required",
+      "Orders from the order point need a valid staff, admin or owner key.");
+  }
+  const order = validateOrder(input, !!role);
+  /* Staff taking a table order at the counter need no QR token — the key
+     is the proof. Guest table orders still need the signed token. */
+  if (order.table && !role) await requireTableToken(env, order.table, input.tableToken);
   const result = await db.prepare(
     "INSERT INTO orders (id, no, ts, status, lang, table_no, name, email, phone, note, pickup, pickup_mode, items_json, subtotal, delivery, total, delivery_method, pay_method) " +
     "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO NOTHING"

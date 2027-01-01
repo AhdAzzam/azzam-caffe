@@ -488,78 +488,68 @@ footer a:hover{color:var(--paper);padding-left:6px}
 .send-wrap{margin-top:26px}
 .send-wrap .btn{width:100%}
 .send-hint{font-size:13px;color:var(--muted);margin-top:12px;text-align:center}
-/* Orders board: a tally header over three status columns, so the shop
-   screen reads at a glance — what just landed, what is being made,
-   what is waiting to go out. */
-.orders-tools{display:flex;flex-direction:column;gap:20px;margin-bottom:34px}
-.orders-stats{display:flex;align-items:stretch;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-.stat-pill{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:18px 10px 14px;font-size:11px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--muted)}
-.stat-pill + .stat-pill{border-left:1px solid var(--line)}
-.stat-pill b{font-family:var(--serif);font-size:46px;font-weight:700;letter-spacing:0;line-height:1;color:var(--brown)}
-.stat-pill .dot{width:8px;height:8px;border-radius:50%;background:var(--mist);margin-bottom:6px}
-.stat-pill.s-new .dot{background:var(--wine)}
-.stat-pill.s-new b{color:var(--wine)}
-.stat-pill.s-preparing .dot{background:var(--brass2)}
-.stat-pill.s-ready .dot{background:var(--brown)}
-.orders-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.orders-actions .filters{margin-right:auto}
-.orders-actions .filters button{padding:9px 18px}
-.small-btn{appearance:none;border:1px solid var(--line);background:transparent;border-radius:999px;padding:9px 18px;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);transition:all .3s var(--ease)}
+/* ---------- staff workspace: orders board + order point ----------
+   A work screen, not a shop page: no marketing chrome, sans type,
+   big tap targets, status colour you can read across the counter.
+   Brand stays — espresso brown, warm cream, brass, the ring mark. */
+body.staff-mode{background:#f0e7d6;padding-bottom:0}
+body.staff-mode .bg-motion,body.staff-mode .announce,body.staff-mode header,
+body.staff-mode footer,body.staff-mode .bottom-nav,body.staff-mode .sticky-cart{display:none !important}
+body.staff-mode .toast{bottom:calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.staff-shell{--st-new:#9c2b1b;--st-prep:#a86a12;--st-ready:#2f5d3a;
+  --st-card:#fffdf8;--st-line:#e0d0b4;max-width:1560px;margin:0 auto;
+  padding:0 20px calc(40px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  font-variant-numeric:tabular-nums}
+.staff-bar{position:sticky;top:0;z-index:60;display:flex;flex-wrap:wrap;align-items:center;
+  gap:10px 14px;margin:0 -20px;padding:12px 20px;background:var(--brown);color:var(--paper);
+  box-shadow:0 14px 30px -20px rgba(59,35,20,.65)}
+.staff-brand{display:flex;align-items:center;gap:10px;margin-right:2px}
+.staff-brand .mark{width:32px;height:32px;--mark:var(--paper);--mark-drop:var(--brass2)}
+.staff-brand b{font-family:var(--serif);font-size:21px;letter-spacing:.2em;line-height:1}
+.staff-brand span{display:block;font-size:9px;font-weight:700;letter-spacing:.34em;
+  text-transform:uppercase;color:var(--brass2);margin-top:2px}
+.staff-tabs{display:flex;gap:4px;background:rgba(243,233,215,.14);border-radius:14px;padding:4px}
+.staff-tabs button{appearance:none;border:none;background:transparent;color:#e8d5b8;
+  border-radius:11px;padding:12px 22px;font-size:15px;font-weight:700;letter-spacing:.04em;
+  display:inline-flex;align-items:center;gap:9px;min-height:48px;transition:background .25s,color .25s}
+.staff-tabs button[aria-selected="true"]{background:var(--paper);color:var(--brown)}
+.tab-badge{min-width:24px;height:24px;padding:0 7px;border-radius:999px;background:var(--st-new);
+  color:#fff;display:grid;place-items:center;font-size:13px;font-weight:800}
+.tab-badge.prep{background:var(--st-prep)}
+.tab-badge[hidden]{display:none}
+.staff-bar .live-pill{color:#dcc19c;margin-left:auto}
+.staff-bar .live-pill i{background:#7fb069}
+.staff-bar .live-pill.off i{background:#d98a6a;animation:none}
+.bar-btn{appearance:none;border:1px solid rgba(243,233,215,.4);background:transparent;color:var(--paper);
+  border-radius:11px;padding:10px 16px;font-size:13px;font-weight:700;letter-spacing:.08em;
+  text-transform:uppercase;min-height:44px;display:inline-flex;align-items:center;gap:7px;
+  transition:background .25s,color .25s}
+.bar-btn:hover{background:rgba(243,233,215,.16)}
+.bar-btn.on{background:var(--paper);color:var(--brown)}
+a.bar-btn{text-decoration:none}
+.staff-lang{display:flex;gap:2px}
+.staff-lang .lang-btn{color:#c9ab84;padding:10px 8px;min-height:44px}
+.staff-lang .lang-btn.on{color:var(--paper)}
+/* key panel: a login card when locked, a slim drawer when open on purpose */
+.staff-shell .staff-panel{margin-top:16px;border-radius:18px;background:var(--st-card);
+  border-color:var(--st-line);padding:22px 24px}
+.staff-shell.locked .staff-tabs,.staff-shell.locked #boardView,
+.staff-shell.locked #posView,.staff-shell.locked .live-pill{display:none}
+.staff-shell.locked .staff-panel{max-width:560px;margin:9vh auto 0;padding:36px 34px;
+  flex-direction:column;align-items:stretch;text-align:center;box-shadow:var(--shadow)}
+.staff-shell.locked .staff-panel b{font-size:30px}
+.staff-shell.locked .staff-panel p{margin:8px auto 0;max-width:42ch}
+.staff-shell.locked .staff-key-form{flex-direction:column;align-items:stretch;margin-top:10px}
+.staff-shell.locked .staff-key-form input{width:100%;padding:16px 20px;font-size:17px;border-radius:14px}
+.staff-shell.locked .staff-key-form .small-btn{padding:16px;font-size:14px;border-radius:14px;
+  background:var(--brown);border-color:var(--brown);color:var(--paper)}
+.staff-key-form input{border-radius:12px}
+.small-btn{appearance:none;border:1px solid var(--st-line,#ddcbb0);background:transparent;border-radius:999px;padding:9px 18px;font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);transition:all .3s var(--ease)}
 .small-btn:hover{border-color:var(--brass);color:var(--brown)}
 .small-btn.on{background:var(--brown-soft);border-color:var(--brown);color:var(--brown)}
 .live-pill{display:inline-flex;align-items:center;gap:8px;font-size:11.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--brass)}
 .live-pill i{width:8px;height:8px;border-radius:50%;background:var(--brass);animation:livePulse 2.2s ease-in-out infinite}
 @keyframes livePulse{50%{opacity:.25}}
-.oc-cols{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;align-items:start}
-.oc-col-head{display:flex;align-items:baseline;gap:10px;padding-bottom:12px;margin-bottom:18px;border-bottom:2px solid var(--line)}
-.oc-col-head h3{font-family:var(--serif);font-size:25px;font-weight:700;color:var(--brown);line-height:1}
-.oc-col-head span{font-size:12px;font-weight:700;letter-spacing:.18em;color:var(--faint)}
-.oc-col.c-new .oc-col-head{border-bottom-color:var(--wine)}
-.oc-col.c-preparing .oc-col-head{border-bottom-color:var(--brass2)}
-.oc-col.c-ready .oc-col-head{border-bottom-color:var(--brown)}
-.oc-col-cards{display:grid;gap:18px}
-.oc-col-empty{border:1px dashed var(--line);border-radius:20px;padding:34px 18px;text-align:center;color:var(--faint);font-size:13.5px;font-weight:600;letter-spacing:.08em}
-.order-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
-.order-card{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--mist);border-radius:20px;padding:22px;display:flex;flex-direction:column;animation:cardIn .6s var(--ease) both}
-.order-card.is-new{border-top-color:var(--wine);box-shadow:0 18px 38px -24px rgba(92,42,26,.55)}
-.order-card.is-preparing{border-top-color:var(--brass2)}
-.order-card.is-ready{border-top-color:var(--brown)}
-.order-card.is-done,.order-card.is-cancelled{opacity:.62}
-.oc-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:2px}
-.oc-no{font-size:12px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--faint)}
-.oc-ago{font-size:12.5px;color:var(--faint);font-weight:600;white-space:nowrap}
-.oc-ago.late{color:var(--wine);font-weight:800}
-.status-pill{font-size:10.5px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;border-radius:999px;padding:6px 13px;color:#fff;background:var(--wine)}
-.status-pill.st-preparing{background:var(--brass)}
-.status-pill.st-ready{background:var(--brown)}
-.status-pill.st-done{background:var(--mist);color:var(--brown)}
-.status-pill.st-cancelled{background:transparent;border:1px solid var(--line);color:var(--faint)}
-.oc-where{font-family:var(--serif);font-size:36px;font-weight:700;color:var(--brown);line-height:1.1;margin:2px 0 12px}
-.oc-items{list-style:none;border-top:1px solid var(--line)}
-.oc-items li{display:flex;justify-content:space-between;gap:14px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
-.oc-items .oi-name{color:var(--ink);font-weight:500}
-.oc-items .oi-var{display:block;font-size:12.5px;color:var(--muted)}
-.oc-items .oi-price{color:var(--muted);white-space:nowrap}
-.oc-note{background:var(--brown-soft);border-radius:14px;padding:12px 16px;font-size:14.5px;color:var(--brown);margin-top:14px}
-.oc-local{background:var(--brown-soft);border:1px dashed var(--wine);border-radius:14px;padding:12px 16px;font-size:14px;font-weight:600;color:var(--wine);margin-top:14px}
-.oc-meta{margin-top:14px;font-size:14px;color:var(--muted);display:grid;gap:3px}
-.oc-meta a{color:var(--brown);font-weight:600;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--brass)}
-.oc-foot{margin-top:auto;padding-top:18px}
-.oc-total{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px}
-.oc-total span{font-size:12px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--faint)}
-.oc-total b{font-family:var(--serif);font-size:27px;color:var(--brown)}
-.oc-btns{display:flex;gap:9px}
-.oc-btns .btn{flex:1;padding:14px 12px;font-size:11.5px;letter-spacing:.1em;white-space:nowrap}
-.oc-cancel{appearance:none;border:none;background:none;font-size:11.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);padding:10px 4px 0;transition:color .3s}
-.oc-cancel:hover{color:var(--wine)}
-.oc-actions{display:flex;flex-wrap:wrap;gap:2px 16px}
-.oc-actions .oc-cancel.armed{color:var(--wine)}
-.orders-empty{text-align:center;padding:64px 24px;border:1px dashed var(--line);border-radius:28px;background:color-mix(in srgb,var(--card) 60%,transparent)}
-.orders-empty .mark{width:52px;height:52px;margin:0 auto 16px;opacity:.85}
-.orders-empty h3{font-family:var(--serif);font-size:34px;font-weight:700;color:var(--brown);margin-bottom:8px;line-height:1.15}
-.orders-empty p{color:var(--muted);max-width:44ch;margin:0 auto}
-.orders-hint{margin-top:34px;text-align:center;color:var(--faint);font-size:13.5px;max-width:62ch;margin-left:auto;margin-right:auto}
-.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 .staff-panel{display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px 24px;margin-bottom:26px}
 .staff-panel b{font-family:var(--serif);font-size:23px;color:var(--brown);display:block;line-height:1.15}
 .staff-panel p{font-size:13.5px;color:var(--muted);margin-top:3px;max-width:46ch}
@@ -569,6 +559,297 @@ footer a:hover{color:var(--paper);padding-left:6px}
 .staff-key-form .small-btn{background:var(--card)}
 .send-wrap .btn + .btn{margin-top:12px}
 .send-wrap .btn[disabled]{opacity:.65;pointer-events:none}
+
+/* ----- board ----- */
+.board-tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:18px 0 16px}
+.status-tabs{display:flex;flex-wrap:wrap;gap:8px;margin-right:auto}
+.status-tabs button{appearance:none;border:1.5px solid var(--st-line);background:var(--st-card);
+  border-radius:999px;padding:11px 18px;font-size:14px;font-weight:700;color:var(--muted);
+  display:inline-flex;align-items:center;gap:8px;min-height:48px;transition:all .25s}
+.status-tabs button .n{min-width:25px;height:25px;padding:0 7px;border-radius:999px;
+  background:var(--brown-soft);color:var(--brown);display:grid;place-items:center;
+  font-size:13.5px;font-weight:800}
+.status-tabs button[data-ofilter="new"] .n{background:#f3d9d2;color:var(--st-new)}
+.status-tabs button[data-ofilter="preparing"] .n{background:#f0e2c4;color:var(--st-prep)}
+.status-tabs button[data-ofilter="ready"] .n{background:#d9e6da;color:var(--st-ready)}
+.status-tabs button[aria-selected="true"]{background:var(--brown);border-color:var(--brown);color:var(--paper)}
+.status-tabs button[aria-selected="true"] .n{background:rgba(243,233,215,.22);color:var(--paper)}
+.board-clear{appearance:none;border:1.5px solid var(--st-line);background:transparent;border-radius:999px;
+  padding:11px 18px;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--muted);min-height:48px}
+.board-clear:hover{border-color:var(--wine);color:var(--wine)}
+.oc-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:20px;align-items:start}
+.oc-col-head{position:sticky;top:76px;z-index:5;display:flex;align-items:center;gap:10px;
+  padding:10px 14px;margin-bottom:14px;border-radius:12px;color:#fff;
+  font-size:14px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}
+.oc-col-head .n{margin-left:auto;background:rgba(255,255,255,.25);border-radius:999px;
+  min-width:28px;height:28px;padding:0 8px;display:grid;place-items:center;font-size:15px}
+.c-new .oc-col-head{background:var(--st-new)}
+.c-preparing .oc-col-head{background:var(--st-prep)}
+.c-ready .oc-col-head{background:var(--st-ready)}
+.oc-col-cards{display:grid;gap:14px}
+.oc-col-empty{border:1.5px dashed var(--st-line);border-radius:16px;padding:30px 18px;
+  text-align:center;color:var(--faint);font-size:14px;font-weight:600}
+.order-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:16px}
+.order-card{background:var(--st-card);border:1.5px solid var(--st-line);border-top:6px solid var(--mist);
+  border-radius:16px;padding:16px 18px 18px;display:flex;flex-direction:column;
+  box-shadow:0 10px 24px -20px rgba(59,35,20,.45)}
+.order-card.is-new{border-top-color:var(--st-new)}
+.order-card.is-preparing{border-top-color:var(--st-prep)}
+.order-card.is-ready{border-top-color:var(--st-ready)}
+.order-card.is-done,.order-card.is-cancelled{opacity:.6}
+.order-card.is-fresh{animation:freshPulse 1.6s ease-in-out 3}
+@keyframes freshPulse{50%{box-shadow:0 0 0 5px rgba(156,43,27,.35)}}
+.oc-head{display:flex;align-items:flex-start;gap:12px}
+.oc-where{font-size:27px;font-weight:800;color:var(--brown);line-height:1.1;letter-spacing:.01em}
+.oc-sub{font-size:13px;color:var(--faint);font-weight:600;margin-top:3px}
+.oc-elapsed{margin-left:auto;flex:none;font-size:15px;font-weight:800;color:var(--brown);
+  background:var(--brown-soft);border-radius:999px;padding:7px 14px;white-space:nowrap}
+.oc-elapsed.late{background:var(--st-new);color:#fff}
+.oc-items{list-style:none;margin-top:12px;border-top:1px solid var(--st-line)}
+.oc-items li{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--st-line)}
+.oi-qty{flex:none;min-width:42px;height:42px;padding:0 8px;border-radius:11px;background:var(--brown);
+  color:var(--paper);display:grid;place-items:center;font-size:18px;font-weight:800}
+.oi-name{font-size:17.5px;font-weight:700;color:var(--ink);line-height:1.3;padding-top:2px}
+.oi-var{display:block;font-size:14px;font-weight:500;color:var(--muted);margin-top:2px}
+.oc-note{background:#f7e3c8;border:1.5px solid #e3b96e;border-radius:12px;padding:11px 14px;
+  font-size:15.5px;font-weight:600;color:#5d3a08;margin-top:12px}
+.oc-local{background:#f3d9d2;border:1.5px dashed var(--st-new);border-radius:12px;padding:11px 14px;
+  font-size:14.5px;font-weight:700;color:var(--st-new);margin-top:12px}
+.oc-meta{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:12px;font-size:14.5px;color:var(--muted);font-weight:500}
+.oc-meta a{color:var(--brown);font-weight:700;text-decoration:underline;text-underline-offset:3px;
+  text-decoration-color:var(--brass);padding:2px 0}
+.oc-foot{margin-top:auto;padding-top:16px}
+.oc-total-row{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px}
+.oc-total-row span{font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--faint)}
+.oc-total-row b{font-size:24px;font-weight:800;color:var(--brown)}
+.oc-main{appearance:none;border:none;width:100%;min-height:58px;border-radius:14px;color:#fff;
+  font-size:17px;font-weight:800;letter-spacing:.05em;display:flex;align-items:center;
+  justify-content:center;gap:10px;transition:filter .2s,transform .15s}
+.oc-main:hover{filter:brightness(1.12)}
+.oc-main:active{transform:scale(.985)}
+.oc-main[disabled]{opacity:.55;pointer-events:none}
+.is-new .oc-main{background:var(--st-new)}
+.is-preparing .oc-main{background:var(--st-prep)}
+.is-ready .oc-main{background:var(--st-ready)}
+.oc-main.send{background:var(--brown)}
+.oc-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.oc-actions button{appearance:none;flex:1;border:1.5px solid var(--st-line);background:transparent;
+  border-radius:11px;padding:11px 10px;min-height:46px;font-size:13.5px;font-weight:700;color:var(--muted);
+  white-space:nowrap;transition:all .2s}
+.oc-actions button:hover{border-color:var(--wine);color:var(--wine)}
+.oc-actions button.armed{background:var(--st-new);border-color:var(--st-new);color:#fff}
+.orders-empty{text-align:center;padding:56px 24px;border:1.5px dashed var(--st-line);border-radius:20px;
+  background:color-mix(in srgb,var(--st-card) 65%,transparent)}
+.orders-empty .mark{width:48px;height:48px;margin:0 auto 14px;opacity:.85}
+.orders-empty h3{font-size:26px;font-weight:800;color:var(--brown);margin-bottom:6px;font-family:var(--sans)}
+.orders-empty p{color:var(--muted);max-width:46ch;margin:0 auto}
+.orders-hint{margin-top:20px;text-align:center;color:var(--wine);font-size:14.5px;font-weight:600;
+  max-width:64ch;margin-left:auto;margin-right:auto}
+
+/* ----- order point ----- */
+.pos-layout{display:grid;grid-template-columns:1fr 392px;gap:22px;align-items:start;margin-top:18px}
+.pos-tools{position:sticky;top:76px;z-index:5;background:#f0e7d6;padding:2px 0 12px}
+.pos-search{width:100%;appearance:none;border:1.5px solid var(--st-line);background:var(--st-card);
+  border-radius:14px;padding:15px 18px;font-family:var(--sans);font-size:16.5px;color:var(--ink)}
+.pos-search:focus{outline:none;border-color:var(--brass);box-shadow:0 0 0 4px rgba(201,164,92,.2)}
+.pos-cats{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.pos-cats button{appearance:none;border:1.5px solid var(--st-line);background:var(--st-card);
+  border-radius:999px;padding:11px 20px;font-size:14.5px;font-weight:700;color:var(--muted);
+  min-height:48px;transition:all .2s}
+.pos-cats button[aria-selected="true"]{background:var(--brown);border-color:var(--brown);color:var(--paper)}
+.pos-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:12px}
+.pos-tile{position:relative;appearance:none;text-align:left;border:1.5px solid var(--st-line);
+  background:var(--st-card);border-radius:16px;padding:16px 16px 14px;min-height:104px;
+  display:flex;flex-direction:column;gap:4px;transition:border-color .2s,transform .12s}
+.pos-tile:hover{border-color:var(--brass)}
+.pos-tile:active{transform:scale(.975)}
+.pos-tile .t-name{font-size:16.5px;font-weight:700;color:var(--ink);line-height:1.3}
+.pos-tile .t-unit{font-size:13px;color:var(--faint);font-weight:500}
+.pos-tile .t-price{margin-top:auto;font-size:17px;font-weight:800;color:var(--brown)}
+.pos-tile .t-plus{position:absolute;right:12px;bottom:12px;width:34px;height:34px;border-radius:50%;
+  background:var(--brown-soft);color:var(--brown);display:grid;place-items:center;
+  font-size:21px;font-weight:700;line-height:1}
+.pos-tile .t-count{position:absolute;top:-9px;right:-6px;min-width:32px;height:32px;padding:0 8px;
+  border-radius:999px;background:var(--st-new);color:#fff;display:grid;place-items:center;
+  font-size:16px;font-weight:800;box-shadow:0 6px 14px -6px rgba(156,43,27,.7)}
+.pos-tile.in-ticket{border-color:var(--st-new);box-shadow:inset 0 0 0 1px var(--st-new)}
+.pos-none{grid-column:1/-1;text-align:center;color:var(--faint);font-weight:600;padding:44px 16px;
+  border:1.5px dashed var(--st-line);border-radius:16px}
+.pos-ticket{position:sticky;top:92px;background:var(--st-card);border:1.5px solid var(--st-line);
+  border-radius:20px;padding:20px;box-shadow:0 22px 44px -30px rgba(59,35,20,.5)}
+.pos-ticket h3{font-family:var(--sans);font-size:15px;font-weight:800;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--brown);display:flex;align-items:baseline;gap:10px}
+.pos-ticket h3 span{margin-left:auto;font-size:13px;letter-spacing:.04em;color:var(--faint);text-transform:none}
+.seg{display:flex;gap:4px;background:var(--brown-soft);border-radius:13px;padding:4px;margin-top:14px}
+.seg button{appearance:none;flex:1;border:none;background:transparent;border-radius:10px;
+  padding:12px 8px;min-height:50px;font-size:15.5px;font-weight:800;color:var(--muted);transition:all .2s}
+.seg button[aria-selected="true"]{background:var(--brown);color:var(--paper)}
+.table-pad{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:12px}
+.table-pad button{appearance:none;border:1.5px solid var(--st-line);background:var(--st-card);
+  border-radius:12px;min-height:50px;font-size:17px;font-weight:800;color:var(--brown);transition:all .15s}
+.table-pad button[aria-selected="true"]{background:var(--st-new);border-color:var(--st-new);color:#fff}
+.table-pad.attention{animation:shake .4s}
+.pos-lines{margin-top:16px;border-top:1px solid var(--st-line)}
+.pos-empty{color:var(--faint);font-weight:600;text-align:center;padding:30px 12px;font-size:15px}
+.pos-line{padding:12px 0;border-bottom:1px solid var(--st-line)}
+.pl-row{display:flex;align-items:center;gap:10px}
+.pl-main{appearance:none;border:none;background:none;text-align:left;flex:1;padding:2px 0;min-width:0}
+.pl-name{font-size:16px;font-weight:700;color:var(--ink);line-height:1.3;display:block}
+.pl-var{font-size:13.5px;color:var(--muted);display:block;margin-top:1px}
+.pl-opts-hint{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--brass)}
+.pl-qty{display:inline-flex;align-items:center;gap:2px;border:1.5px solid var(--st-line);
+  border-radius:999px;padding:3px;flex:none}
+.pl-qty button{appearance:none;border:none;background:transparent;width:40px;height:40px;border-radius:50%;
+  font-size:20px;font-weight:700;color:var(--brown);display:grid;place-items:center}
+.pl-qty button:hover{background:var(--brown);color:var(--paper)}
+.pl-qty b{min-width:28px;text-align:center;font-size:16.5px}
+.pl-price{flex:none;min-width:64px;text-align:right;font-size:16px;font-weight:800;color:var(--brown)}
+.pl-options{margin-top:10px;background:#f7efe0;border-radius:13px;padding:12px 14px;display:grid;gap:11px}
+.pl-options .opt-group{margin:0}
+.pl-options .opt-group>p{font-size:11.5px;margin-bottom:7px}
+.pl-options .opt-pills button{padding:9px 14px;min-height:42px;background:var(--st-card)}
+.pos-field{margin-top:14px}
+.pos-field input{width:100%;appearance:none;border:1.5px solid var(--st-line);background:#fff;
+  border-radius:12px;padding:14px 16px;font-family:var(--sans);font-size:16px;color:var(--ink)}
+.pos-field input:focus{outline:none;border-color:var(--brass);box-shadow:0 0 0 4px rgba(201,164,92,.2)}
+.pos-total{display:flex;justify-content:space-between;align-items:baseline;margin-top:18px;
+  padding-top:16px;border-top:2px solid var(--st-line)}
+.pos-total span{font-size:13px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--faint)}
+.pos-total b{font-size:36px;font-weight:800;color:var(--brown);line-height:1}
+.tender-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+.tender-row .t-label{font-size:13px;font-weight:700;color:var(--muted);width:100%}
+.tender-row button{appearance:none;border:1.5px solid var(--st-line);background:#fff;border-radius:999px;
+  padding:10px 16px;min-height:46px;font-size:15px;font-weight:800;color:var(--brown)}
+.tender-row button[aria-pressed="true"]{background:var(--brown);border-color:var(--brown);color:var(--paper)}
+.tender-row input{width:104px;appearance:none;border:1.5px solid var(--st-line);background:#fff;
+  border-radius:999px;padding:11px 16px;font-family:var(--sans);font-size:16px;font-weight:700;color:var(--ink)}
+.change-row{display:flex;justify-content:space-between;align-items:baseline;margin-top:12px;
+  font-size:15px;font-weight:700;color:var(--muted)}
+.change-row b{font-size:24px;color:var(--st-ready)}
+.pos-place{appearance:none;border:none;width:100%;min-height:64px;border-radius:15px;margin-top:18px;
+  background:var(--st-ready);color:#fff;font-size:18px;font-weight:800;letter-spacing:.04em;
+  display:flex;align-items:center;justify-content:center;gap:10px;transition:filter .2s,transform .12s}
+.pos-place:hover{filter:brightness(1.1)}
+.pos-place:active{transform:scale(.985)}
+.pos-place[disabled]{background:var(--mist);color:var(--faint);pointer-events:none}
+.pos-clear{appearance:none;border:none;background:none;display:block;margin:12px auto 0;padding:10px 16px;
+  font-size:13px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
+.pos-clear:hover{color:var(--wine)}
+.pos-mobile-bar{display:none}
+
+/* order source: table / counter / pickup, readable at a glance */
+.staff-shell{--src-table:#7a2e1d;--src-counter:#96702f;--src-pickup:#365f7a}
+.source-tabs{display:flex;flex-wrap:wrap;gap:8px}
+.source-tabs button{appearance:none;border:1.5px solid var(--st-line);background:transparent;
+  border-radius:999px;padding:10px 16px;font-size:13.5px;font-weight:800;color:var(--muted);
+  display:inline-flex;align-items:center;gap:8px;min-height:46px;transition:all .2s}
+.source-tabs button i{width:11px;height:11px;border-radius:50%;background:var(--faint);flex:none}
+.source-tabs button[data-source="table"] i{background:var(--src-table)}
+.source-tabs button[data-source="counter"] i{background:var(--src-counter)}
+.source-tabs button[data-source="pickup"] i{background:var(--src-pickup)}
+.source-tabs button[aria-selected="true"]{background:var(--brown);border-color:var(--brown);color:var(--paper)}
+.order-card{border-left:7px solid var(--mist)}
+.order-card.src-table{border-left-color:var(--src-table)}
+.order-card.src-counter{border-left-color:var(--src-counter)}
+.order-card.src-pickup{border-left-color:var(--src-pickup)}
+.src-chip{display:inline-flex;align-items:center;gap:7px;border-radius:999px;color:#fff;
+  font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:6px 12px;margin-bottom:7px}
+.src-chip svg{width:15px;height:15px;flex:none}
+.src-table .src-chip{background:var(--src-table)}
+.src-counter .src-chip{background:var(--src-counter)}
+.src-pickup .src-chip{background:var(--src-pickup)}
+.src-table .oc-where{color:var(--src-table)}
+.src-counter .oc-where{color:#7d5a1e}
+.src-pickup .oc-where{color:var(--src-pickup)}
+
+/* ----- invoice print preview ----- */
+.invoice-overlay{position:fixed;inset:0;z-index:260;background:rgba(38,21,11,.62);
+  backdrop-filter:blur(5px);overflow-y:auto;padding:22px 14px calc(30px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.invoice-box{max-width:1080px;margin:0 auto;background:#f0e7d6;border-radius:22px;padding:22px;
+  box-shadow:var(--shadow)}
+.invoice-head{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.invoice-head h3{font-family:var(--sans);font-size:22px;font-weight:800;color:var(--brown)}
+.invoice-head .bar-btn{margin-left:auto;border-color:var(--st-line);color:var(--brown)}
+.invoice-head .inv-print-btn{background:var(--st-ready);border-color:var(--st-ready);color:#fff;
+  padding:13px 26px;font-size:15px}
+.invoice-layout{display:grid;grid-template-columns:320px 1fr;gap:20px;align-items:start}
+.invoice-form{background:var(--st-card);border:1.5px solid var(--st-line);border-radius:16px;padding:18px}
+.invoice-form h4{font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--faint);margin:18px 0 10px}
+.invoice-form h4:first-child{margin-top:0}
+.invoice-form input{width:100%;appearance:none;border:1.5px solid var(--st-line);background:#fff;
+  border-radius:11px;padding:12px 14px;font-family:var(--sans);font-size:15px;color:var(--ink);margin-bottom:9px}
+.invoice-form input:focus{outline:none;border-color:var(--brass);box-shadow:0 0 0 4px rgba(201,164,92,.2)}
+.invoice-form .seg{margin-top:0}
+.invoice-form .seg button{min-height:46px;font-size:13.5px;padding:10px 6px}
+.inv-warn{background:#f7e3c8;border:1.5px solid #e3b96e;border-radius:12px;padding:12px 14px;
+  font-size:13.5px;font-weight:600;color:#5d3a08;margin-top:16px;line-height:1.5}
+.inv-note{font-size:13px;color:var(--muted);margin-top:12px;line-height:1.55}
+.invoice-sheet{background:#fff;color:#1c1c1c;border-radius:6px;padding:42px 46px;
+  box-shadow:0 18px 40px -24px rgba(59,35,20,.5);font-size:14.5px;line-height:1.55}
+.invoice-sheet.receipt{width:80mm;max-width:100%;margin:0 auto;padding:16px 14px;font-size:12.5px}
+.inv-top{display:flex;justify-content:space-between;gap:24px;align-items:flex-start;
+  border-bottom:2.5px solid #3b2314;padding-bottom:16px}
+.inv-brand{font-family:var(--serif);font-size:27px;font-weight:700;letter-spacing:.18em;color:#3b2314;line-height:1}
+.inv-brand small{display:block;font-family:var(--sans);font-size:9px;font-weight:700;
+  letter-spacing:.34em;text-transform:uppercase;color:#96702f;margin-top:4px}
+.inv-doc{text-align:right}
+.inv-doc b{font-size:21px;color:#3b2314;display:block;line-height:1.2}
+.inv-doc span{color:#555;font-size:13px}
+.receipt .inv-top{flex-direction:column;align-items:center;text-align:center;gap:8px}
+.receipt .inv-doc{text-align:center}
+.inv-parties{display:grid;grid-template-columns:1fr 1fr;gap:26px;margin:22px 0}
+.receipt .inv-parties{grid-template-columns:1fr;gap:14px;margin:16px 0}
+.inv-party h5{font-size:11px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;
+  color:#96702f;margin-bottom:7px}
+.inv-party b{font-size:16px;color:#1c1c1c}
+.inv-party div{color:#333}
+.inv-meta{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;background:#f7f0e3;
+  border-radius:10px;padding:14px 16px;margin-bottom:20px}
+.receipt .inv-meta{grid-template-columns:1fr;gap:6px}
+.inv-meta span{display:block;font-size:11px;font-weight:800;letter-spacing:.14em;
+  text-transform:uppercase;color:#8a6f5a}
+.inv-meta b{font-size:15px;color:#3b2314}
+.inv-table{width:100%;border-collapse:collapse}
+.inv-table th{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;
+  color:#8a6f5a;text-align:right;padding:8px 6px;border-bottom:2px solid #3b2314}
+.inv-table th:first-child{text-align:left}
+.inv-table td{padding:9px 6px;border-bottom:1px solid #e7dbc4;text-align:right;vertical-align:top}
+.inv-table td:first-child{text-align:left}
+.inv-table .inv-var{display:block;font-size:12.5px;color:#666}
+.receipt .inv-table th:nth-child(3),.receipt .inv-table td:nth-child(3){display:none}
+.inv-recap{margin-left:auto;width:min(360px,100%);margin-top:18px}
+.inv-recap div{display:flex;justify-content:space-between;gap:18px;padding:5px 0;color:#333}
+.inv-recap .inv-grand{border-top:2.5px solid #3b2314;margin-top:8px;padding-top:12px;
+  font-size:19px;font-weight:800;color:#3b2314}
+.inv-pay{margin-top:18px;color:#333}
+.inv-foot{margin-top:26px;padding-top:14px;border-top:1px solid #e7dbc4;color:#666;font-size:12.5px}
+@media (max-width:860px){
+  .invoice-layout{grid-template-columns:1fr}
+  .invoice-sheet{padding:28px 20px}
+  .invoice-sheet.receipt{padding:16px 14px}
+  .inv-parties{grid-template-columns:1fr}
+  .inv-meta{grid-template-columns:1fr 1fr}
+  .inv-table th:nth-child(3),.inv-table td:nth-child(3){display:none}
+}
+@media print{
+  body.print-invoice{background:#fff;padding:0}
+  body.print-invoice .bg-motion,body.print-invoice .announce,body.print-invoice header,
+  body.print-invoice footer,body.print-invoice .bottom-nav,body.print-invoice .sticky-cart,
+  body.print-invoice .staff-shell,body.print-invoice .toast,body.print-invoice .scrim,
+  body.print-invoice .drawer,body.print-invoice .modal-scrim,
+  body.print-invoice .product-modal{display:none !important}
+  body.print-invoice #page-orders{display:block !important}
+  body.print-invoice .invoice-overlay{position:static;overflow:visible;padding:0;background:#fff;backdrop-filter:none}
+  body.print-invoice .invoice-box{box-shadow:none;border-radius:0;padding:0;background:#fff;max-width:none}
+  body.print-invoice .invoice-head,body.print-invoice .invoice-form{display:none !important}
+  body.print-invoice .invoice-layout{display:block}
+  body.print-invoice .invoice-sheet{box-shadow:none;border-radius:0;padding:10mm}
+  body.print-invoice .invoice-sheet.receipt{padding:2mm;width:76mm}
+}
+
+/* ----- table QR sheet (admin / owner) ----- */
 .tables-actions{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-bottom:48px}
 .tables-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
 .table-card{border:1.5px dashed var(--mist);border-radius:26px;background:var(--card);padding:26px 20px 22px;text-align:center}
@@ -581,21 +862,49 @@ footer a:hover{color:var(--paper);padding-left:6px}
 .table-card .tc-scan{font-size:13px;font-weight:600;color:var(--brown);margin-top:7px}
 .table-card .tc-scan-sk{font-size:12.5px;color:var(--muted)}
 .table-card .tc-url{font-size:10.5px;color:var(--faint);margin-top:9px;letter-spacing:.04em}
+
+@media (max-width:1099px){
+  .oc-col-head{top:136px}
+  .pos-tools{top:136px}
+  .oc-col.is-empty-col{display:none}
+  .pos-layout{grid-template-columns:1fr}
+  .pos-ticket{position:static}
+  .staff-shell.view-pos{padding-bottom:calc(118px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .pos-mobile-bar{display:flex;align-items:center;gap:14px;position:fixed;left:12px;right:12px;
+    bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:70;
+    background:var(--brown);color:var(--paper);border-radius:18px;padding:12px 12px 12px 20px;
+    box-shadow:var(--shadow)}
+  .pos-mobile-bar .mb-total{font-size:13px;font-weight:700;color:#dcc19c;line-height:1.3}
+  .pos-mobile-bar .mb-total b{display:block;font-size:23px;color:var(--paper)}
+  .pos-mobile-bar button{appearance:none;border:none;margin-left:auto;background:var(--st-ready);
+    color:#fff;border-radius:13px;padding:16px 22px;min-height:56px;font-size:16px;font-weight:800}
+  .pos-mobile-bar button[disabled]{background:rgba(243,233,215,.25);color:#c9ab84;pointer-events:none}
+  body.staff-mode .toast{bottom:calc(112px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+}
 @media (max-width:1020px){
-  .order-grid{grid-template-columns:repeat(2,1fr)}
-  .oc-cols{grid-template-columns:1fr;gap:34px}
   .tables-grid{grid-template-columns:repeat(3,1fr)}
 }
-@media (max-width:640px){
-  .order-grid{grid-template-columns:1fr}
+@media (max-width:720px){
+  .staff-shell{padding-left:14px;padding-right:14px}
+  .staff-bar{margin:0 -14px;padding:10px 14px;gap:8px 10px}
+  .staff-tabs{order:5;width:100%}
+  .staff-tabs button{flex:1;justify-content:center;padding:12px 10px}
+  .staff-bar .live-pill{margin-left:auto}
+  .bar-btn{padding:9px 12px}
+  .oc-col-head{top:128px}
+  .pos-tools{top:128px}
+  .pos-grid{grid-template-columns:repeat(auto-fill,minmax(106px,1fr));gap:10px}
+  .pos-tile{min-height:96px;padding:13px 13px 12px}
+  .pos-tile .t-name{font-size:15px}
+  .pos-tile .t-plus{display:none}
+  .order-grid,.oc-cols{grid-template-columns:1fr}
+  .status-tabs button{padding:10px 14px}
   .tables-grid{grid-template-columns:repeat(2,1fr);gap:14px}
   .table-card{padding:20px 12px 16px}
-  .stat-pill b{font-size:36px}
-  .orders-actions .filters{margin-right:0}
 }
 @media print{
   body{background:#fff;padding:0}
-  .bg-motion,.announce,header,footer,.bottom-nav,.sticky-cart,.scrim,.drawer,.modal-scrim,.product-modal,.toast,.tables-actions,.orders-tools,.staff-panel,.oc-btns,.oc-actions,.oc-cancel,.orders-hint{display:none !important}
+  .bg-motion,.announce,header,footer,.bottom-nav,.sticky-cart,.scrim,.drawer,.modal-scrim,.product-modal,.toast,.tables-actions,.staff-bar,.board-tools,.staff-panel,.oc-actions,.orders-hint,.pos-mobile-bar{display:none !important}
   .page{display:none !important}
   .page.active{display:block !important;animation:none}
   section{padding:0}
@@ -604,6 +913,7 @@ footer a:hover{color:var(--paper);padding-left:6px}
   .table-card{break-inside:avoid;border-color:#bbb}
   .order-grid,.oc-cols{grid-template-columns:repeat(2,1fr)}
   .order-card{break-inside:avoid}
+  .oc-col-head{position:static}
 }
 
 @media (max-width:1020px){
@@ -982,41 +1292,86 @@ footer a:hover{color:var(--paper);padding-left:6px}
   </section>
 </div>
 
-<!-- ================= ORDERS (staff) ================= -->
+<!-- ================= STAFF: ORDERS + ORDER POINT ================= -->
 <div class="page" id="page-orders">
-  <div class="page-head">
-    <div class="wrap">
-      <h1 data-i18n-html="ordersTitle">Orders</h1>
-      <p data-i18n="ordersNote">Table and pickup orders, newest first. Move each order along as you prepare it.</p>
-    </div>
-  </div>
-  <section style="padding-top:56px">
-    <div class="wrap">
-      <div class="staff-panel" id="staffPanel" hidden>
-        <div>
-          <b data-i18n="staffAccess">Orders access</b>
-          <p id="staffKeyStatus"></p>
-        </div>
-        <form class="staff-key-form" id="staffKeyForm">
-          <label class="sr-only" for="staffKeyInput" data-i18n="staffKeyLabel">Access key</label>
-          <input id="staffKeyInput" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false">
-          <button type="submit" class="small-btn" id="staffKeySave"></button>
-          <button type="button" class="small-btn" id="staffKeyClear" hidden></button>
-        </form>
+  <div class="staff-shell locked" id="staffShell">
+    <div class="staff-bar">
+      <div class="staff-brand">
+        <svg class="mark" aria-hidden="true"><use href="#ring-mark"/></svg>
+        <span><b>AZZAM</b><span id="staffRoleLabel"></span></span>
       </div>
-      <div class="orders-tools" id="ordersTools">
-        <div class="orders-stats" id="ordersStats"></div>
-        <div class="orders-actions">
-          <span class="live-pill"><i aria-hidden="true"></i><span id="ordersLiveLabel"></span></span>
-          <div class="filters" id="ordersFilters" role="tablist" aria-label="Order filter"></div>
-          <button type="button" class="small-btn" id="ordersSound"></button>
-          <button type="button" class="small-btn" id="ordersClear"></button>
-        </div>
+      <nav class="staff-tabs" role="tablist" aria-label="Staff">
+        <button type="button" role="tab" id="staffTabBoard" aria-selected="true">
+          <span data-i18n="staffBoard">Orders</span>
+          <span class="tab-badge" id="boardBadge" hidden>0</span>
+        </button>
+        <button type="button" role="tab" id="staffTabPos" aria-selected="false">
+          <span data-i18n="staffPos">Order point</span>
+          <span class="tab-badge prep" id="posBadge" hidden>0</span>
+        </button>
+      </nav>
+      <span class="live-pill" id="ordersLivePill"><i aria-hidden="true"></i><span id="ordersLiveLabel"></span></span>
+      <button type="button" class="bar-btn" id="ordersSound"></button>
+      <button type="button" class="bar-btn" id="staffKeyToggle" data-i18n="staffKeyBtn">Key</button>
+      <span class="staff-lang" role="group" aria-label="Language / Jazyk">
+        <button type="button" class="lang-btn on" data-lang="en" aria-pressed="true">EN</button>
+        <button type="button" class="lang-btn" data-lang="sk" aria-pressed="false">SK</button>
+      </span>
+      <a class="bar-btn" href="#/" data-i18n="staffExit">Website</a>
+    </div>
+
+    <div class="staff-panel" id="staffPanel" hidden>
+      <div>
+        <b data-i18n="staffAccess">Orders access</b>
+        <p id="staffKeyStatus"></p>
+      </div>
+      <form class="staff-key-form" id="staffKeyForm">
+        <label class="sr-only" for="staffKeyInput" data-i18n="staffKeyLabel">Access key</label>
+        <input id="staffKeyInput" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false">
+        <button type="submit" class="small-btn" id="staffKeySave"></button>
+        <button type="button" class="small-btn" id="staffKeyClear" hidden></button>
+      </form>
+    </div>
+
+    <section id="boardView">
+      <div class="board-tools" id="ordersTools">
+        <div class="status-tabs" id="ordersFilters" role="tablist" aria-label="Order filter"></div>
+        <button type="button" class="board-clear" id="ordersClear"></button>
+      </div>
+      <div class="board-tools" style="margin-top:0">
+        <div class="source-tabs" id="sourceFilters" role="tablist" aria-label="Order source"></div>
       </div>
       <div id="ordersBoard"></div>
-      <p class="orders-hint" id="ordersHint"></p>
+      <p class="orders-hint" id="ordersHint" hidden></p>
+    </section>
+
+    <section id="posView" hidden>
+      <div class="pos-layout">
+        <div class="pos-menu">
+          <div class="pos-tools">
+            <input class="pos-search" id="posSearch" type="search" autocomplete="off">
+            <div class="pos-cats" id="posCats" role="tablist" aria-label="Menu categories"></div>
+          </div>
+          <div class="pos-grid" id="posGrid"></div>
+        </div>
+        <aside class="pos-ticket" id="posTicket"></aside>
+      </div>
+      <div class="pos-mobile-bar" id="posMobileBar"></div>
+    </section>
+  </div>
+  <div class="invoice-overlay" id="invoiceOverlay" hidden>
+    <div class="invoice-box" role="dialog" aria-modal="true" aria-labelledby="invoiceTitle">
+      <div class="invoice-head">
+        <h3 id="invoiceTitle" data-i18n="invTitle">Invoice</h3>
+        <button type="button" class="bar-btn inv-print-btn" id="invoicePrint" data-i18n="invPrint">Print</button>
+        <button type="button" class="bar-btn" id="invoiceClose" data-i18n="invClose">Close</button>
+      </div>
+      <div class="invoice-layout">
+        <div class="invoice-form" id="invoiceForm"></div>
+        <div class="invoice-sheet" id="invoiceSheet"></div>
+      </div>
     </div>
-  </section>
+  </div>
 </div>
 
 <!-- ================= TABLE QR CODES (print) ================= -->
@@ -1237,13 +1592,17 @@ footer a:hover{color:var(--paper);padding-left:6px}
      Orders: the orders server is live (deployed 2027-01-01, Cloudflare
      Worker + D1, package in assets/orders-server/). Endpoint below points
      at it, so every confirmed order is POSTed there and reaches the
-     shop's #/orders board automatically. The board asks for an access
-     key (kept in sessionStorage only, sent as a Bearer token); guests
-     never need it. Three keys, each able to do everything below it:
-     staff (see orders, move them forward), admin (also cancel and clear
-     finished), owner (also move an order back / reopen it and delete
-     one outright). The Worker reports the key's role and the board only
-     shows the controls that role may use; the Worker enforces it too.
+     shop's #/orders workspace automatically. That workspace is two
+     tools in one: the orders board and an order point where staff take
+     counter/table orders themselves (sent with the access key, so no
+     table token or guest contact details are needed). It asks for an
+     access key (kept in sessionStorage only, sent as a Bearer
+     credential); guests never need it. Three keys, each able to do
+     everything below it: staff (see orders, move them forward, take
+     orders), admin (also cancel and clear finished), owner (also move
+     an order back / reopen it and delete one outright). The Worker
+     reports the key's role and the workspace only shows the controls
+     that role may use; the Worker enforces it too.
      If sending ever fails, the confirmation offers a
      retry plus a WhatsApp/email fallback (set whatsapp to the shop
      number in international format, digits only), so no order is lost.
@@ -1374,7 +1733,7 @@ footer a:hover{color:var(--paper);padding-left:6px}
       staffKeyRejected:"That key was not accepted. Check it and save again.",
       needsHigherKey:"That action needs a higher key — sign in with the admin or owner key.",
       ordersTitle:"Orders",
-      ordersNote:"Table and pickup orders, newest first. Move each order along as you prepare it.",
+      ordersNote:"Table, counter and pickup orders, longest waiting first.",
       ordersLiveConnected:"Live", ordersLiveDevice:"This device",
       ordersLiveKey:"Key needed", ordersLiveOffline:"Offline — retrying",
       statNew:"New", statPreparing:"Preparing", statReady:"Ready",
@@ -1386,7 +1745,7 @@ footer a:hover{color:var(--paper);padding-left:6px}
       orderDeleted:"Order deleted.", deleteFailed:"That order could not be deleted — try again.",
       ordersEmptyT:"No orders yet",
       ordersEmpty:"Orders placed on this device appear here. Once the order endpoint is connected, guest orders from every table arrive here automatically.",
-      ordersEmptyLive:"Guest orders from every table and pickup will appear here automatically, newest first.",
+      ordersEmptyLive:"Orders from every table, the counter and pickup will appear here automatically.",
       ordersEmptyActive:"Nothing waiting. New orders will appear here the moment they arrive.",
       ordersHintDevice:"Showing orders placed on this device. To receive orders from guests' phones on this screen automatically, connect the order endpoint — see the README.",
       ordersHintLive:"Connected — orders from every table and pickup arrive here automatically.",
@@ -1401,7 +1760,31 @@ footer a:hover{color:var(--paper);padding-left:6px}
       ordersHintOrigin:"This page's address is not allowed to reach the orders server. Open the live site (ahdazzam.github.io/azzam-caffe) and the board will connect.",
       clearFailed:"Finished orders could not be cleared on the server — try again.",
       pickupWord:"Pickup", tableWord:"Table", justNow:"just now", minAgo:"{n} min ago", hourAgo:"{n} h ago",
-      noteWord:"Note", payCashWord:"Cash", payCardWord:"Card via Comgate",
+      noteWord:"Note", payCashWord:"Cash", payCardWord:"Card",
+      staffBoard:"Orders", staffPos:"Order point", staffKeyBtn:"Key", staffExit:"Website",
+      boardActive:"Active", counterWord:"Counter",
+      posSearch:"Search the menu…", posCounter:"Counter", posTable:"Table",
+      posChooseTable:"Choose a table", posName:"Name for the order (optional)",
+      posNote:"Note (optional)", posTicket:"Ticket",
+      posEmpty:"Tap items to start the order.", posClear:"Clear",
+      posPlace:"Place order", posPlacing:"Placing…",
+      posCash:"Cash", posCard:"Card", posTender:"Cash received", posChange:"Change",
+      posOptions:"Options", posItems:"{n} items", posItem:"1 item",
+      posPlaced:"Order {no} placed — {where}",
+      posFailed:"Could not send. The order is saved on this screen — resend it from Orders.",
+      posNeedTable:"Choose the table number first.",
+      posCatDrinks:"Drinks", posCatDesserts:"Desserts", posCatJuices:"Juices",
+      posCatSodas:"Sodas", posCatBags:"Bags",
+      srcAll:"All sources", srcTables:"Tables", srcCounter:"Counter", srcPickup:"Pickup",
+      printInvoice:"Invoice", invTitle:"Invoice", invClose:"Close",
+      invCustomer:"Customer (for a full invoice)", invCustName:"Name / company",
+      invCustAddress:"Address", invCustIco:"IČO", invCustDic:"DIČ", invCustIcDph:"IČ DPH",
+      invSeller:"Seller", invSellerName:"Business name", invSellerAddress:"Address",
+      invServed:"Served in café", invTakeaway:"Takeaway", invVatPayer:"VAT payer", invNoVat:"Not VAT payer",
+      invFormatA4:"A4 invoice", invFormatReceipt:"80 mm receipt",
+      invPrint:"Download invoice", invMissing:"Seller address / IČO / DIČ / IČ DPH are still missing — fill them in before using this as a tax document.",
+      invEkasa:"A fiscal receipt (pokladničný doklad) must be issued by the eKasa register itself, with its QR code and document UID. This printout is the invoice document for the order.",
+      invPrintHint:"Download gives you a print-ready invoice file — open it and print or save as PDF. Ctrl+P here prints only the invoice too.",
       tablesTitle:"Table QR codes",
       tablesNote:"One code for each of the 20 tables. A guest scans it, the menu opens with their table number, and every order carries that number to the shop.",
       tablesHint:"Print this sheet from your browser at 100%, cut along the dashed line, one card per table.",
@@ -1542,7 +1925,7 @@ footer a:hover{color:var(--paper);padding-left:6px}
       staffKeyRejected:"Tento kľúč nebol prijatý. Skontrolujte ho a uložte znova.",
       needsHigherKey:"Táto akcia potrebuje vyšší kľúč — prihláste sa kľúčom admina alebo majiteľa.",
       ordersTitle:"Objednávky",
-      ordersNote:"Objednávky od stolov a na odber, najnovšie prvé. Posúvajte každú objednávku, ako ju pripravujete.",
+      ordersNote:"Objednávky od stolov, pultu a na odber, najdlhšie čakajúce prvé.",
       ordersLiveConnected:"Naživo", ordersLiveDevice:"Toto zariadenie",
       ordersLiveKey:"Treba kľúč", ordersLiveOffline:"Offline — skúšame znova",
       statNew:"Nové", statPreparing:"Pripravuje sa", statReady:"Hotové",
@@ -1554,7 +1937,7 @@ footer a:hover{color:var(--paper);padding-left:6px}
       orderDeleted:"Objednávka zmazaná.", deleteFailed:"Objednávku sa nepodarilo zmazať — skúste to znova.",
       ordersEmptyT:"Zatiaľ žiadne objednávky",
       ordersEmpty:"Objednávky zadané na tomto zariadení sa objavia tu. Po pripojení endpointu objednávok sem objednávky hostí od každého stola prídu automaticky.",
-      ordersEmptyLive:"Objednávky hostí od každého stola aj na odber sa tu objavia automaticky, najnovšie prvé.",
+      ordersEmptyLive:"Objednávky od každého stola, pultu aj na odber sa tu objavia automaticky.",
       ordersEmptyActive:"Nič nečaká. Nové objednávky sa tu objavia hneď, ako prídu.",
       ordersHintDevice:"Zobrazujú sa objednávky zadané na tomto zariadení. Aby objednávky z telefónov hostí prichádzali na túto obrazovku automaticky, pripojte endpoint objednávok — pozrite README.",
       ordersHintLive:"Pripojené — objednávky od každého stola aj na odber prichádzajú sem automaticky.",
@@ -1569,7 +1952,31 @@ footer a:hover{color:var(--paper);padding-left:6px}
       ordersHintOrigin:"Adresa tejto stránky nemá prístup k serveru objednávok. Otvorte živú stránku (ahdazzam.github.io/azzam-caffe) a nástenka sa pripojí.",
       clearFailed:"Ukončené objednávky sa na serveri nepodarilo vyčistiť — skúste to znova.",
       pickupWord:"Odber", tableWord:"Stôl", justNow:"práve teraz", minAgo:"pred {n} min", hourAgo:"pred {n} h",
-      noteWord:"Poznámka", payCashWord:"Hotovosť", payCardWord:"Kartou cez Comgate",
+      noteWord:"Poznámka", payCashWord:"Hotovosť", payCardWord:"Kartou",
+      staffBoard:"Objednávky", staffPos:"Pokladňa", staffKeyBtn:"Kľúč", staffExit:"Web",
+      boardActive:"Aktívne", counterWord:"Pult",
+      posSearch:"Hľadať v menu…", posCounter:"Pult", posTable:"Stôl",
+      posChooseTable:"Vyberte stôl", posName:"Meno na objednávku (nepovinné)",
+      posNote:"Poznámka (nepovinné)", posTicket:"Účet",
+      posEmpty:"Ťuknite na položky a začnite objednávku.", posClear:"Vymazať",
+      posPlace:"Odoslať objednávku", posPlacing:"Odosielame…",
+      posCash:"Hotovosť", posCard:"Karta", posTender:"Prijatá hotovosť", posChange:"Výdavok",
+      posOptions:"Možnosti", posItems:"{n} položiek", posItem:"1 položka",
+      posPlaced:"Objednávka {no} odoslaná — {where}",
+      posFailed:"Nepodarilo sa odoslať. Objednávka je uložená na tejto obrazovke — odošlite ju znova z Objednávok.",
+      posNeedTable:"Najprv vyberte číslo stola.",
+      posCatDrinks:"Nápoje", posCatDesserts:"Dezerty", posCatJuices:"Šťavy",
+      posCatSodas:"Limonády", posCatBags:"Vrecká",
+      srcAll:"Všetky zdroje", srcTables:"Stoly", srcCounter:"Pult", srcPickup:"Odber",
+      printInvoice:"Faktúra", invTitle:"Faktúra", invClose:"Zavrieť",
+      invCustomer:"Odberateľ (pre plnú faktúru)", invCustName:"Meno / firma",
+      invCustAddress:"Adresa", invCustIco:"IČO", invCustDic:"DIČ", invCustIcDph:"IČ DPH",
+      invSeller:"Dodávateľ", invSellerName:"Obchodné meno", invSellerAddress:"Adresa",
+      invServed:"Podávané v kaviarni", invTakeaway:"So sebou", invVatPayer:"Platiteľ DPH", invNoVat:"Nie je platiteľ DPH",
+      invFormatA4:"Faktúra A4", invFormatReceipt:"Bloček 80 mm",
+      invPrint:"Stiahnuť faktúru", invMissing:"Chýba adresa / IČO / DIČ / IČ DPH dodávateľa — doplňte ich pred použitím ako daňový doklad.",
+      invEkasa:"Pokladničný doklad musí vydať samotná pokladnica eKasa s QR kódom a UID dokladu. Tento výtlačok je faktúra k objednávke.",
+      invPrintHint:"Stiahnutie vám dá súbor faktúry pripravený na tlač — otvorte ho a vytlačte alebo uložte ako PDF. Ctrl+P tu vytlačí len faktúru tiež.",
       tablesTitle:"QR kódy na stoly",
       tablesNote:"Jeden kód pre každý z 20 stolov. Hosť ho naskenuje, menu sa otvorí s číslom jeho stola a každá objednávka nesie toto číslo do obchodu.",
       tablesHint:"Hárok vytlačte z prehliadača na 100 %, vystrihnite pozdĺž prerušovanej čiary, jedna kartička na stôl.",
@@ -2697,8 +3104,13 @@ footer a:hover{color:var(--paper);padding-left:6px}
     Object.keys(order).forEach(function(k){
       if (k !== "deliveryState" && k !== "onServer") payload[k] = order[k];
     });
+    /* On the staff screen the key rides along: order-point orders (and
+       resending a stuck local order) are then accepted without a table
+       token or guest contact details. Guests have no key to send. */
+    var headers = {"Content-Type":"application/json"};
+    if (staffKey()) headers["Authorization"] = "Bearer " + staffKey();
     return fetchWithTimeout(ORDERS.endpoint, {
-      method:"POST", headers:{"Content-Type":"application/json"},
+      method:"POST", headers:headers,
       body:JSON.stringify(payload)
     }, 12000).then(function(r){
       if (!r.ok) return false;
@@ -2835,12 +3247,17 @@ footer a:hover{color:var(--paper);padding-left:6px}
   function renderStaffPanel(){
     var panel = $("#staffPanel");
     if (!panel) return;
-    var s = STR[lang], hasKey = !!staffKey();
-    panel.hidden = !ORDERS.endpoint;
-    if (!ORDERS.endpoint) return;
+    var s = STR[lang], hasKey = !!staffKey(), unlocked = boardUnlocked();
+    /* Locked: only the key card. Unlocked: the panel stays out of the
+       way until staff open it with the Key button (switch key / lock). */
+    $("#staffShell").classList.toggle("locked", !unlocked);
+    panel.hidden = !ORDERS.endpoint || (unlocked && !keyPanelOpen);
     var roleName = accessRole === "owner" ? s.roleOwner
       : accessRole === "admin" ? s.roleAdmin
       : accessRole === "staff" ? s.roleStaff : "";
+    $("#staffRoleLabel").textContent = unlocked && roleName ? roleName : "";
+    $("#staffKeyToggle").classList.toggle("on", keyPanelOpen);
+    if (!ORDERS.endpoint) return;
     $("#staffKeyStatus").textContent = staffKeyRejected ? s.staffKeyRejected
       : hasKey && roleName ? s.staffKeyRoleSaved.replace("{role}", roleName)
       : hasKey ? s.staffKeySaved : s.staffKeyMissing;
@@ -2942,21 +3359,29 @@ footer a:hover{color:var(--paper);padding-left:6px}
         fetchRemoteOrders(true);
       });
   }
+  function clockTime(ts){
+    var d = new Date(ts);
+    return ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2);
+  }
   function renderOrders(){
     var board = $("#ordersBoard");
     if (!board) return;
-    var s = STR[lang], list = loadOrders();
-    if (!boardUnlocked()){
+    var s = STR[lang], list = loadOrders(), unlocked = boardUnlocked();
+    renderStaffPanel();
+    $("#boardView").hidden = !unlocked || staffView !== "board";
+    $("#posView").hidden = !unlocked || staffView !== "pos";
+    $("#staffTabBoard").setAttribute("aria-selected", staffView === "board");
+    $("#staffTabPos").setAttribute("aria-selected", staffView === "pos");
+    $("#staffShell").classList.toggle("view-pos", staffView === "pos");
+    var soundBtn = $("#ordersSound");
+    soundBtn.textContent = soundOn ? "♪ " + s.soundOn : s.soundOff;
+    soundBtn.classList.toggle("on", soundOn);
+    if (!unlocked){
       knownOrderIds = null;
-      renderStaffPanel();
-      $("#ordersTools").hidden = true;
-      $("#ordersHint").textContent = s.ordersHintKey;
-      board.innerHTML = '<div class="orders-empty"><svg class="mark" aria-hidden="true"><use href="#ring-mark"/></svg><h3>' +
-        esc(s.ordersLockedT) + "</h3><p>" + esc(s.ordersLockedP) + "</p></div>";
+      $("#boardBadge").hidden = true;
       return;
     }
-    $("#ordersTools").hidden = false;
-    /* chime when a genuinely new order lands while the board is open */
+    /* chime when a genuinely new order lands while the workspace is open */
     var ids = {};
     list.forEach(function(o){ ids[o.id] = true; });
     if (knownOrderIds && route === "orders"){
@@ -2964,55 +3389,99 @@ footer a:hover{color:var(--paper);padding-left:6px}
       if (fresh) chime();
     }
     knownOrderIds = ids;
-    var counts = {new:0, preparing:0, ready:0};
-    list.forEach(function(o){ if (counts[o.status] != null) counts[o.status]++; });
-    $("#ordersStats").innerHTML =
-      '<span class="stat-pill s-new"><i class="dot"></i>' + esc(s.statNew) + "<b>" + counts.new + "</b></span>" +
-      '<span class="stat-pill s-preparing"><i class="dot"></i>' + esc(s.statPreparing) + "<b>" + counts.preparing + "</b></span>" +
-      '<span class="stat-pill s-ready"><i class="dot"></i>' + esc(s.statReady) + "<b>" + counts.ready + "</b></span>";
+    var counts = {new:0, preparing:0, ready:0, finished:0};
+    list.forEach(function(o){
+      if (counts[o.status] != null) counts[o.status]++;
+      if (o.status === "done" || o.status === "cancelled") counts.finished++;
+    });
+    var activeCount = counts.new + counts.preparing + counts.ready;
+    var badge = $("#boardBadge");
+    badge.textContent = counts.new;
+    badge.hidden = !counts.new;
     $("#ordersLiveLabel").textContent = !ORDERS.endpoint ? s.ordersLiveDevice
       : ordersConnection === "live" ? s.ordersLiveConnected
       : (ordersConnection === "offline" || ordersConnection === "origin") ? s.ordersLiveOffline : s.ordersLiveKey;
-    renderStaffPanel();
-    $("#ordersFilters").innerHTML = [["active",s.filterActive],["done",s.filterDone],["all",s.filterAll]].map(function(f){
-      return '<button type="button" role="tab" data-ofilter="' + f[0] + '" aria-selected="' + (f[0] === orderFilter) + '">' + esc(f[1]) + "</button>";
+    $("#ordersLivePill").classList.toggle("off", ordersConnection !== "live" && !!ORDERS.endpoint);
+    $("#ordersFilters").innerHTML = [
+      ["active", s.boardActive, activeCount],
+      ["new", s.statNew, counts.new],
+      ["preparing", s.statPreparing, counts.preparing],
+      ["ready", s.statReady, counts.ready],
+      ["finished", s.filterDone, counts.finished]
+    ].map(function(f){
+      return '<button type="button" role="tab" data-ofilter="' + f[0] +
+        '" aria-selected="' + (f[0] === orderFilter) + '">' + esc(f[1]) +
+        '<span class="n">' + f[2] + "</span></button>";
     }).join("");
     $$("#ordersFilters button").forEach(function(b){
       b.addEventListener("click", function(){ orderFilter = b.getAttribute("data-ofilter"); renderOrders(); });
     });
-    var soundBtn = $("#ordersSound");
-    soundBtn.textContent = soundOn ? s.soundOn : s.soundOff;
-    soundBtn.classList.toggle("on", soundOn);
+    var srcCounts = {table:0, counter:0, pickup:0};
+    list.forEach(function(o){
+      var inStatus = orderFilter === "active"
+        ? (o.status === "new" || o.status === "preparing" || o.status === "ready")
+        : orderFilter === "finished"
+        ? (o.status === "done" || o.status === "cancelled")
+        : o.status === orderFilter;
+      if (inStatus) srcCounts[orderSource(o)]++;
+    });
+    $("#sourceFilters").innerHTML = [
+      ["all", s.srcAll, srcCounts.table + srcCounts.counter + srcCounts.pickup],
+      ["table", s.srcTables, srcCounts.table],
+      ["counter", s.srcCounter, srcCounts.counter],
+      ["pickup", s.srcPickup, srcCounts.pickup]
+    ].map(function(f){
+      return '<button type="button" role="tab" data-source="' + f[0] +
+        '" aria-selected="' + (f[0] === sourceFilter) + '"><i></i>' +
+        esc(f[1]) + " · " + f[2] + "</button>";
+    }).join("");
+    $$("#sourceFilters button").forEach(function(b){
+      b.addEventListener("click", function(){ sourceFilter = b.getAttribute("data-source"); renderOrders(); });
+    });
     var clearBtn = $("#ordersClear");
     clearBtn.textContent = s.clearDone;
-    /* Clearing finished orders is admin work; staff never see the button. */
-    clearBtn.hidden = !canAdmin();
-    $("#ordersHint").textContent = !ORDERS.endpoint ? s.ordersHintDevice
-      : ordersConnection === "live" ? s.ordersHintLive
+    /* Clearing finished orders is admin work, and only belongs on the
+       finished tab — staff never see the button. */
+    clearBtn.hidden = !(canAdmin() && orderFilter === "finished" && counts.finished);
+    var hint = $("#ordersHint");
+    hint.textContent = !ORDERS.endpoint ? s.ordersHintDevice
       : ordersConnection === "origin" ? s.ordersHintOrigin
-      : ordersConnection === "offline" ? s.ordersHintOffline : s.ordersHintKey;
+      : ordersConnection === "offline" ? s.ordersHintOffline : "";
+    hint.hidden = !hint.textContent;
+    /* Longest waiting first: the top card is always the next job.
+       Finished orders are history, so newest first there. */
+    var byAge = function(a, b){ return a.ts - b.ts; };
     var shown = list.filter(function(o){
+      if (sourceFilter !== "all" && orderSource(o) !== sourceFilter) return false;
       if (orderFilter === "active") return o.status === "new" || o.status === "preparing" || o.status === "ready";
-      if (orderFilter === "done") return o.status === "done" || o.status === "cancelled";
-      return true;
-    });
+      if (orderFilter === "finished") return o.status === "done" || o.status === "cancelled";
+      return o.status === orderFilter;
+    }).sort(orderFilter === "finished" ? function(a, b){ return b.ts - a.ts; } : byAge);
     if (!shown.length){
       board.innerHTML = '<div class="orders-empty"><svg class="mark" aria-hidden="true"><use href="#ring-mark"/></svg><h3>' + esc(s.ordersEmptyT) + "</h3><p>" +
         esc(list.length ? s.ordersEmptyActive : (ORDERS.endpoint ? s.ordersEmptyLive : s.ordersEmpty)) + "</p></div>";
       return;
     }
     function cardHtml(o){
-      var where = o.table ? s.tableWord + " " + o.table : s.pickupWord;
+      var src = orderSource(o);
+      var where = o.table ? s.tableWord + " " + o.table
+        : src === "counter" ? s.counterWord : s.pickupWord;
+      var srcLabel = src === "table" ? s.srcTables : src === "counter" ? s.srcCounter : s.srcPickup;
+      var srcIcon = src === "table"
+        ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M3 9h18M6 9v11M18 9v11M9 9v4h6V9"/></svg>'
+        : src === "counter"
+        ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 16a7 7 0 0 1 14 0zM3 19h18M12 6V4"/></svg>'
+        : '<svg aria-hidden="true"><use href="#bag-icon"/></svg>';
       var items = (o.items || []).map(function(it){
-        return '<li><span class="oi-name">' + it.qty + " × " + esc(it.name) +
+        return '<li><span class="oi-qty">' + it.qty + '</span><span class="oi-name">' + esc(it.name) +
           (it.variant ? '<span class="oi-var">' + esc(it.variant) + "</span>" : "") +
-          '</span><span class="oi-price">' + money(it.price * it.qty) + "</span></li>";
+          "</span></li>";
       }).join("");
       var meta = "";
       if (o.pickup && !o.table) meta += "<span>" + esc(s.pickupSummary) + ": " + esc(o.pickup) + "</span>";
       if (o.name) meta += "<span>" + esc(o.name) + "</span>";
       if (o.phone) meta += '<span><a href="tel:' + esc(o.phone.replace(/[^+0-9]/g, "")) + '">' + esc(o.phone) + "</a></span>";
-      meta += "<span>" + esc(o.payMethod === "comgate" ? s.payCardWord : s.payCashWord) + "</span>";
+      meta += "<span>" + esc(o.payMethod === "cod" ? s.payCashWord : s.payCardWord) + "</span>";
       var next = {new:["preparing", s.actStart], preparing:["ready", s.actReady],
                   ready:["done", o.table ? s.actDoneTable : s.actDonePickup]}[o.status];
       var busy = pendingStatus[o.id] ? " disabled" : "";
@@ -3023,42 +3492,50 @@ footer a:hover{color:var(--paper);padding-left:6px}
       var small = "";
       if (!localOnly && ORDERS.endpoint){
         if (next && canAdmin())
-          small += '<button type="button" class="oc-cancel" data-advance="' + esc(o.id) + '" data-to="cancelled"' + busy + '>' + esc(s.actCancel) + "</button>";
+          small += '<button type="button" data-advance="' + esc(o.id) + '" data-to="cancelled"' + busy + '>' + esc(s.actCancel) + "</button>";
         var back = {preparing:"new", ready:"preparing", done:"ready", cancelled:"new"}[o.status];
         if (back && canOwner())
-          small += '<button type="button" class="oc-cancel" data-advance="' + esc(o.id) + '" data-to="' + back + '"' + busy + '>' +
+          small += '<button type="button" data-advance="' + esc(o.id) + '" data-to="' + back + '"' + busy + '>' +
             esc(o.status === "cancelled" ? s.actReopen : s.actBack) + "</button>";
         if (canOwner())
-          small += '<button type="button" class="oc-cancel' + (armedDelete === o.id ? " armed" : "") +
+          small += '<button type="button" class="' + (armedDelete === o.id ? "armed" : "") +
             '" data-delete-order="' + esc(o.id) + '"' + busy + '>' +
             esc(armedDelete === o.id ? s.actDeleteConfirm : s.actDelete) + "</button>";
       } else if (!localOnly && next){
         /* Device-only board (no endpoint): the old local behaviour. */
-        small = '<button type="button" class="oc-cancel" data-advance="' + esc(o.id) + '" data-to="cancelled"' + busy + '>' + esc(s.actCancel) + "</button>";
+        small = '<button type="button" data-advance="' + esc(o.id) + '" data-to="cancelled"' + busy + '>' + esc(s.actCancel) + "</button>";
       }
+      var printBtn = '<button type="button" data-print-order="' + esc(o.id) + '">' + esc(s.printInvoice) + "</button>";
       var btns = localOnly
-        ? (next ? '<div class="oc-btns"><button type="button" class="btn" data-send-server="' + esc(o.id) + '"' + busy + '>' + esc(s.actSendServer) + '</button></div>' : "") +
-          '<div class="oc-actions"><button type="button" class="oc-cancel" data-remove-local="' + esc(o.id) + '"' + busy + '>' + esc(s.actRemoveLocal) + "</button></div>"
-        : (next ? '<div class="oc-btns"><button type="button" class="btn" data-advance="' + esc(o.id) + '" data-to="' + next[0] + '"' + busy + '>' + esc(next[1]) + '</button></div>' : "") +
-          (small ? '<div class="oc-actions">' + small + "</div>" : "");
-      var late = o.status === "new" && Date.now() - o.ts > 10 * 60000;
-      return '<article class="order-card is-' + esc(o.status) + '">' +
-        '<div class="oc-top"><span class="oc-no">' + esc(o.no || "") + '</span><span class="oc-ago' + (late ? " late" : "") + '">' + esc(timeAgo(o.ts)) + "</span></div>" +
-        '<div class="oc-top"><span class="oc-where">' + esc(where) + '</span>' +
-        '<span class="status-pill st-' + esc(o.status) + '">' + esc(statusLabel(o.status)) + "</span></div>" +
+        ? (next ? '<button type="button" class="oc-main send" data-send-server="' + esc(o.id) + '"' + busy + '>' + esc(s.actSendServer) + "</button>" : "") +
+          '<div class="oc-actions">' + printBtn + '<button type="button" data-remove-local="' + esc(o.id) + '"' + busy + '>' + esc(s.actRemoveLocal) + "</button></div>"
+        : (next ? '<button type="button" class="oc-main" data-advance="' + esc(o.id) + '" data-to="' + next[0] + '"' + busy + '>' + esc(next[1]) + " →</button>" : "") +
+          '<div class="oc-actions">' + printBtn + small + "</div>";
+      var ageMin = (Date.now() - o.ts) / 60000;
+      var late = (o.status === "new" && ageMin > 10) ||
+                 (o.status === "preparing" && ageMin > 15) ||
+                 (o.status === "ready" && ageMin > 5);
+      var freshCard = o.status === "new" && ageMin < 1.5;
+      return '<article class="order-card src-' + src + ' is-' + esc(o.status) + (freshCard ? " is-fresh" : "") + '">' +
+        '<div class="oc-head"><div><span class="src-chip">' + srcIcon + esc(srcLabel) + '</span>' +
+        '<div class="oc-where">' + esc(where) + "</div>" +
+        '<div class="oc-sub">' + esc(o.no || "") + " · " + clockTime(o.ts) + " · " + esc(statusLabel(o.status)) + "</div></div>" +
+        '<span class="oc-elapsed' + (late ? " late" : "") + '">' + esc(timeAgo(o.ts)) + "</span></div>" +
         '<ul class="oc-items">' + items + "</ul>" +
         (o.note ? '<p class="oc-note">' + esc(s.noteWord) + ": " + esc(o.note) + "</p>" : "") +
         (localOnly ? '<p class="oc-local">' + esc(s.orderLocalOnly) + "</p>" : "") +
         '<div class="oc-meta">' + meta + "</div>" +
-        '<div class="oc-foot"><div class="oc-total"><span>' + esc(s.total) + "</span><b>" + money(o.total || 0) + "</b></div>" + btns + "</div>" +
+        '<div class="oc-foot"><div class="oc-total-row"><span>' + esc(s.total) + "</span><b>" +
+          money(o.total || 0) + "</b></div>" + btns + "</div>" +
         "</article>";
     }
     if (orderFilter === "active"){
-      /* Three columns by status — the board the shop works from. */
+      /* Three status columns; empty ones fold away on smaller screens. */
       board.innerHTML = '<div class="oc-cols">' + ["new","preparing","ready"].map(function(st){
         var inCol = shown.filter(function(o){ return o.status === st; });
-        return '<section class="oc-col c-' + st + '"><div class="oc-col-head"><h3>' +
-          esc(statusLabel(st)) + "</h3><span>" + inCol.length + "</span></div>" +
+        return '<section class="oc-col c-' + st + (inCol.length ? "" : " is-empty-col") +
+          '"><div class="oc-col-head">' + esc(statusLabel(st)) +
+          '<span class="n">' + inCol.length + "</span></div>" +
           (inCol.length
             ? '<div class="oc-col-cards">' + inCol.map(cardHtml).join("") + "</div>"
             : '<div class="oc-col-empty">' + esc(s.colEmpty) + "</div>") +
@@ -3084,7 +3561,553 @@ footer a:hover{color:var(--paper);padding-left:6px}
     $$("[data-delete-order]", board).forEach(function(b){
       b.addEventListener("click", function(){ deleteOrder(b.getAttribute("data-delete-order")); });
     });
+    $$("[data-print-order]", board).forEach(function(b){
+      b.addEventListener("click", function(){ openInvoice(b.getAttribute("data-print-order")); });
+    });
   }
+
+  /* ---------- order point (staff take the order) ---------- */
+  var staffView = "board", keyPanelOpen = false, sourceFilter = "all";
+  var posCat = "drinks", posWhere = "counter", posTable = null, posPay = "cod";
+  var posLines = [], posExpanded = null, posName = "", posNote = "", posTender = "";
+  var posBusy = false, posOrderId = null;
+  var POS_CATS = [["drinks","posCatDrinks"],["desserts","posCatDesserts"],
+                  ["juices","posCatJuices"],["sodas","posCatSodas"],["bags","posCatBags"]];
+  function posQty(){ return posLines.reduce(function(n, l){ return n + l.qty; }, 0); }
+  function posTotal(){
+    return posLines.reduce(function(sum, l){
+      return sum + unitPrice(BY_ID[l.id], l.opts) * l.qty;
+    }, 0);
+  }
+  function syncPosBadge(){
+    var badge = $("#posBadge"), n = posQty();
+    badge.textContent = n;
+    badge.hidden = !n;
+  }
+  function setStaffView(view){
+    staffView = view;
+    renderOrders();
+    if (view === "pos") renderPos();
+    window.scrollTo({top:0, behavior:"auto"});
+  }
+  function renderPos(){
+    var s = STR[lang];
+    $("#posSearch").placeholder = s.posSearch;
+    $("#posCats").innerHTML = POS_CATS.map(function(c){
+      return '<button type="button" role="tab" data-pos-cat="' + c[0] +
+        '" aria-selected="' + (c[0] === posCat) + '">' + esc(s[c[1]]) + "</button>";
+    }).join("");
+    $$("#posCats button").forEach(function(b){
+      b.addEventListener("click", function(){ posCat = b.getAttribute("data-pos-cat"); renderPos(); });
+    });
+    renderPosGrid();
+    renderPosTicket();
+  }
+  function renderPosGrid(){
+    var q = ($("#posSearch").value || "").trim().toLowerCase();
+    var items = PRODUCTS.filter(function(p){
+      if (p.kind === "soon") return false;
+      if (q) return p.name.en.toLowerCase().indexOf(q) >= 0 ||
+                    p.name.sk.toLowerCase().indexOf(q) >= 0;
+      return p.cat === posCat;
+    });
+    $("#posGrid").innerHTML = items.length ? items.map(function(p){
+      var n = posLines.reduce(function(sum, l){ return sum + (l.id === p.id ? l.qty : 0); }, 0);
+      var unit = typeof p.unit === "object" ? p.unit[lang] : (p.unit || "250 g");
+      return '<button type="button" class="pos-tile' + (n ? " in-ticket" : "") +
+        '" data-pos-add="' + p.id + '">' +
+        (n ? '<span class="t-count">' + n + "</span>" : "") +
+        '<span class="t-name">' + esc(p.name[lang]) + "</span>" +
+        '<span class="t-unit">' + esc(unit) + "</span>" +
+        '<span class="t-price">' + money(p.price) + '</span><span class="t-plus" aria-hidden="true">+</span></button>';
+    }).join("") : '<div class="pos-none">' + esc(STR[lang].posEmpty) + "</div>";
+    $$("[data-pos-add]").forEach(function(b){
+      b.addEventListener("click", function(){ addPosItem(b.getAttribute("data-pos-add")); });
+    });
+  }
+  function addPosItem(id){
+    var p = BY_ID[id];
+    if (!p || posBusy) return;
+    var grind = p.kind === "bag" ? "whole" : "std", opts = defaultOpts(p);
+    var key = encodeKey(id, grind, opts), line = null;
+    posLines.forEach(function(l){ if (l.key === key) line = l; });
+    if (line) line.qty++;
+    else posLines.push({key:key, id:id, grind:grind, opts:opts, qty:1});
+    posOrderId = null; /* ticket changed: a fresh idempotency key */
+    renderPosGrid();
+    renderPosTicket();
+  }
+  function changePosQty(key, delta){
+    posLines = posLines.filter(function(l){
+      if (l.key !== key) return true;
+      l.qty += delta;
+      return l.qty > 0;
+    });
+    if (posExpanded === key && !posLines.some(function(l){ return l.key === key; })) posExpanded = null;
+    posOrderId = null;
+    renderPosGrid();
+    renderPosTicket();
+  }
+  function changePosOption(key, optKey, value){
+    var line = null;
+    posLines.forEach(function(l){ if (l.key === key) line = l; });
+    if (!line) return;
+    if (optKey === "grind") line.grind = value;
+    else line.opts[optKey] = value;
+    line.key = encodeKey(line.id, line.grind, line.opts);
+    /* merge with an identical line if the change made one */
+    var merged = [];
+    posLines.forEach(function(l){
+      var same = null;
+      merged.forEach(function(m){ if (m.key === l.key) same = m; });
+      if (same) same.qty += l.qty; else merged.push(l);
+    });
+    posLines = merged;
+    posExpanded = line.key;
+    posOrderId = null;
+    renderPosGrid();
+    renderPosTicket();
+  }
+  function posLineHtml(l){
+    var s = STR[lang], p = BY_ID[l.id];
+    var groups = optionsFor(p), hasOpts = groups.length || p.kind === "bag";
+    var open = posExpanded === l.key;
+    var html = '<div class="pos-line"><div class="pl-row">' +
+      '<button type="button" class="pl-main" data-pos-expand="' + esc(l.key) + '">' +
+      '<span class="pl-name">' + esc(p.name[lang]) + "</span>" +
+      '<span class="pl-var">' + esc(variantLabels(p, l.grind, l.opts).join(", ")) + "</span>" +
+      (hasOpts ? '<span class="pl-opts-hint">' + esc(s.posOptions) + (open ? " ↑" : " ↓") + "</span>" : "") +
+      "</button>" +
+      '<span class="pl-qty"><button type="button" data-pos-dec="' + esc(l.key) + '" aria-label="−">−</button>' +
+      "<b>" + l.qty + '</b><button type="button" data-pos-inc="' + esc(l.key) + '" aria-label="+">+</button></span>' +
+      '<span class="pl-price">' + money(unitPrice(p, l.opts) * l.qty) + "</span></div>";
+    if (open && hasOpts){
+      html += '<div class="pl-options">';
+      if (p.kind === "bag"){
+        html += '<div class="opt-group"><p>' + esc(s.optLabels.grind) + '</p><div class="opt-pills">' +
+          ["whole","espresso","cezve"].map(function(g){
+            return '<button type="button" class="' + (l.grind === g ? "on" : "") +
+              '" data-pos-opt="' + esc(l.key) + '|grind|' + g + '">' + esc(s.grinds[g]) + "</button>";
+          }).join("") + "</div></div>";
+      }
+      groups.forEach(function(g){
+        html += '<div class="opt-group"><p>' + esc(s.optLabels[g.key]) + '</p><div class="opt-pills">' +
+          g.choices.map(function(c){
+            return '<button type="button" class="' + (l.opts[g.key] === c[0] ? "on" : "") +
+              '" data-pos-opt="' + esc(l.key) + "|" + g.key + "|" + c[0] + '">' +
+              esc(s.optValues[c[0]]) +
+              (c[1] ? "<small>+" + money(c[1]) + "</small>" : "") + "</button>";
+          }).join("") + "</div></div>";
+      });
+      html += "</div>";
+    }
+    return html + "</div>";
+  }
+  function renderPosTicket(){
+    var s = STR[lang], total = posTotal(), n = posQty();
+    var tender = parseFloat(String(posTender).replace(",", "."));
+    var change = posPay === "cod" && isFinite(tender) && tender >= total ? tender - total : null;
+    var html = "<h3>" + esc(s.posTicket) + "<span>" +
+      esc(n === 1 ? s.posItem : s.posItems.replace("{n}", n)) + "</span></h3>" +
+      '<div class="seg" role="tablist">' +
+      '<button type="button" role="tab" data-pos-where="counter" aria-selected="' + (posWhere === "counter") + '">' + esc(s.posCounter) + "</button>" +
+      '<button type="button" role="tab" data-pos-where="table" aria-selected="' + (posWhere === "table") + '">' + esc(s.posTable) + "</button></div>";
+    if (posWhere === "table"){
+      html += '<div class="table-pad" id="posTablePad" aria-label="' + esc(s.posChooseTable) + '">';
+      for (var t = 1; t <= ORDERS.tables; t++){
+        html += '<button type="button" data-pos-table="' + t +
+          '" aria-selected="' + (posTable === t) + '">' + t + "</button>";
+      }
+      html += "</div>";
+    }
+    html += '<div class="pos-lines">' + (posLines.length
+      ? posLines.map(posLineHtml).join("")
+      : '<div class="pos-empty">' + esc(s.posEmpty) + "</div>") + "</div>" +
+      '<div class="pos-field"><input id="posName" type="text" autocomplete="off" value="' +
+        esc(posName) + '" placeholder="' + esc(s.posName) + '"></div>' +
+      '<div class="pos-field"><input id="posNote" type="text" autocomplete="off" value="' +
+        esc(posNote) + '" placeholder="' + esc(s.posNote) + '"></div>' +
+      '<div class="seg" role="tablist">' +
+      '<button type="button" role="tab" data-pos-pay="cod" aria-selected="' + (posPay === "cod") + '">' + esc(s.posCash) + "</button>" +
+      '<button type="button" role="tab" data-pos-pay="card" aria-selected="' + (posPay === "card") + '">' + esc(s.posCard) + "</button></div>" +
+      '<div class="pos-total"><span>' + esc(s.total) + "</span><b>" + money(total) + "</b></div>";
+    if (posPay === "cod" && n){
+      html += '<div class="tender-row"><span class="t-label">' + esc(s.posTender) + "</span>" +
+        [5, 10, 20, 50].map(function(v){
+          return '<button type="button" data-pos-tender="' + v +
+            '" aria-pressed="' + (tender === v) + '">' + v + " €</button>";
+        }).join("") +
+        '<input id="posTender" type="text" inputmode="decimal" autocomplete="off" value="' +
+          esc(posTender) + '" placeholder="€"></div>' +
+        '<div class="change-row"><span>' + esc(s.posChange) + '</span><b id="posChangeVal">' +
+          (change == null ? "—" : money(change)) + "</b></div>";
+    }
+    html += '<button type="button" class="pos-place" data-pos-place' +
+      (n && !posBusy ? "" : " disabled") + ">" +
+      esc(posBusy ? s.posPlacing : s.posPlace) + (n ? " · " + money(total) : "") + "</button>" +
+      (n ? '<button type="button" class="pos-clear" data-pos-clear>' + esc(s.posClear) + "</button>" : "");
+    $("#posTicket").innerHTML = html;
+    $("#posMobileBar").innerHTML =
+      '<span class="mb-total">' + esc(n === 1 ? s.posItem : s.posItems.replace("{n}", n)) +
+      "<b>" + money(total) + "</b></span>" +
+      '<button type="button" data-pos-place' + (n && !posBusy ? "" : " disabled") + ">" +
+      esc(posBusy ? s.posPlacing : s.posPlace) + "</button>";
+    syncPosBadge();
+    $$("[data-pos-where]").forEach(function(b){
+      b.addEventListener("click", function(){
+        posWhere = b.getAttribute("data-pos-where");
+        if (posWhere === "counter") posTable = null;
+        renderPosTicket();
+      });
+    });
+    $$("[data-pos-table]").forEach(function(b){
+      b.addEventListener("click", function(){
+        posTable = parseInt(b.getAttribute("data-pos-table"), 10);
+        renderPosTicket();
+      });
+    });
+    $$("[data-pos-pay]").forEach(function(b){
+      b.addEventListener("click", function(){ posPay = b.getAttribute("data-pos-pay"); renderPosTicket(); });
+    });
+    $$("[data-pos-expand]").forEach(function(b){
+      b.addEventListener("click", function(){
+        var key = b.getAttribute("data-pos-expand");
+        posExpanded = posExpanded === key ? null : key;
+        renderPosTicket();
+      });
+    });
+    $$("[data-pos-inc]").forEach(function(b){
+      b.addEventListener("click", function(){ changePosQty(b.getAttribute("data-pos-inc"), 1); });
+    });
+    $$("[data-pos-dec]").forEach(function(b){
+      b.addEventListener("click", function(){ changePosQty(b.getAttribute("data-pos-dec"), -1); });
+    });
+    $$("[data-pos-opt]").forEach(function(b){
+      b.addEventListener("click", function(){
+        var parts = b.getAttribute("data-pos-opt").split("|");
+        /* key itself contains | separators: id|grind[|opts] then |optKey|value */
+        var value = parts.pop(), optKey = parts.pop();
+        changePosOption(parts.join("|"), optKey, value);
+      });
+    });
+    $$("[data-pos-tender]").forEach(function(b){
+      b.addEventListener("click", function(){
+        posTender = b.getAttribute("data-pos-tender");
+        renderPosTicket();
+      });
+    });
+    var tenderInput = $("#posTender");
+    if (tenderInput) tenderInput.addEventListener("input", function(){
+      posTender = tenderInput.value;
+      var v = parseFloat(String(posTender).replace(",", ".")), tot = posTotal();
+      $("#posChangeVal").textContent =
+        isFinite(v) && v >= tot ? money(v - tot) : "—";
+    });
+    $("#posName").addEventListener("input", function(){ posName = this.value; });
+    $("#posNote").addEventListener("input", function(){ posNote = this.value; });
+    $$("[data-pos-place]").forEach(function(b){
+      b.addEventListener("click", placePosOrder);
+    });
+    var clear = $("[data-pos-clear]");
+    if (clear) clear.addEventListener("click", function(){ resetPosTicket(); renderPos(); });
+  }
+  function resetPosTicket(){
+    posLines = []; posExpanded = null; posName = ""; posNote = "";
+    posTender = ""; posWhere = "counter"; posTable = null; posPay = "cod";
+    posOrderId = null;
+  }
+  function placePosOrder(){
+    var s = STR[lang];
+    if (posBusy || !posLines.length) return;
+    if (posWhere === "table" && !posTable){
+      var pad = $("#posTablePad");
+      if (pad){ pad.classList.remove("attention"); void pad.offsetWidth; pad.classList.add("attention");
+        pad.scrollIntoView({behavior: reduced ? "auto" : "smooth", block: "center"}); }
+      toast(s.posNeedTable);
+      return;
+    }
+    posBusy = true;
+    renderPosTicket();
+    var total = Math.round(posTotal() * 100) / 100;
+    var order = {
+      id: posOrderId || (posOrderId = makeOrderId()),
+      no: "AZ-" + Math.floor(1000 + Math.random() * 9000),
+      ts: Date.now(), status: "new", lang: lang, source: "pos",
+      table: posWhere === "table" ? posTable : null, tableToken: null,
+      name: posName.trim(), email: "", phone: "", note: posNote.trim(),
+      pickup: null, pickupMode: posWhere === "table" ? "table" : "counter",
+      items: posLines.map(function(l){
+        var p = BY_ID[l.id];
+        return {id:p.id, name:p.name[lang],
+                variant:variantLabels(p, l.grind, l.opts).join(", "),
+                grind:l.grind, options:l.opts, qty:l.qty,
+                price:unitPrice(p, l.opts)};
+      }),
+      subtotal: total, delivery: 0, total: total,
+      deliveryMethod: posWhere === "table" ? "table" : "pickup",
+      payMethod: posPay,
+      deliveryState: ORDERS.endpoint ? "sending" : "local"
+    };
+    var whereLabel = order.table ? s.tableWord + " " + order.table : s.counterWord;
+    function done(sent){
+      posBusy = false;
+      order.deliveryState = sent ? "sent" : "failed";
+      order.onServer = !!sent;
+      recordOrder(order);
+      resetPosTicket();
+      orderFilter = "active";
+      setStaffView("board");
+      renderPos();
+      toast(sent || !ORDERS.endpoint
+        ? s.posPlaced.replace("{no}", order.no).replace("{where}", whereLabel)
+        : s.posFailed);
+      if (sent) fetchRemoteOrders(true);
+    }
+    if (!ORDERS.endpoint){ done(false); return; }
+    sendOrderToServer(order).then(done);
+  }
+  $("#staffTabBoard").addEventListener("click", function(){ setStaffView("board"); });
+  $("#staffTabPos").addEventListener("click", function(){ setStaffView("pos"); });
+  $("#staffKeyToggle").addEventListener("click", function(){
+    keyPanelOpen = !keyPanelOpen;
+    renderStaffPanel();
+    if (keyPanelOpen && !boardUnlocked()) $("#staffKeyInput").focus();
+  });
+  $("#posSearch").addEventListener("input", renderPosGrid);
+
+
+  /* ---------- order source + invoice printing ---------- */
+  function orderSource(o){
+    return o.table ? "table" : o.pickupMode === "counter" ? "counter" : "pickup";
+  }
+  /* Seller identity for invoices. Fill these in once with the registered
+     business details (name, address, IČO, DIČ, IČ DPH) — they are printed
+     on every invoice and can still be corrected in the print preview.
+     Nothing here is invented: empty fields print as empty and the preview
+     warns until they are completed. */
+  var INVOICE = {
+    vatPayer: true,
+    seller: {name:"AZZAM Coffee", address:"", ico:"", dic:"", icDph:""}
+  };
+  /* Slovak VAT (DPH) rates for this menu, prices include VAT:
+     served in the café — food 5%, non-alcoholic drinks 19%, coffee bags
+     (retail coffee) 19%; takeaway goods — sweet desserts and sugary
+     sodas 23%, fresh juice 5%, coffee and coffee drinks 19%.
+     Confirm against the eKasa register settings / accountant: the
+     register and the invoice must agree. */
+  function vatRateFor(item, mode){
+    var p = BY_ID[item.id], kind = p ? p.kind : "drink";
+    if (mode === "served") return kind === "dessert" ? 5 : 19;
+    if (kind === "dessert" || kind === "soda") return 23;
+    if (kind === "juice") return 5;
+    return 19;
+  }
+  var invOrder = null, invSeller = null, invCustomer = null;
+  var invMode = "served", invFormat = "a4", invVat = true;
+  function openInvoice(id){
+    var order = null;
+    loadOrders().forEach(function(o){ if (o.id === id) order = o; });
+    if (!order) return;
+    invOrder = order;
+    invSeller = {name:INVOICE.seller.name, address:INVOICE.seller.address,
+                 ico:INVOICE.seller.ico, dic:INVOICE.seller.dic, icDph:INVOICE.seller.icDph};
+    invCustomer = {name:order.name || "", address:"", ico:"", dic:"", icDph:""};
+    invMode = orderSource(order) === "pickup" ? "takeaway" : "served";
+    invVat = INVOICE.vatPayer;
+    renderInvoiceForm();
+    renderInvoiceSheet();
+    $("#invoiceOverlay").hidden = false;
+    document.body.classList.add("locked");
+    $("#invoiceOverlay").scrollTop = 0;
+  }
+  function closeInvoice(){
+    $("#invoiceOverlay").hidden = true;
+    document.body.classList.remove("locked");
+    document.body.classList.remove("print-invoice");
+  }
+  function renderInvoiceForm(){
+    var s = STR[lang];
+    function field(group, key, label, value){
+      return '<input type="text" autocomplete="off" data-inv="' + group + "|" + key +
+        '" value="' + esc(value) + '" placeholder="' + esc(label) + '" aria-label="' + esc(label) + '">';
+    }
+    var missing = !invSeller.address || !invSeller.ico || !invSeller.dic ||
+                  (invVat && !invSeller.icDph);
+    $("#invoiceForm").innerHTML =
+      "<h4>" + esc(s.invSeller) + "</h4>" +
+      field("seller","name",s.invSellerName,invSeller.name) +
+      field("seller","address",s.invSellerAddress,invSeller.address) +
+      field("seller","ico",s.invCustIco,invSeller.ico) +
+      field("seller","dic",s.invCustDic,invSeller.dic) +
+      field("seller","icDph",s.invCustIcDph,invSeller.icDph) +
+      "<h4>" + esc(s.invCustomer) + "</h4>" +
+      field("customer","name",s.invCustName,invCustomer.name) +
+      field("customer","address",s.invCustAddress,invCustomer.address) +
+      field("customer","ico",s.invCustIco,invCustomer.ico) +
+      field("customer","dic",s.invCustDic,invCustomer.dic) +
+      field("customer","icDph",s.invCustIcDph,invCustomer.icDph) +
+      '<div class="seg" role="tablist">' +
+      '<button type="button" role="tab" data-inv-mode="served" aria-selected="' + (invMode === "served") + '">' + esc(s.invServed) + "</button>" +
+      '<button type="button" role="tab" data-inv-mode="takeaway" aria-selected="' + (invMode === "takeaway") + '">' + esc(s.invTakeaway) + "</button></div>" +
+      '<div class="seg" role="tablist" style="margin-top:10px">' +
+      '<button type="button" role="tab" data-inv-format="a4" aria-selected="' + (invFormat === "a4") + '">' + esc(s.invFormatA4) + "</button>" +
+      '<button type="button" role="tab" data-inv-format="receipt" aria-selected="' + (invFormat === "receipt") + '">' + esc(s.invFormatReceipt) + "</button></div>" +
+      '<div class="seg" role="tablist" style="margin-top:10px">' +
+      '<button type="button" role="tab" data-inv-vat="1" aria-selected="' + invVat + '">' + esc(s.invVatPayer) + "</button>" +
+      '<button type="button" role="tab" data-inv-vat="0" aria-selected="' + !invVat + '">' + esc(s.invNoVat) + "</button></div>" +
+      '<p class="inv-warn" id="invWarn"' + (missing ? "" : " hidden") + ">" + esc(s.invMissing) + "</p>" +
+      '<p class="inv-note">' + esc(s.invEkasa) + "</p>" +
+      '<p class="inv-note">' + esc(s.invPrintHint) + "</p>";
+    $$("[data-inv]", $("#invoiceForm")).forEach(function(inp){
+      inp.addEventListener("input", function(){
+        var parts = inp.getAttribute("data-inv").split("|");
+        (parts[0] === "seller" ? invSeller : invCustomer)[parts[1]] = inp.value;
+        var warn = $("#invWarn");
+        if (warn) warn.hidden = !!invSeller.address && !!invSeller.ico &&
+          !!invSeller.dic && (!invVat || !!invSeller.icDph);
+        renderInvoiceSheet();
+      });
+    });
+    $$("[data-inv-mode]").forEach(function(b){
+      b.addEventListener("click", function(){ invMode = b.getAttribute("data-inv-mode"); renderInvoiceForm(); renderInvoiceSheet(); });
+    });
+    $$("[data-inv-format]").forEach(function(b){
+      b.addEventListener("click", function(){ invFormat = b.getAttribute("data-inv-format"); renderInvoiceForm(); renderInvoiceSheet(); });
+    });
+    $$("[data-inv-vat]").forEach(function(b){
+      b.addEventListener("click", function(){ invVat = b.getAttribute("data-inv-vat") === "1"; renderInvoiceForm(); renderInvoiceSheet(); });
+    });
+  }
+  function invDate(ts){
+    var d = new Date(ts);
+    return d.getDate() + ". " + (d.getMonth() + 1) + ". " + d.getFullYear();
+  }
+  function renderInvoiceSheet(){
+    if (!invOrder) return;
+    var o = invOrder, s = STR[lang];
+    var round2 = function(n){ return Math.round(n * 100) / 100; };
+    var lines = (o.items || []).map(function(it){
+      var rate = invVat ? vatRateFor(it, invMode) : 0;
+      var gross = round2(it.price * it.qty);
+      var base = invVat ? round2(gross / (1 + rate / 100)) : gross;
+      return {it:it, rate:rate, gross:gross, base:base, vat:round2(gross - base),
+              unitBase: invVat ? it.price / (1 + rate / 100) : it.price};
+    });
+    var total = round2(lines.reduce(function(sum, l){ return sum + l.gross; }, 0));
+    var recap = {};
+    lines.forEach(function(l){
+      if (!recap[l.rate]) recap[l.rate] = {base:0, vat:0, gross:0};
+      recap[l.rate].base = round2(recap[l.rate].base + l.base);
+      recap[l.rate].vat = round2(recap[l.rate].vat + l.vat);
+      recap[l.rate].gross = round2(recap[l.rate].gross + l.gross);
+    });
+    var hasCustomer = !!(invCustomer.name || invCustomer.ico || invCustomer.icDph);
+    var fullCustomer = !!(invCustomer.address || invCustomer.ico || invCustomer.icDph);
+    var docTitle = !fullCustomer && total <= 400 ? "Zjednodušená faktúra" : "Faktúra";
+    var src = orderSource(o);
+    var where = o.table ? "Stôl " + o.table : src === "counter" ? "Pult" : "Osobný odber";
+    function party(title, who){
+      var html = '<div class="inv-party"><h5>' + title + "</h5><b>" + esc(who.name || "—") + "</b>";
+      if (who.address) html += "<div>" + esc(who.address) + "</div>";
+      if (who.ico) html += "<div>IČO: " + esc(who.ico) + "</div>";
+      if (who.dic) html += "<div>DIČ: " + esc(who.dic) + "</div>";
+      if (who.icDph) html += "<div>IČ DPH: " + esc(who.icDph) + "</div>";
+      return html + "</div>";
+    }
+    var sheet = $("#invoiceSheet");
+    sheet.className = "invoice-sheet" + (invFormat === "receipt" ? " receipt" : "");
+    sheet.innerHTML =
+      '<div class="inv-top"><div class="inv-brand">AZZAM<small>Coffee, Bratislava</small></div>' +
+      '<div class="inv-doc"><b>' + docTitle + "</b><span>č. " + esc(o.no || "") + "</span></div></div>" +
+      '<div class="inv-parties">' + party("Dodávateľ", invSeller) +
+        party("Odberateľ", hasCustomer ? invCustomer : {name:"—"}) + "</div>" +
+      '<div class="inv-meta">' +
+        "<div><span>Dátum vystavenia</span><b>" + invDate(Date.now()) + "</b></div>" +
+        "<div><span>Dátum dodania</span><b>" + invDate(o.ts) + " " + clockTime(o.ts) + "</b></div>" +
+        "<div><span>Objednávka</span><b>" + esc(where) + "</b></div></div>" +
+      '<table class="inv-table"><thead><tr><th>Položka</th><th>Množstvo</th>' +
+        (invVat ? "<th>Cena bez DPH</th><th>DPH</th>" : "") +
+        "<th>Spolu</th></tr></thead><tbody>" +
+      lines.map(function(l){
+        return "<tr><td>" + esc(l.it.name) +
+          (l.it.variant ? '<span class="inv-var">' + esc(l.it.variant) + "</span>" : "") +
+          "</td><td>" + l.it.qty + " ks</td>" +
+          (invVat ? "<td>" + money(l.unitBase) + "</td><td>" + l.rate + " %</td>" : "") +
+          "<td>" + money(l.gross) + "</td></tr>";
+      }).join("") + "</tbody></table>" +
+      '<div class="inv-recap">' +
+      (invVat ? Object.keys(recap).sort(function(a, b){ return a - b; }).map(function(rate){
+        var r = recap[rate];
+        return "<div><span>Základ dane " + rate + " %</span><span>" + money(r.base) + "</span></div>" +
+               "<div><span>DPH " + rate + " %</span><span>" + money(r.vat) + "</span></div>";
+      }).join("") : "<div><span>Nie som platiteľ DPH.</span><span></span></div>") +
+      '<div class="inv-grand"><span>Spolu na úhradu</span><span>' + money(total) + "</span></div></div>" +
+      '<p class="inv-pay">Forma úhrady: <b>' +
+        (o.payMethod === "cod" ? "hotovosť" : "platobná karta") + "</b>" +
+        (o.note ? "<br>Poznámka: " + esc(o.note) : "") + "</p>" +
+      '<p class="inv-foot">Ďakujeme za návštevu. · Thank you for your visit.</p>';
+  }
+  $("#invoiceClose").addEventListener("click", closeInvoice);
+  window.addEventListener("beforeprint", function(){
+    if (!$("#invoiceOverlay").hidden) document.body.classList.add("print-invoice");
+  });
+  window.addEventListener("afterprint", function(){
+    document.body.classList.remove("print-invoice");
+  });
+  /* Download a self-contained, print-ready invoice file: printing from
+     inside the Muse preview iframe is blocked, a downloaded file prints
+     anywhere (and Ctrl+P in the preview prints only the invoice too). */
+  $("#invoicePrint").addEventListener("click", function(){
+    if (!invOrder) return;
+    var sheet = $("#invoiceSheet");
+    var css = "body{font-family:Arial,Helvetica,sans-serif;color:#1c1c1c;margin:0;padding:" +
+      (invFormat === "receipt" ? "2mm" : "10mm") + "}" +
+      ".invoice-sheet{font-size:" + (invFormat === "receipt" ? "12.5px;width:76mm" : "14.5px") + ";line-height:1.55}" +
+      ".inv-top{display:flex;justify-content:space-between;gap:24px;border-bottom:2.5px solid #3b2314;padding-bottom:16px}" +
+      (invFormat === "receipt" ? ".inv-top{flex-direction:column;align-items:center;text-align:center}.inv-doc{text-align:center}" : "") +
+      ".inv-brand{font-family:Georgia,serif;font-size:27px;font-weight:700;letter-spacing:.18em;color:#3b2314}" +
+      ".inv-brand small{display:block;font-family:Arial,sans-serif;font-size:9px;font-weight:700;letter-spacing:.34em;text-transform:uppercase;color:#96702f}" +
+      ".inv-doc{text-align:right}.inv-doc b{font-size:21px;color:#3b2314;display:block}.inv-doc span{color:#555}" +
+      ".inv-parties{display:grid;grid-template-columns:" + (invFormat === "receipt" ? "1fr" : "1fr 1fr") + ";gap:20px;margin:22px 0}" +
+      ".inv-party h5{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#96702f;margin:0 0 7px}" +
+      ".inv-meta{display:grid;grid-template-columns:" + (invFormat === "receipt" ? "1fr" : "repeat(3,1fr)") + ";gap:12px;background:#f7f0e3;border-radius:10px;padding:14px 16px;margin-bottom:20px}" +
+      ".inv-meta span{display:block;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#8a6f5a}" +
+      ".inv-table{width:100%;border-collapse:collapse}" +
+      ".inv-table th{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#8a6f5a;text-align:right;padding:8px 6px;border-bottom:2px solid #3b2314}" +
+      ".inv-table th:first-child{text-align:left}" +
+      ".inv-table td{padding:9px 6px;border-bottom:1px solid #e7dbc4;text-align:right;vertical-align:top}" +
+      ".inv-table td:first-child{text-align:left}.inv-var{display:block;font-size:12.5px;color:#666}" +
+      (invFormat === "receipt" ? ".inv-table th:nth-child(3),.inv-table td:nth-child(3){display:none}" : "") +
+      ".inv-recap{margin-left:auto;width:min(360px,100%);margin-top:18px}" +
+      ".inv-recap div{display:flex;justify-content:space-between;gap:18px;padding:5px 0}" +
+      ".inv-grand{border-top:2.5px solid #3b2314;margin-top:8px;padding-top:12px;font-size:19px;font-weight:800;color:#3b2314}" +
+      ".inv-pay{margin-top:18px}.inv-foot{margin-top:26px;padding-top:14px;border-top:1px solid #e7dbc4;color:#666;font-size:12.5px}" +
+      "@media print{body{padding:0}}";
+    var doc = "<!doctype html><html lang=\"sk\"><head><meta charset=\"utf-8\">" +
+      "<title>Faktúra " + esc(invOrder.no || "") + "</title><style>" + css + "</style></head>" +
+      "<body><div class=\"invoice-sheet\">" + sheet.innerHTML + "</div></body></html>";
+    var url = URL.createObjectURL(new Blob([doc], {type:"text/html"}));
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "faktura-" + String(invOrder.no || "objednavka").replace(/[^A-Za-z0-9-]/g, "") + ".html";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+  });
+
+  /* Keep the counter screen awake while the workspace is open. */
+  var wakeLock = null;
+  function requestWakeLock(){
+    if (!navigator.wakeLock || document.hidden) return;
+    navigator.wakeLock.request("screen").then(function(lock){
+      wakeLock = lock;
+    }).catch(function(){});
+  }
+  function releaseWakeLock(){
+    if (wakeLock){ wakeLock.release().catch(function(){}); wakeLock = null; }
+  }
+
   $("#ordersSound").addEventListener("click", function(){
     soundOn = !soundOn;
     if (soundOn) chime();
@@ -3111,6 +4134,7 @@ footer a:hover{color:var(--paper);padding-left:6px}
     var input = $("#staffKeyInput"), key = input.value.trim();
     if (!key) return;
     setStaffKey(key);
+    keyPanelOpen = false;
     input.value = "";
     staffKeyRejected = false;
     ordersConnection = "offline"; /* until the first fetch proves otherwise */
@@ -3120,6 +4144,7 @@ footer a:hover{color:var(--paper);padding-left:6px}
   });
   $("#staffKeyClear").addEventListener("click", function(){
     setStaffKey("");
+    keyPanelOpen = false;
     staffKeyRejected = false;
     ordersConnection = "key";
     tableQrData = null; tablesState = "locked";
@@ -3304,7 +4329,7 @@ footer a:hover{color:var(--paper);padding-left:6px}
     document.title = s.titles[route];
     renderHeroTitle(); renderMarquee(); renderBest(); renderDesserts(); renderFilters(); renderShop();
     renderCalc(); renderCart(); renderSuccess(); renderPayPanel(); renderPickup();
-    renderTableMode(); renderTables(); renderOrders();
+    renderTableMode(); renderTables(); renderOrders(); renderPos();
     if (modalId) renderModal();
     syncSticky();
     bindStaticAdd();
@@ -3346,7 +4371,9 @@ footer a:hover{color:var(--paper);padding-left:6px}
     });
     $$("[data-nav]").forEach(function(a){ a.classList.toggle("active", a.getAttribute("data-nav") === r); });
     document.title = STR[lang].titles[r];
-    if (r === "orders"){ renderOrders(); fetchRemoteOrders(true); }
+    document.body.classList.toggle("staff-mode", r === "orders");
+    if (r === "orders"){ renderOrders(); renderPos(); fetchRemoteOrders(true); requestWakeLock(); }
+    else releaseWakeLock();
     if (r === "tables"){ renderTables(); fetchTableQr(); }
     window.scrollTo({top:0, behavior:"auto"});
     observeReveals();
@@ -3406,7 +4433,7 @@ footer a:hover{color:var(--paper);padding-left:6px}
     if (route === "orders"){ fetchRemoteOrders(); renderOrders(); }
   }, 10000);
   document.addEventListener("visibilitychange", function(){
-    if (!document.hidden && route === "orders"){ fetchRemoteOrders(true); renderOrders(); }
+    if (!document.hidden && route === "orders"){ fetchRemoteOrders(true); renderOrders(); requestWakeLock(); }
   });
 })();
 </script>
