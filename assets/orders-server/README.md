@@ -25,12 +25,14 @@ Files: `worker.js` (the whole API), `schema.sql` (database), `wrangler.toml`
   Cloudflare, never in this repository or the website:
   - `STAFF_KEY` — limited day-to-day responsibilities only: see orders,
     take orders at the order point, move them forward
-    (New → Preparing → Ready → Served/Picked up), print invoices. No
-    cancelling, no moving back, no deleting, no table QR sheet. Already
-    set since the first deployment.
+    (New → Preparing → Ready → Served/Picked up), print invoices, switch
+    availability, read the catalogue and latest activity. No cancelling,
+    no moving back, no deleting, no prices/stock/bundles, no table QR
+    sheet. Already set since the first deployment.
   - `ADMIN_KEY` — full access to everything: all staff work, plus cancel
     an order, move it back / reopen it, clear finished ones, delete an
-    order outright, and see/print the table QR sheet.
+    order outright, publish prices and stock, create/edit/delete
+    discounted bundles, and see/print the table QR sheet.
   - `OWNER_KEY` — read-only: sees everything (orders board, order point,
     invoices, table QR sheet) but cannot change anything; the Worker
     refuses every write from this key (`403 insufficient_role`).
@@ -102,6 +104,9 @@ site as usual (push to GitHub).
 curl https://azzam-orders.ahdazzam01.workers.dev/health
 # {"ok":true,"service":"azzam-orders","time":"…"} — liveness only.
 # Version + configured keys: site System tab with admin/owner key.
+curl https://azzam-orders.ahdazzam01.workers.dev/menu
+# {"ok":true,"overrides":[...],"bundles":[...]} — active bundles only;
+# exact stock counts above 10 stay private (stock:null, stockTracked:true).
 ```
 
 Place a test order from a signed table link (scan a card from the
@@ -122,12 +127,16 @@ with the admin (or owner) key.
 | `POST /orders/delete` | admin | Body `{"id": …}`. Delete that one order outright. |
 | `GET /admin/table-qr` | admin/owner (view) | The 20 table QR codes for the `#/tables` sheet, generated on the server. Each code carries a token signed with `TABLE_TOKEN_SECRET`; the codes are stored nowhere — not in the page, not in this repository — and cannot be recreated from public code. The staff key gets `403 insufficient_role`. |
 | `GET /table/verify?table=N&t=…` | guest | Verifies a table link's signed token before the site enters table mode. Table orders must carry the same token (`tableToken`); unsigned or guessed links get `403 invalid_table_link`. |
-| `GET /menu` | anyone | Published menu overrides (price / availability) from the staff Menu dashboard. Guests' shop, table menus and order point apply them; empty list = standard catalogue. |
-| `POST /admin/menu` | admin (price + availability), staff (availability only) | Publish menu changes: `{"items":[{id, price?, available?}]}`. Owner is read-only (403); a price in a staff payload is refused. Back-to-standard rows are deleted. Orders are then validated and charged at the published price, and sold-out items are refused `409 item_unavailable`. |
-| `GET /admin/reports?from=<ms>&to=<ms>` | admin/owner | Sales aggregate: daily revenue (done orders), totals, average ticket, cancelled, top products, by source and payment. No guest names/contacts. Range capped at 400 days. |
-| `GET /admin/backup` | admin/owner | Full JSON backup download: all orders (latest 5000) + menu overrides. Contains guest contacts — keep private. |
+| `GET /menu` | anyone | Published menu overrides (price / availability / stock state) plus active discounted bundles, each priced by the server from its components. Guests' shop, table menus and order point apply them; empty lists = standard catalogue, no bundles. Exact stock is only shown when low (≤10); healthy counts stay private. |
+| `GET /admin/catalog` | staff/admin/owner | The dashboard catalogue: exact stock for every tracked item and all bundles, including switched-off ones. |
+| `POST /admin/menu` | admin (price + availability + stock), staff (availability only) | Publish menu changes: `{"items":[{id, price?, available?, stock?}]}` (`stock:null` = untracked, `0` = sold out). Owner is read-only (403); a price or stock value in a staff payload is refused. Back-to-standard untracked rows are deleted. Orders are then validated and charged at the published price, sold-out items are refused `409 item_unavailable`, and ordering past tracked stock is refused `409 insufficient_stock`. |
+| `POST /admin/bundles` | admin | Create or update a discounted bundle: `{"id"?, "name":{en,sk}, "description":{en,sk}, "discountPercent":1–90, "active":bool, "items":[{id,qty}]}` — 2–12 distinct catalogue items, no coming-soon item, no nested bundles. The server prices it from current component prices; staff/owner get 403. |
+| `POST /admin/bundles/delete` | admin | Body `{"id": …}`. Delete that bundle; carts still holding it see it as sold out. |
+| `GET /admin/activity?limit=30` | staff/admin/owner | Latest operational activity (orders, status moves, menu/stock/bundle changes, snapshots), newest first, limit clamped to 100. No guest names, emails, phones or notes are ever logged. |
+| `GET /admin/reports?from=<ms>&to=<ms>` | admin/owner | Sales aggregate: daily revenue (done orders, Europe/Bratislava calendar days), totals, average ticket, cancelled, top products (bundles keep their EN/SK names), by source and payment. No guest names/contacts. Range capped at 400 days. The dashboard's weekly/monthly performance chart reads two ranges from here. |
+| `GET /admin/backup` | admin/owner | Full JSON backup download: all orders (latest 5000) + menu overrides with exact stock + all bundles + latest 500 activity entries. Contains guest contacts — keep private. |
 | `POST /admin/backup/run` | admin | Create a server snapshot now (the nightly cron also snapshots; last 14 kept). |
-| `GET /admin/system` | admin/owner | Orders stored, last order, active menu overrides, snapshot list, version, keys configured. |
+| `GET /admin/system` | admin/owner | Orders stored, last order, active menu overrides, bundle counts, stock tracked/low/out counts, snapshot list, version, keys configured. |
 | `GET /health` | anyone | Liveness + database check only. Version and key configuration are admin/owner data (`GET /admin/system`), never public. |
 | `POST /payments/comgate` | — | **Stub:** `501 comgate_not_configured` until the merchant account exists. |
 
@@ -148,6 +157,26 @@ or wrong key `401 access_key_required`.
   looks. Adding a brand-new product still means editing both catalogues
   and redeploying. See `OPERATIONS.md` for backup, monitoring, SEO and
   the domain shortlist.
+- **Bundles and stock are server-decided.** A bundle line is ordered as
+  `id:"bundle:<id>"` (or `bundleId`) with the discounted price the shop
+  displayed; the Worker recomputes regular price, discount and savings
+  from the components' current prices and refuses any mismatch, an
+  inactive/sold-out bundle, custom options, or a quantity beyond
+  component stock. Stored bundle lines carry their components with the
+  discount allocated proportionally (rounding settled on the last
+  component), so invoices can split VAT rates exactly. Tracked stock
+  (`menu_overrides.stock`, `NULL` = untracked) is reserved with a
+  conditional decrement across the whole order — direct lines and bundle
+  components combined — and released again if the order insert loses an
+  idempotency race, is cancelled, or is deleted while active; reopening
+  re-reserves and fails if the stock is gone. Idempotent retries never
+  reserve twice. The schema migrates lazily on first use (stock column,
+  `bundles`, `activity_log`), so deploying needs no manual D1 step and
+  changes no existing price, availability or order.
+- **Latest activity** records operational events only — order number,
+  source/table, total, status moves, catalogue and bundle changes, the
+  acting role — never guest names, emails, phones or notes. The nightly
+  cron deletes entries after 90 days.
 - **Cash only for guests through `/orders`.** Online card orders will be
   created by the Comgate flow after payment verification, so a "paid"
   order cannot be faked from a browser. Staff with a valid key may record
@@ -166,9 +195,10 @@ or wrong key `401 access_key_required`.
   order intake answers `503` and the website falls back to WhatsApp/email
   rather than storing orders nobody can read. A missing admin/owner key
   only disables that level — staff work continues.
-- **Backup.** The nightly cron first snapshots orders + menu into the
-  `backups` table (last 14 kept), and admin/owner can download a full
-  JSON backup from the System tab any time. Snapshots share the database,
+- **Backup.** The nightly cron first snapshots orders + menu (with exact
+  stock) + bundles + recent activity into the `backups` table (last 14
+  kept), and admin/owner can download a full JSON backup from the System
+  tab any time. Snapshots share the database,
   so also download backups off-site and know D1 Time Travel exists —
   `OPERATIONS.md` explains the three layers.
 - **Retention.** A nightly cron deletes finished orders after 30 days and
@@ -199,7 +229,7 @@ or wrong key `401 access_key_required`.
 cp .dev.vars.example .dev.vars   # set local STAFF/ADMIN/OWNER keys, add localhost origin
 npx wrangler d1 execute azzam-orders --local --file=./schema.sql
 npx wrangler dev                 # API on http://localhost:8787
-node test.mjs                    # offline API tests (fake D1, no network)
+node test.mjs                    # offline API tests, 146 checks (fake D1, no network)
 ```
 
 Point a local copy of the site at `http://localhost:8787/orders` to try the

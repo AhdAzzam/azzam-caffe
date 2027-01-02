@@ -23,6 +23,8 @@ const ORIGIN = "https://ahdazzam.github.io";
 function fakeDb() {
   const rows = new Map();
   const menuRows = new Map();
+  const bundleRows = new Map();
+  const activityRows = [];
   const backupRows = [];
   function prepare(sql) {
     let args = [];
@@ -38,6 +40,20 @@ function fakeDb() {
         throw new Error("fakeDb: unexpected first(): " + sql);
       },
       async all() {
+        if (sql.startsWith("PRAGMA table_info(menu_overrides)")) {
+          return { results: ["product_id", "price", "available", "updated_at", "updated_by"]
+            .map((name) => ({ name })) };
+        }
+        if (sql.startsWith("SELECT * FROM bundles")) {
+          const list = [...bundleRows.values()]
+            .filter((b) => !sql.includes("WHERE active") || b.active !== 0)
+            .sort((a, b) => a.created_at - b.created_at);
+          return { results: list };
+        }
+        if (sql.startsWith("SELECT id, ts, type, role, data_json FROM activity_log")) {
+          return { results: activityRows.slice()
+            .sort((a, b) => b.ts - a.ts || b.id - a.id).slice(0, args[0]) };
+        }
         if (sql.startsWith("SELECT product_id, price, available")) {
           return { results: [...menuRows.values()] };
         }
@@ -57,10 +73,50 @@ function fakeDb() {
         throw new Error("fakeDb: unexpected all(): " + sql);
       },
       async run() {
-        if (sql.startsWith("CREATE TABLE")) return { meta: { changes: 0 } };
+        if (sql.startsWith("CREATE TABLE") || sql.startsWith("CREATE INDEX") ||
+            sql.startsWith("ALTER TABLE")) return { meta: { changes: 0 } };
+        if (sql.startsWith("INSERT INTO bundles")) {
+          const [id, name_en, name_sk, description_en, description_sk,
+            discount_percent, active, items_json, created_at, updated_at, updated_by] = args;
+          const existing = bundleRows.get(id);
+          bundleRows.set(id, { id, name_en, name_sk, description_en, description_sk,
+            discount_percent, active, items_json,
+            created_at: existing ? existing.created_at : created_at,
+            updated_at, updated_by });
+          return { meta: { changes: 1 } };
+        }
+        if (sql.startsWith("DELETE FROM bundles")) {
+          return { meta: { changes: bundleRows.delete(args[0]) ? 1 : 0 } };
+        }
+        if (sql.startsWith("INSERT INTO activity_log")) {
+          activityRows.push({ id: activityRows.length + 1, ts: args[0],
+            type: args[1], role: args[2], data_json: args[3] });
+          return { meta: { changes: 1 } };
+        }
+        if (sql.startsWith("DELETE FROM activity_log")) {
+          const before = activityRows.length;
+          for (let i = activityRows.length - 1; i >= 0; i--) {
+            if (activityRows[i].ts < args[0]) activityRows.splice(i, 1);
+          }
+          return { meta: { changes: before - activityRows.length } };
+        }
+        if (sql.startsWith("UPDATE menu_overrides SET stock = stock -")) {
+          const [qty, product_id, needed] = args;
+          const row = menuRows.get(product_id);
+          if (!row || row.stock == null || row.stock < needed) return { meta: { changes: 0 } };
+          row.stock -= qty;
+          return { meta: { changes: 1 } };
+        }
+        if (sql.startsWith("UPDATE menu_overrides SET stock = stock +")) {
+          const [qty, product_id] = args;
+          const row = menuRows.get(product_id);
+          if (!row || row.stock == null) return { meta: { changes: 0 } };
+          row.stock += qty;
+          return { meta: { changes: 1 } };
+        }
         if (sql.startsWith("INSERT INTO menu_overrides")) {
-          const [product_id, price, available, updated_by] = args;
-          menuRows.set(product_id, { product_id, price, available, updated_by,
+          const [product_id, price, available, stock, updated_by] = args;
+          menuRows.set(product_id, { product_id, price, available, stock, updated_by,
             updated_at: new Date().toISOString() });
           return { meta: { changes: 1 } };
         }
@@ -446,6 +502,157 @@ r = await call(env, "POST", "/admin/menu", { body: { items: [{ id: "d-espresso",
 check("back to standard removes the override", r.status === 200 && r.data.overrides.length === 0);
 r = await call(env, "POST", "/admin/menu", { body: { items: [{ id: "nope", available: false }] }, key: ADMIN_KEY });
 check("unknown menu item rejected", r.status === 400 && r.data.error === "unknown_item");
+
+console.log("bundles + stock + latest activity");
+const shopEnv = makeEnv();
+const bundleBody = {
+  name: { en: "Arabic & Baklava", sk: "Arabská a baklava" },
+  description: { en: "Coffee and something sweet.", sk: "Káva a niečo sladké." },
+  discountPercent: 20,
+  active: true,
+  items: [{ id: "d-arabic", qty: 1 }, { id: "x-baklava", qty: 1 }],
+};
+r = await call(shopEnv, "POST", "/admin/bundles", { body: bundleBody, key: STAFF_KEY });
+check("staff cannot create bundles (403, admin only)",
+  r.status === 403 && r.data.error === "insufficient_role" && r.data.required === "admin");
+r = await call(shopEnv, "POST", "/admin/bundles", { body: bundleBody, key: OWNER_KEY });
+check("owner cannot create bundles (403 read-only)", r.status === 403);
+r = await call(shopEnv, "POST", "/admin/bundles", { body: bundleBody, key: ADMIN_KEY });
+check("admin creates a discounted bundle, priced by the server",
+  r.status === 201 && r.data.bundle.regularPrice === 8.00 &&
+  r.data.bundle.price === 6.40 && r.data.bundle.savings === 1.60,
+  JSON.stringify(r.data));
+const bundleId = r.data.bundle.id;
+r = await call(shopEnv, "GET", "/menu");
+check("active bundle appears in the public menu",
+  r.data.bundles.length === 1 && r.data.bundles[0].sellableId === "bundle:" + bundleId &&
+  r.data.bundles[0].price === 6.40 && r.data.bundles[0].available === true);
+const guestOrder = (id, items, total) => ({
+  id, lang: "en", table: null, name: "Guest", email: "g@example.com",
+  phone: "+421900000000", note: "", pickup: null, pickupMode: "asap",
+  items, subtotal: total, delivery: 0, total,
+  deliveryMethod: "pickup", payMethod: "cod",
+});
+r = await call(shopEnv, "POST", "/orders", { body: guestOrder("otest000000007001",
+  [{ id: "bundle:" + bundleId, qty: 1, price: 1.00, options: {} }], 1.00) });
+check("tampered bundle discount price rejected",
+  r.status === 400 && r.data.error === "price_mismatch");
+r = await call(shopEnv, "POST", "/orders", { body: guestOrder("otest000000007002",
+  [{ id: "bundle:" + bundleId, qty: 1, price: 6.40, options: {} }], 6.40) });
+check("bundle is orderable at the server discount", r.status === 201 && r.data.order.total === 6.40);
+r = await call(shopEnv, "GET", "/orders", { key: STAFF_KEY });
+check("board sees bundle components for preparation",
+  r.data.orders[0].items[0].type === "bundle" &&
+  r.data.orders[0].items[0].components.length === 2 &&
+  Math.abs(r.data.orders[0].items[0].components
+    .reduce((sum, c) => sum + c.allocatedPrice, 0) - 6.40) < 0.001);
+
+r = await call(shopEnv, "POST", "/admin/menu",
+  { body: { items: [{ id: "d-espresso", stock: 2 }] }, key: STAFF_KEY });
+check("staff cannot change stock (403, admin only)",
+  r.status === 403 && r.data.error === "insufficient_role" && r.data.required === "admin");
+r = await call(shopEnv, "POST", "/admin/menu",
+  { body: { items: [{ id: "d-espresso", stock: 2 }] }, key: OWNER_KEY });
+check("owner cannot change stock (403 read-only)", r.status === 403);
+r = await call(shopEnv, "POST", "/admin/menu",
+  { body: { items: [{ id: "d-espresso", stock: 2 }] }, key: ADMIN_KEY });
+check("admin sets tracked stock", r.status === 200 &&
+  r.data.overrides.some((o) => o.id === "d-espresso" && o.stock === 2 && o.lowStock === true));
+r = await call(shopEnv, "POST", "/orders", { body: guestOrder("otest000000007003",
+  [{ id: "d-espresso", qty: 3, price: 2.20, options: {} }], 6.60) });
+check("ordering more than stock is refused",
+  r.status === 409 && r.data.error === "insufficient_stock");
+r = await call(shopEnv, "POST", "/orders", { body: guestOrder("otest000000007004",
+  [{ id: "d-espresso", qty: 2, price: 2.20, options: {} }], 4.40) });
+check("ordering the last stock succeeds", r.status === 201);
+r = await call(shopEnv, "GET", "/menu");
+check("stock zero makes the item unavailable to guests",
+  r.data.overrides.some((o) => o.id === "d-espresso" && o.stock === 0 && o.available === false));
+r = await call(shopEnv, "POST", "/orders", { body: guestOrder("otest000000007005",
+  [{ id: "d-espresso", qty: 1, price: 2.20, options: {} }], 2.20) });
+check("sold-out-by-stock item is refused", r.status === 409);
+r = await call(shopEnv, "POST", "/orders/status",
+  { body: { id: "otest000000007004", status: "cancelled" }, key: ADMIN_KEY });
+check("admin cancels the stock-holding order", r.status === 200);
+r = await call(shopEnv, "GET", "/admin/catalog", { key: OWNER_KEY });
+check("cancelling returns tracked stock (owner reads exact counts)",
+  r.status === 200 && r.data.role === "owner" &&
+  r.data.overrides.some((o) => o.id === "d-espresso" && o.stock === 2));
+r = await call(shopEnv, "POST", "/orders/status",
+  { body: { id: "otest000000007004", status: "new" }, key: ADMIN_KEY });
+check("reopening reserves the stock again", r.status === 200);
+r = await call(shopEnv, "GET", "/admin/catalog", { key: ADMIN_KEY });
+check("reopened order holds stock again",
+  r.data.overrides.some((o) => o.id === "d-espresso" && o.stock === 0));
+r = await call(shopEnv, "POST", "/orders/delete",
+  { body: { id: "otest000000007004" }, key: ADMIN_KEY });
+check("admin deletes the active order", r.status === 200);
+r = await call(shopEnv, "GET", "/admin/catalog", { key: ADMIN_KEY });
+check("deleting an active order returns its stock",
+  r.data.overrides.some((o) => o.id === "d-espresso" && o.stock === 2));
+
+r = await call(shopEnv, "POST", "/admin/menu", { body: { items: [
+  { id: "d-arabic", stock: 1 }, { id: "x-baklava", stock: 5 },
+  { id: "d-espresso", stock: 25 },
+] }, key: ADMIN_KEY });
+check("admin sets component stock", r.status === 200);
+r = await call(shopEnv, "GET", "/menu");
+check("bundle availability follows component stock; healthy counts stay private",
+  r.data.bundles[0].maxQty === 1 && r.data.bundles[0].available === true &&
+  r.data.overrides.some((o) => o.id === "d-espresso" && o.stock === null && o.stockTracked === true));
+r = await call(shopEnv, "GET", "/admin/catalog", { key: STAFF_KEY });
+check("dashboard catalog carries exact stock for every role that can read",
+  r.data.overrides.some((o) => o.id === "d-espresso" && o.stock === 25));
+r = await call(shopEnv, "POST", "/orders", { body: guestOrder("otest000000007006",
+  [{ id: "bundle:" + bundleId, qty: 2, price: 6.40, options: {} }], 12.80) });
+check("bundle quantity beyond component stock is refused",
+  r.status === 409 && r.data.error === "insufficient_stock");
+r = await call(shopEnv, "POST", "/orders", { body: guestOrder("otest000000007007",
+  [{ id: "bundle:" + bundleId, qty: 1, price: 6.40, options: {} }], 6.40) });
+check("last bundle sells", r.status === 201);
+r = await call(shopEnv, "GET", "/menu");
+check("bundle sells out when a component runs out",
+  r.data.bundles[0].available === false && r.data.bundles[0].maxQty === 0);
+r = await call(shopEnv, "POST", "/orders/status",
+  { body: { id: "otest000000007007", status: "cancelled" }, key: ADMIN_KEY });
+check("cancelling a bundle order succeeds", r.status === 200);
+r = await call(shopEnv, "GET", "/admin/catalog", { key: ADMIN_KEY });
+check("cancelling a bundle returns every component",
+  r.data.overrides.some((o) => o.id === "d-arabic" && o.stock === 1) &&
+  r.data.overrides.some((o) => o.id === "x-baklava" && o.stock === 5) &&
+  r.data.bundles[0].available === true);
+
+r = await call(shopEnv, "POST", "/admin/bundles",
+  { body: { ...bundleBody, id: bundleId, active: false }, key: ADMIN_KEY });
+check("admin can switch a bundle off", r.status === 200 && r.data.bundle.active === false);
+r = await call(shopEnv, "GET", "/menu");
+check("inactive bundle leaves the public menu", r.data.bundles.length === 0);
+r = await call(shopEnv, "POST", "/orders", { body: guestOrder("otest000000007008",
+  [{ id: "bundle:" + bundleId, qty: 1, price: 6.40, options: {} }], 6.40) });
+check("inactive bundle cannot be ordered", r.status === 409);
+r = await call(shopEnv, "POST", "/admin/bundles/delete",
+  { body: { id: bundleId }, key: STAFF_KEY });
+check("staff cannot delete bundles (403)", r.status === 403);
+r = await call(shopEnv, "POST", "/admin/bundles/delete",
+  { body: { id: bundleId }, key: ADMIN_KEY });
+check("admin deletes a bundle", r.status === 200 && r.data.bundles.length === 0);
+
+r = await call(shopEnv, "GET", "/admin/activity?limit=50", { key: STAFF_KEY });
+check("latest activity is readable on the dashboard",
+  r.status === 200 && r.data.role === "staff" && Array.isArray(r.data.activity) &&
+  r.data.activity.some((a) => a.type === "bundle_created") &&
+  r.data.activity.some((a) => a.type === "stock_updated") &&
+  r.data.activity.some((a) => a.type === "order_created") &&
+  r.data.activity.some((a) => a.type === "order_status"));
+check("activity carries no guest personal data",
+  !JSON.stringify(r.data).includes("g@example.com") &&
+  !JSON.stringify(r.data).includes("+421900000000"));
+r = await call(shopEnv, "GET", "/admin/activity");
+check("activity without a key is refused", r.status === 401);
+r = await call(shopEnv, "GET", "/admin/backup", { key: OWNER_KEY });
+check("backup carries exact stock, bundles and activity",
+  r.status === 200 && Array.isArray(r.data.bundles) && Array.isArray(r.data.activity) &&
+  r.data.menuOverrides.some((o) => o.id === "d-espresso" && o.stock === 25));
 
 console.log("reports + backup + system");
 r = await call(env, "GET", "/admin/reports?from=0&to=" + (Date.now() + 864e5), { key: STAFF_KEY });

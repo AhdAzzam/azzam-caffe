@@ -21,11 +21,18 @@
  *                             — never shipped in the page.
  *   GET    /table/verify      Check a table link's signed token before
  *                             the site enters table mode.
- *   GET    /menu              Public menu overrides (price / availability)
- *                             published from the staff Menu dashboard.
+ *   GET    /menu              Public menu overrides (price / availability /
+ *                             low stock) and active discounted bundles.
  *   POST   /admin/menu        Publish menu overrides. Admin: price +
- *                             availability. Staff: availability only.
- *                             Owner is read-only and refused.
+ *                             availability + stock. Staff: availability
+ *                             only. Owner is read-only and refused.
+ *   GET    /admin/catalog     Exact stock + every bundle, including
+ *                             inactive ones (staff/admin/owner read).
+ *   POST   /admin/bundles     Create/update a discounted bundle (admin).
+ *   POST   /admin/bundles/delete
+ *                             Delete a bundle (admin).
+ *   GET    /admin/activity    Latest operational activity for the
+ *                             dashboard (staff/admin/owner, no guest PII).
  *   GET    /admin/reports     Sales aggregate for a period (admin/owner):
  *                             daily revenue, totals, top products,
  *                             by source and payment. No guest names.
@@ -61,20 +68,26 @@
  *   ALLOWED_ORIGINS  Comma-separated site origins allowed to call this API,
  *                    e.g. "https://ahdazzam.github.io".
  *
- * Menu prices: MENU below is the standard catalogue. Day-to-day price
- * and availability changes are published from the staff Menu dashboard
- * into the menu_overrides table and override MENU here and on the site
- * (GET /menu) — no redeploy needed. Adding a brand-new product still
- * means editing PRODUCTS in ../../index.html and MENU below together.
- * The nightly cron also snapshots orders + menu into the backups table
- * (last 14 kept) next to the retention tidy-up.
+ * Menu prices: MENU below is the standard catalogue. Day-to-day price,
+ * availability and stock changes are published from the staff Menu
+ * dashboard into menu_overrides and override MENU here and on the site
+ * (GET /menu) — no redeploy needed. Discounted bundles are created by
+ * the admin in the same dashboard and stored in the bundles table; the
+ * server recomputes every bundle price from its components and discount
+ * on each order, reserves tracked stock, and refuses overselling.
+ * Adding a brand-new product still means editing PRODUCTS in
+ * ../../index.html and MENU below together. The nightly cron also
+ * snapshots orders + catalogue into the backups table (last 14 kept)
+ * next to the retention tidy-up.
  */
 
 const MAX_BODY_BYTES = 32 * 1024;
 const MAX_ITEMS = 50;
 const MAX_TOTAL_QTY = 200;
 const TABLES = 20;
-const VERSION = "2027-01-02-security-audit";
+const VERSION = "2027-01-02-bundles-stock-activity";
+const LOW_STOCK = 5;
+const PUBLIC_STOCK_CAP = 10;
 /* The coming-soon item can be switched on/off from the dashboard but has
    no price until it launches and joins MENU. */
 const SOON_IDS = ["soon-coldbrew"];
@@ -535,16 +548,41 @@ function cleanString(value, max, field) {
   return v;
 }
 
-/* Menu overrides published from the staff dashboard. Tables are created
-   lazily so deploying this Worker is enough — no separate schema step
-   to forget (schema.sql carries them too for fresh installs). */
+/* Catalogue tables published from the staff dashboard. Tables are
+   created lazily so deploying this Worker is enough — no separate
+   schema step to forget (schema.sql carries them too for fresh
+   installs). Existing menu_overrides rows gain a nullable stock column:
+   NULL means stock is not tracked for that item yet, so switching this
+   feature on never invents a quantity or suddenly sells anything out. */
 let tablesReady = false;
 async function ensureTables(db) {
   if (tablesReady) return;
   await db.prepare(
     "CREATE TABLE IF NOT EXISTS menu_overrides (" +
     "product_id TEXT PRIMARY KEY, price REAL, available INTEGER NOT NULL DEFAULT 1, " +
-    "updated_at TEXT NOT NULL DEFAULT (datetime('now')), updated_by TEXT NOT NULL DEFAULT '')"
+    "stock INTEGER, updated_at TEXT NOT NULL DEFAULT (datetime('now')), " +
+    "updated_by TEXT NOT NULL DEFAULT '')"
+  ).run();
+  const columns = await db.prepare("PRAGMA table_info(menu_overrides)").all();
+  const names = (columns.results || []).map((c) => c.name);
+  if (names.length && !names.includes("stock")) {
+    await db.prepare("ALTER TABLE menu_overrides ADD COLUMN stock INTEGER").run();
+  }
+  await db.prepare(
+    "CREATE TABLE IF NOT EXISTS bundles (" +
+    "id TEXT PRIMARY KEY, name_en TEXT NOT NULL, name_sk TEXT NOT NULL, " +
+    "description_en TEXT NOT NULL DEFAULT '', description_sk TEXT NOT NULL DEFAULT '', " +
+    "discount_percent REAL NOT NULL, active INTEGER NOT NULL DEFAULT 1, " +
+    "items_json TEXT NOT NULL, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, " +
+    "updated_by TEXT NOT NULL DEFAULT '')"
+  ).run();
+  await db.prepare(
+    "CREATE TABLE IF NOT EXISTS activity_log (" +
+    "id INTEGER PRIMARY KEY AUTOINCREMENT, ts INTEGER NOT NULL, type TEXT NOT NULL, " +
+    "role TEXT NOT NULL DEFAULT '', data_json TEXT NOT NULL DEFAULT '{}')"
+  ).run();
+  await db.prepare(
+    "CREATE INDEX IF NOT EXISTS idx_activity_ts ON activity_log (ts DESC, id DESC)"
   ).run();
   await db.prepare(
     "CREATE TABLE IF NOT EXISTS backups (" +
@@ -553,37 +591,210 @@ async function ensureTables(db) {
   ).run();
   tablesReady = true;
 }
+
+/* Latest-activity feed for the dashboard. Operational facts only —
+   order numbers, sources, totals, catalogue changes — never guest
+   names, emails, phones or notes. Logging must never break the action
+   it describes, so failures here are swallowed after the real write. */
+async function logActivity(env, type, role, data) {
+  try {
+    const db = requireDb(env);
+    await ensureTables(db);
+    await db.prepare(
+      "INSERT INTO activity_log (ts, type, role, data_json) VALUES (?, ?, ?, ?)"
+    ).bind(Date.now(), type, role || "", JSON.stringify(data || {})).run();
+  } catch (err) {
+    console.error("azzam activity log failed", err);
+  }
+}
+async function getActivity(env, limit) {
+  const db = requireDb(env);
+  await ensureTables(db);
+  const { results } = await db.prepare(
+    "SELECT id, ts, type, role, data_json FROM activity_log ORDER BY ts DESC, id DESC LIMIT ?"
+  ).bind(limit || 30).all();
+  return (results || []).map((row) => {
+    let data = {};
+    try { data = JSON.parse(row.data_json || "{}"); } catch { data = {}; }
+    return { id: row.id, ts: row.ts, type: row.type, role: row.role, data };
+  });
+}
+async function listActivity(request, env, origin) {
+  const role = await requireRole(request, env, READ_ROLES, "staff");
+  const url = new URL(request.url);
+  let limit = Number(url.searchParams.get("limit") || 30);
+  if (!Number.isInteger(limit) || limit < 1) limit = 30;
+  limit = Math.min(limit, 100);
+  return json({ ok: true, role, activity: await getActivity(env, limit) }, 200, origin);
+}
 async function getMenuOverrides(env) {
   const db = requireDb(env);
   await ensureTables(db);
   const { results } = await db.prepare(
-    "SELECT product_id, price, available, updated_at FROM menu_overrides"
+    "SELECT product_id, price, available, stock, updated_at FROM menu_overrides"
   ).all();
   const map = {};
   for (const row of results || []) {
     map[row.product_id] = {
       price: row.price == null ? null : row.price,
       available: row.available !== 0,
+      stock: row.stock == null ? null : Number(row.stock),
       updatedAt: row.updated_at,
     };
   }
   return map;
 }
-function publicOverrides(map) {
-  return Object.keys(map).map((id) => ({
-    id,
-    price: map[id].price,
-    available: map[id].available,
-    updatedAt: map[id].updatedAt,
-  }));
+function effectiveAvailable(override) {
+  return !(override && (override.available === false || override.stock === 0));
+}
+function publicOverrides(map, exactStock) {
+  return Object.keys(map).map((id) => {
+    const o = map[id];
+    const tracked = o.stock != null;
+    return {
+      id,
+      price: o.price,
+      /* `available` is what a guest can actually order right now:
+         switched off by staff, or tracked stock has reached zero. */
+      available: effectiveAvailable(o),
+      manualAvailable: o.available !== false,
+      /* Exact warehouse counts are dashboard data. Guests only need a
+         low-stock count they can act on, capped so a healthy stock
+         level is not published to the whole internet. */
+      stock: tracked && (exactStock || o.stock <= PUBLIC_STOCK_CAP) ? o.stock : null,
+      stockTracked: tracked,
+      lowStock: tracked && o.stock > 0 && o.stock <= LOW_STOCK,
+      updatedAt: o.updatedAt,
+    };
+  });
+}
+
+function rowToBundle(row) {
+  let items = [];
+  try { items = JSON.parse(row.items_json || "[]"); } catch { items = []; }
+  return {
+    id: row.id,
+    name: { en: row.name_en, sk: row.name_sk },
+    description: { en: row.description_en || "", sk: row.description_sk || "" },
+    discountPercent: Number(row.discount_percent),
+    active: row.active !== 0,
+    items: Array.isArray(items) ? items : [],
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+    updatedBy: row.updated_by || "",
+  };
+}
+async function getBundles(env, includeInactive) {
+  const db = requireDb(env);
+  await ensureTables(db);
+  const sql = "SELECT * FROM bundles" + (includeInactive ? "" : " WHERE active != 0") +
+    " ORDER BY created_at ASC, id ASC";
+  const { results } = await db.prepare(sql).all();
+  return (results || []).map(rowToBundle);
+}
+function bundlePricing(bundle, overrides) {
+  const components = [];
+  let regularPrice = 0;
+  let available = !!bundle.active;
+  let maxQty = null;
+  for (const item of bundle.items || []) {
+    const product = MENU[item.id];
+    if (!product) { available = false; continue; }
+    const override = (overrides || {})[item.id];
+    const unitPrice = override && override.price != null ? override.price : product.price;
+    const componentRegular = round2(unitPrice * item.qty);
+    regularPrice = round2(regularPrice + componentRegular);
+    if (!effectiveAvailable(override)) available = false;
+    if (override && override.stock != null) {
+      const possible = Math.floor(override.stock / item.qty);
+      maxQty = maxQty == null ? possible : Math.min(maxQty, possible);
+    }
+    components.push({
+      id: item.id,
+      name: product.name,
+      qty: item.qty,
+      unitPrice: round2(unitPrice),
+      regularPrice: componentRegular,
+      stock: override && override.stock != null ? override.stock : null,
+      stockTracked: !!(override && override.stock != null),
+      available: effectiveAvailable(override),
+    });
+  }
+  if (!components.length || regularPrice <= 0) available = false;
+  if (maxQty === 0) available = false;
+  const price = round2(regularPrice * (1 - bundle.discountPercent / 100));
+  return {
+    components,
+    regularPrice,
+    price,
+    savings: round2(regularPrice - price),
+    available,
+    maxQty,
+  };
+}
+function publicBundle(bundle, overrides, exactStock) {
+  const priced = bundlePricing(bundle, overrides);
+  return {
+    id: bundle.id,
+    sellableId: "bundle:" + bundle.id,
+    name: bundle.name,
+    description: bundle.description,
+    discountPercent: bundle.discountPercent,
+    active: bundle.active,
+    available: priced.available,
+    regularPrice: priced.regularPrice,
+    price: priced.price,
+    savings: priced.savings,
+    maxQty: priced.maxQty == null || exactStock || priced.maxQty <= PUBLIC_STOCK_CAP
+      ? priced.maxQty : null,
+    stockTracked: priced.maxQty != null,
+    lowStock: priced.maxQty != null && priced.maxQty > 0 && priced.maxQty <= LOW_STOCK,
+    items: priced.components.map((c) => ({
+      id: c.id,
+      name: c.name,
+      qty: c.qty,
+      unitPrice: c.unitPrice,
+      regularPrice: c.regularPrice,
+      stock: c.stockTracked && (exactStock || c.stock <= PUBLIC_STOCK_CAP) ? c.stock : null,
+      stockTracked: c.stockTracked,
+      available: c.available,
+    })),
+    createdAt: bundle.createdAt,
+    updatedAt: bundle.updatedAt,
+  };
+}
+async function getCatalogState(env) {
+  const overrides = await getMenuOverrides(env);
+  const bundles = await getBundles(env, true);
+  const bundlesById = {};
+  for (const bundle of bundles) bundlesById[bundle.id] = bundle;
+  return { overrides, bundles, bundlesById };
 }
 async function publicMenu(env, origin) {
-  return json({ ok: true, overrides: publicOverrides(await getMenuOverrides(env)) }, 200, origin);
+  const catalog = await getCatalogState(env);
+  return json({
+    ok: true,
+    overrides: publicOverrides(catalog.overrides, false),
+    bundles: catalog.bundles.filter((b) => b.active)
+      .map((b) => publicBundle(b, catalog.overrides, false)),
+  }, 200, origin);
 }
-/* Publish price/availability changes. Admin may change both; staff only
-   availability (a price in a staff payload is refused, never silently
-   applied); owner is read-only. A row back at the standard price and
-   available is deleted, so overrides only ever list real changes. */
+async function adminCatalog(request, env, origin) {
+  const role = await requireRole(request, env, READ_ROLES, "staff");
+  const catalog = await getCatalogState(env);
+  return json({
+    ok: true,
+    role,
+    overrides: publicOverrides(catalog.overrides, true),
+    bundles: catalog.bundles.map((b) => publicBundle(b, catalog.overrides, true)),
+  }, 200, origin);
+}
+/* Publish price/availability/stock changes. Admin may change all
+   three; staff only availability (a price or stock value in a staff
+   payload is refused, never silently applied); owner is read-only.
+   Stock is nullable: null = not tracked. A row back at the standard
+   price, available and untracked is deleted, so overrides only ever
+   list real changes. */
 async function updateMenu(request, env, origin) {
   const role = await requireRole(request, env, ACT_ROLES, "staff");
   const db = requireDb(env);
@@ -591,9 +802,10 @@ async function updateMenu(request, env, origin) {
   const body = await readJson(request);
   const items = body && body.items;
   if (!Array.isArray(items) || items.length < 1 || items.length > 100) {
-    throw new HttpError(400, "invalid_menu", "Body must be {\"items\":[{id, price?, available?}, …]}.");
+    throw new HttpError(400, "invalid_menu", "Body must be {\"items\":[{id, price?, available?, stock?}, …]}.");
   }
   const current = await getMenuOverrides(env);
+  const changes = [];
   for (const raw of items) {
     if (!raw || typeof raw !== "object") throw new HttpError(400, "invalid_menu", "Each item must be an object.");
     const id = raw.id;
@@ -601,9 +813,10 @@ async function updateMenu(request, env, origin) {
     if (!product && !SOON_IDS.includes(id)) {
       throw new HttpError(400, "unknown_item", "Unknown item: " + String(id || ""));
     }
-    const existing = current[id] || { price: null, available: true };
+    const existing = current[id] || { price: null, available: true, stock: null };
     let price = existing.price;
     let available = existing.available;
+    let stock = existing.stock == null ? null : existing.stock;
     if (raw.price !== undefined) {
       if (role !== "admin") {
         throw new HttpError(403, "insufficient_role", "Price changes need the admin key.", "admin");
@@ -621,25 +834,278 @@ async function updateMenu(request, env, origin) {
       }
       available = raw.available;
     }
-    if (price == null && available) {
+    if (raw.stock !== undefined) {
+      if (role !== "admin") {
+        throw new HttpError(403, "insufficient_role", "Stock changes need the admin key.", "admin");
+      }
+      if (!product) throw new HttpError(400, "invalid_menu", id + " has no stock until it launches.");
+      if (raw.stock !== null &&
+          (!Number.isInteger(raw.stock) || raw.stock < 0 || raw.stock > 100000)) {
+        throw new HttpError(400, "invalid_menu",
+          "Stock for " + id + " must be a whole number from 0 to 100000, or null when untracked.");
+      }
+      stock = raw.stock;
+    }
+    const change = { id, name: product ? product.name : { en: id, sk: id } };
+    if (price !== existing.price) change.price = price == null ? product.price : price;
+    if (available !== existing.available) change.available = available;
+    if (stock !== (existing.stock == null ? null : existing.stock)) change.stock = stock;
+    if (Object.keys(change).length > 2) changes.push(change);
+    if (price == null && available && stock == null) {
       await db.prepare("DELETE FROM menu_overrides WHERE product_id = ?").bind(id).run();
       delete current[id];
     } else {
       await db.prepare(
-        "INSERT INTO menu_overrides (product_id, price, available, updated_at, updated_by) " +
-        "VALUES (?, ?, ?, datetime('now'), ?) " +
+        "INSERT INTO menu_overrides (product_id, price, available, stock, updated_at, updated_by) " +
+        "VALUES (?, ?, ?, ?, datetime('now'), ?) " +
         "ON CONFLICT(product_id) DO UPDATE SET price = excluded.price, " +
-        "available = excluded.available, updated_at = excluded.updated_at, updated_by = excluded.updated_by"
-      ).bind(id, price, available ? 1 : 0, role).run();
-      current[id] = { price, available, updatedAt: new Date().toISOString() };
+        "available = excluded.available, stock = excluded.stock, " +
+        "updated_at = excluded.updated_at, updated_by = excluded.updated_by"
+      ).bind(id, price, available ? 1 : 0, stock, role).run();
+      current[id] = { price, available, stock, updatedAt: new Date().toISOString() };
     }
   }
-  return json({ ok: true, role, overrides: publicOverrides(current) }, 200, origin);
+  if (changes.length) {
+    const stockOnly = changes.every((c) =>
+      c.stock !== undefined && c.price === undefined && c.available === undefined);
+    await logActivity(env, stockOnly ? "stock_updated" : "menu_updated", role, { changes });
+  }
+  const bundles = await getBundles(env, true);
+  return json({
+    ok: true,
+    role,
+    overrides: publicOverrides(current, true),
+    bundles: bundles.map((b) => publicBundle(b, current, true)),
+  }, 200, origin);
 }
 
-function validateItem(raw, lang, overrides) {
+/* Discounted bundles, created by the admin in the Menu dashboard.
+   Components are ordinary catalogue products in standard serve (bags:
+   whole bean, Arabic cardamom: cezve-fine — the same defaults the shop
+   uses); customisations stay on individual items. The stored discount
+   is a percentage; every price a guest sees or pays is recomputed
+   here from current component prices, never trusted from the page. */
+function cleanBundleText(value, max, field) {
+  const text = cleanString(value, max, field);
+  return text;
+}
+function validateBundleInput(body) {
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    throw new HttpError(400, "invalid_bundle", "Bundle must be a JSON object.");
+  }
+  let id = cleanString(body.id, 64, "id");
+  if (id && !/^[a-z0-9][a-z0-9-]{2,63}$/.test(id)) {
+    throw new HttpError(400, "invalid_bundle", "Bundle id has an unexpected format.");
+  }
+  const nameEn = cleanBundleText(body.name && body.name.en, 80, "name.en");
+  const nameSk = cleanBundleText(body.name && body.name.sk, 80, "name.sk");
+  if (nameEn.length < 2 || nameSk.length < 2) {
+    throw new HttpError(400, "invalid_bundle", "Bundle name is required in English and Slovak.");
+  }
+  const descriptionEn = cleanBundleText(
+    body.description && body.description.en, 240, "description.en");
+  const descriptionSk = cleanBundleText(
+    body.description && body.description.sk, 240, "description.sk");
+  const discount = body.discountPercent;
+  if (typeof discount !== "number" || !isFinite(discount) || discount < 1 || discount > 90) {
+    throw new HttpError(400, "invalid_bundle", "Discount must be between 1% and 90%.");
+  }
+  const discountPercent = Math.round(discount * 10) / 10;
+  const active = body.active === undefined ? true : body.active;
+  if (typeof active !== "boolean") {
+    throw new HttpError(400, "invalid_bundle", "active must be true or false.");
+  }
+  if (!Array.isArray(body.items) || body.items.length < 2 || body.items.length > 12) {
+    throw new HttpError(400, "invalid_bundle", "A bundle needs 2 to 12 different items.");
+  }
+  const seen = new Set();
+  let totalQty = 0;
+  const items = body.items.map((raw) => {
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+      throw new HttpError(400, "invalid_bundle", "Each bundle item must be an object.");
+    }
+    if (!MENU[raw.id]) {
+      throw new HttpError(400, "unknown_item", "Unknown item: " + String(raw.id || ""));
+    }
+    if (seen.has(raw.id)) {
+      throw new HttpError(400, "invalid_bundle", "Bundle item " + raw.id + " is listed twice.");
+    }
+    seen.add(raw.id);
+    if (!Number.isInteger(raw.qty) || raw.qty < 1 || raw.qty > 20) {
+      throw new HttpError(400, "invalid_bundle", "Bundle item quantity must be between 1 and 20.");
+    }
+    totalQty += raw.qty;
+    return { id: raw.id, qty: raw.qty };
+  });
+  if (totalQty < 2) {
+    throw new HttpError(400, "invalid_bundle", "A bundle needs at least two items in total.");
+  }
+  if (!id) {
+    const slug = nameEn.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 42) || "bundle";
+    id = slug + "-" + crypto.randomUUID().replace(/-/g, "").slice(0, 6);
+  }
+  return {
+    id,
+    name: { en: nameEn, sk: nameSk },
+    description: { en: descriptionEn, sk: descriptionSk },
+    discountPercent,
+    active,
+    items,
+  };
+}
+async function saveBundle(request, env, origin) {
+  const role = await requireRole(request, env, ["admin"], "admin");
+  const db = requireDb(env);
+  await ensureTables(db);
+  const bundle = validateBundleInput(await readJson(request));
+  const existing = (await getBundles(env, true)).find((b) => b.id === bundle.id);
+  const now = Date.now();
+  await db.prepare(
+    "INSERT INTO bundles (id, name_en, name_sk, description_en, description_sk, " +
+    "discount_percent, active, items_json, created_at, updated_at, updated_by) " +
+    "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) " +
+    "ON CONFLICT(id) DO UPDATE SET name_en = excluded.name_en, name_sk = excluded.name_sk, " +
+    "description_en = excluded.description_en, description_sk = excluded.description_sk, " +
+    "discount_percent = excluded.discount_percent, active = excluded.active, " +
+    "items_json = excluded.items_json, updated_at = excluded.updated_at, " +
+    "updated_by = excluded.updated_by"
+  ).bind(
+    bundle.id, bundle.name.en, bundle.name.sk,
+    bundle.description.en, bundle.description.sk,
+    bundle.discountPercent, bundle.active ? 1 : 0,
+    JSON.stringify(bundle.items), existing ? existing.createdAt : now, now, role
+  ).run();
+  await logActivity(env, existing ? "bundle_updated" : "bundle_created", role, {
+    bundleId: bundle.id,
+    name: bundle.name,
+    discountPercent: bundle.discountPercent,
+    active: bundle.active,
+    items: bundle.items,
+  });
+  const catalog = await getCatalogState(env);
+  const saved = catalog.bundlesById[bundle.id];
+  return json({
+    ok: true,
+    role,
+    bundle: publicBundle(saved, catalog.overrides, true),
+    bundles: catalog.bundles.map((b) => publicBundle(b, catalog.overrides, true)),
+  }, existing ? 200 : 201, origin);
+}
+async function deleteBundle(request, env, origin) {
+  const role = await requireRole(request, env, ["admin"], "admin");
+  const db = requireDb(env);
+  await ensureTables(db);
+  const body = await readJson(request);
+  const id = cleanString(body && body.id, 64, "id");
+  const existing = (await getBundles(env, true)).find((b) => b.id === id);
+  if (!existing) throw new HttpError(404, "bundle_not_found", "No such bundle.");
+  const result = await db.prepare("DELETE FROM bundles WHERE id = ?").bind(id).run();
+  if (!result || !result.meta || !result.meta.changes) {
+    throw new HttpError(404, "bundle_not_found", "No such bundle.");
+  }
+  await logActivity(env, "bundle_deleted", role, {
+    bundleId: id, name: existing.name, discountPercent: existing.discountPercent,
+  });
+  const catalog = await getCatalogState(env);
+  return json({
+    ok: true,
+    role,
+    deleted: 1,
+    bundles: catalog.bundles.map((b) => publicBundle(b, catalog.overrides, true)),
+  }, 200, origin);
+}
+
+function validateBundleItem(raw, lang, catalog) {
+  const bundleId = typeof raw.bundleId === "string" && raw.bundleId
+    ? raw.bundleId
+    : String(raw.id || "").replace(/^bundle:/, "");
+  const bundle = catalog && catalog.bundlesById ? catalog.bundlesById[bundleId] : null;
+  if (!bundle) {
+    throw new HttpError(400, "unknown_item", "Unknown bundle: " + String(raw.id || bundleId || ""));
+  }
+  const qty = raw.qty;
+  if (!Number.isInteger(qty) || qty < 1 || qty > 99) {
+    throw new HttpError(400, "invalid_order", "Item quantity must be between 1 and 99.");
+  }
+  const options = raw.options == null ? {} : raw.options;
+  if (typeof options !== "object" || Array.isArray(options) || Object.keys(options).length) {
+    throw new HttpError(400, "invalid_option", "Bundles are served as composed; options belong on individual items.");
+  }
+  if (raw.grind && raw.grind !== "std") {
+    throw new HttpError(400, "invalid_option", "Bundles use the standard grind for each bag.");
+  }
+  const priced = bundlePricing(bundle, catalog.overrides);
+  const bundleName = bundle.name[lang] || bundle.name.en;
+  if (!bundle.active || !priced.available) {
+    const stockBlocked = priced.maxQty != null && priced.maxQty < qty;
+    throw new HttpError(409, stockBlocked ? "insufficient_stock" : "item_unavailable",
+      stockBlocked
+        ? "Only " + priced.maxQty + " × " + bundleName + " left in stock."
+        : bundleName + " is sold out right now.");
+  }
+  if (priced.maxQty != null && qty > priced.maxQty) {
+    throw new HttpError(409, "insufficient_stock",
+      "Only " + priced.maxQty + " × " + bundleName + " left in stock.");
+  }
+  if (raw.price != null &&
+      (typeof raw.price !== "number" || !isFinite(raw.price) ||
+       Math.abs(raw.price - priced.price) > 0.02)) {
+    throw new HttpError(400, "price_mismatch",
+      "Price for bundle " + bundle.id + " does not match the menu. The site and server catalogues may be out of sync.");
+  }
+  /* Allocate the discounted bundle price across components in
+     proportion to their regular prices, adjusting the last component
+     by the rounding remainder. Invoices can then show each component
+     at its correct VAT rate while the lines still sum to the bundle
+     price the guest paid, to the cent. */
+  let allocatedSoFar = 0;
+  const components = priced.components.map((component, index) => {
+    const product = MENU[component.id];
+    const allocatedPrice = index === priced.components.length - 1
+      ? round2(priced.price - allocatedSoFar)
+      : round2(priced.price * component.regularPrice / priced.regularPrice);
+    allocatedSoFar = round2(allocatedSoFar + allocatedPrice);
+    return {
+      id: component.id,
+      name: component.name[lang] || component.name.en,
+      nameEn: component.name.en,
+      nameSk: component.name.sk,
+      qty: component.qty,
+      totalQty: component.qty * qty,
+      grind: product.kind === "bag" ? (component.id === "arabic" ? "cezve" : "whole") : "std",
+      options: {},
+      regularPrice: component.regularPrice,
+      allocatedPrice,
+      stockReserved: component.stockTracked ? component.qty : 0,
+    };
+  });
+  return {
+    id: "bundle:" + bundle.id,
+    type: "bundle",
+    bundleId: bundle.id,
+    name: bundleName,
+    nameEn: bundle.name.en,
+    nameSk: bundle.name.sk,
+    variant: components.map((c) => c.qty + " × " + c.name).join(" + ") +
+      " · −" + bundle.discountPercent + "%",
+    grind: "std",
+    options: {},
+    qty,
+    price: priced.price,
+    regularPrice: priced.regularPrice,
+    discountPercent: bundle.discountPercent,
+    components,
+  };
+}
+
+function validateItem(raw, lang, catalog) {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
     throw new HttpError(400, "invalid_order", "Each item must be an object.");
+  }
+  const overrides = catalog && catalog.overrides ? catalog.overrides : catalog;
+  if ((typeof raw.id === "string" && raw.id.startsWith("bundle:")) || raw.bundleId) {
+    return validateBundleItem(raw, lang, catalog);
   }
   const product = MENU[raw.id];
   if (!product) throw new HttpError(400, "unknown_item", "Unknown item: " + String(raw.id || ""));
@@ -665,9 +1131,15 @@ function validateItem(raw, lang, overrides) {
     if (!GRINDS.includes(grind)) throw new HttpError(400, "invalid_option", "Unknown grind: " + String(grind));
   }
   const override = (overrides || {})[raw.id];
+  const productName = product.name[lang] || product.name.en;
   if (override && override.available === false) {
-    throw new HttpError(409, "item_unavailable",
-      (product.name[lang] || product.name.en) + " is sold out right now.");
+    throw new HttpError(409, "item_unavailable", productName + " is sold out right now.");
+  }
+  if (override && override.stock != null && qty > override.stock) {
+    throw new HttpError(409, "insufficient_stock",
+      override.stock > 0
+        ? "Only " + override.stock + " × " + productName + " left in stock."
+        : productName + " is sold out right now.");
   }
   const basePrice = override && override.price != null ? override.price : product.price;
   const price = round2(basePrice + optionDelta(product, cleanOptions));
@@ -677,13 +1149,67 @@ function validateItem(raw, lang, overrides) {
   }
   return {
     id: raw.id,
-    name: product.name[lang] || product.name.en,
+    name: productName,
     variant: cleanString(raw.variant, 200, "variant"),
     grind,
     options: cleanOptions,
     qty,
     price,
+    stockReserved: override && override.stock != null ? qty : 0,
   };
+}
+
+/* Tracked stock an order holds: regular lines reserve their own
+   quantity, bundle lines reserve each component. Untracked items
+   reserve nothing, so turning tracking on later never rewrites what
+   an older order held. */
+function stockRequirements(items) {
+  const required = {};
+  for (const item of items || []) {
+    if (item.type === "bundle" && Array.isArray(item.components)) {
+      for (const component of item.components) {
+        const qty = (component.stockReserved || 0) * (item.qty || 0);
+        if (qty > 0) required[component.id] = (required[component.id] || 0) + qty;
+      }
+    } else if (item.stockReserved) {
+      required[item.id] = (required[item.id] || 0) + item.stockReserved;
+    }
+  }
+  return required;
+}
+async function releaseStock(db, required) {
+  for (const [id, qty] of Object.entries(required || {})) {
+    if (!qty) continue;
+    await db.prepare(
+      "UPDATE menu_overrides SET stock = stock + ? WHERE product_id = ? AND stock IS NOT NULL"
+    ).bind(qty, id).run();
+  }
+}
+/* Conditional decrement per product: the UPDATE only lands while
+   enough tracked stock remains, so two guests racing for the last
+   bag cannot both succeed. A failure midway rolls back the products
+   already decremented for this order. */
+async function reserveStock(db, required, lang) {
+  const done = {};
+  try {
+    for (const [id, qty] of Object.entries(required || {})) {
+      if (!qty) continue;
+      const result = await db.prepare(
+        "UPDATE menu_overrides SET stock = stock - ? " +
+        "WHERE product_id = ? AND stock IS NOT NULL AND stock >= ?"
+      ).bind(qty, id, qty).run();
+      if (!result || !result.meta || !result.meta.changes) {
+        const product = MENU[id];
+        const name = product ? (product.name[lang] || product.name.en) : id;
+        throw new HttpError(409, "insufficient_stock",
+          name + " does not have enough stock left for this order.");
+      }
+      done[id] = qty;
+    }
+  } catch (err) {
+    await releaseStock(db, done);
+    throw err;
+  }
 }
 
 /* Validate and normalise an order. The server is authoritative for the
@@ -692,7 +1218,7 @@ function validateItem(raw, lang, overrides) {
    the customer is standing at the counter or already seated, so contact
    details stay optional and payment may be card at the terminal. A guest
    order keeps every public check. */
-function validateOrder(input, staff, overrides) {
+function validateOrder(input, staff, catalog) {
   if (!input || typeof input !== "object" || Array.isArray(input)) {
     throw new HttpError(400, "invalid_order", "Order must be a JSON object.");
   }
@@ -751,9 +1277,26 @@ function validateOrder(input, staff, overrides) {
   if (!Array.isArray(input.items) || input.items.length < 1 || input.items.length > MAX_ITEMS) {
     throw new HttpError(400, "invalid_order", "Order must contain between 1 and " + MAX_ITEMS + " items.");
   }
-  const items = input.items.map((raw) => validateItem(raw, lang, overrides));
+  const items = input.items.map((raw) => validateItem(raw, lang, catalog));
   const totalQty = items.reduce((sum, it) => sum + it.qty, 0);
   if (totalQty > MAX_TOTAL_QTY) throw new HttpError(400, "invalid_order", "Order quantity is too large.");
+  /* The same product can appear on several lines (options, grind, or
+     inside a bundle): stock is checked against the combined hold,
+     not line by line. The conditional decrement at insert time is
+     the final guard against a race. */
+  const required = stockRequirements(items);
+  const overrides = catalog && catalog.overrides ? catalog.overrides : {};
+  for (const [id, qty] of Object.entries(required)) {
+    const override = overrides[id];
+    if (override && override.stock != null && qty > override.stock) {
+      const product = MENU[id];
+      const name = product ? (product.name[lang] || product.name.en) : id;
+      throw new HttpError(409, "insufficient_stock",
+        override.stock > 0
+          ? "Only " + override.stock + " × " + name + " left in stock."
+          : name + " is sold out right now.");
+    }
+  }
 
   const subtotal = round2(items.reduce((sum, it) => sum + it.price * it.qty, 0));
   const delivery = 0; /* pickup and table service are free */
@@ -828,21 +1371,58 @@ async function createOrder(request, env, origin) {
     throw new HttpError(401, "access_key_required",
       "Orders from the order point need a valid staff or admin key.");
   }
-  const order = validateOrder(input, !!role, await getMenuOverrides(env));
+  /* Idempotent retry first: an order id the server already holds
+     returns its receipt without revalidating against today's prices
+     and, crucially, without reserving its stock a second time. The
+     id is unguessable and the receipt carries no personal data. */
+  const claimedId = input && typeof input.id === "string" ? input.id.trim() : "";
+  if (/^[A-Za-z0-9_-]{16,80}$/.test(claimedId)) {
+    const existing = await getOrder(db, claimedId);
+    if (existing) {
+      return json({
+        ok: true, duplicate: true,
+        order: { id: existing.id, no: existing.no, ts: existing.ts,
+                 status: existing.status, total: existing.total },
+      }, 200, origin);
+    }
+  }
+  const order = validateOrder(input, !!role, await getCatalogState(env));
   /* Staff taking a table order at the counter need no QR token — the key
-     is the proof. Guest table orders still need the signed token. */
+     is the proof. Guest table orders still need the signed token, and
+     it is checked before any stock is held. */
   if (order.table && !role) await requireTableToken(request, env, order.table, input.tableToken);
-  const result = await db.prepare(
-    "INSERT INTO orders (id, no, ts, status, lang, table_no, name, email, phone, note, pickup, pickup_mode, items_json, subtotal, delivery, total, delivery_method, pay_method) " +
-    "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO NOTHING"
-  ).bind(
-    order.id, order.no, order.ts, order.status, order.lang, order.table,
-    order.name, order.email, order.phone, order.note, order.pickup, order.pickupMode,
-    JSON.stringify(order.items), order.subtotal, order.delivery, order.total,
-    order.deliveryMethod, order.payMethod
-  ).run();
+  const required = stockRequirements(order.items);
+  await reserveStock(db, required, order.lang);
+  let result;
+  try {
+    result = await db.prepare(
+      "INSERT INTO orders (id, no, ts, status, lang, table_no, name, email, phone, note, pickup, pickup_mode, items_json, subtotal, delivery, total, delivery_method, pay_method) " +
+      "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO NOTHING"
+    ).bind(
+      order.id, order.no, order.ts, order.status, order.lang, order.table,
+      order.name, order.email, order.phone, order.note, order.pickup, order.pickupMode,
+      JSON.stringify(order.items), order.subtotal, order.delivery, order.total,
+      order.deliveryMethod, order.payMethod
+    ).run();
+  } catch (err) {
+    await releaseStock(db, required);
+    throw err;
+  }
   const stored = await getOrder(db, order.id);
   const inserted = !!(result && result.meta && result.meta.changes);
+  if (!inserted) {
+    /* Lost an idempotency race: the other copy holds the stock. */
+    await releaseStock(db, required);
+  } else {
+    await logActivity(env, "order_created", role || "guest", {
+      orderNo: order.no,
+      source: order.table ? "table" : order.pickupMode === "counter" ? "counter" : "pickup",
+      table: order.table,
+      total: order.total,
+      items: order.items.reduce((sum, it) => sum + it.qty, 0),
+      bundles: order.items.filter((it) => it.type === "bundle").length,
+    });
+  }
   /* Minimal receipt only — never echo name/email/phone/note back to an
      unauthenticated caller, including on the idempotent-retry path. */
   const receipt = stored || order;
@@ -889,12 +1469,37 @@ async function updateStatus(request, env, origin) {
     throw new HttpError(403, "insufficient_role",
       "This needs the admin key.", needed);
   }
-  const result = await db.prepare(
-    "UPDATE orders SET status = ?, updated_at = datetime('now') WHERE id = ? AND status = ?"
-  ).bind(status, id, current.status).run();
+  /* Stock follows the order's life: cancelling an active order gives
+     its tracked stock back; reopening a cancelled order holds it
+     again (and is refused if it has since sold out). Done orders keep
+     their stock consumed — the goods left the shelf. */
+  const required = stockRequirements(current.items);
+  const reopening = current.status === "cancelled" && status === "new";
+  if (reopening) await reserveStock(db, required, current.lang || "en");
+  let result;
+  try {
+    result = await db.prepare(
+      "UPDATE orders SET status = ?, updated_at = datetime('now') WHERE id = ? AND status = ?"
+    ).bind(status, id, current.status).run();
+  } catch (err) {
+    if (reopening) await releaseStock(db, required);
+    throw err;
+  }
   if (!result || !result.meta || !result.meta.changes) {
+    if (reopening) await releaseStock(db, required);
     throw new HttpError(409, "invalid_transition", "Order changed in the meantime; refresh the board.");
   }
+  if (status === "cancelled" && ACTIVE.includes(current.status)) {
+    await releaseStock(db, required);
+  }
+  await logActivity(env, "order_status", role, {
+    orderNo: current.no,
+    from: current.status,
+    to: status,
+    source: current.table ? "table" : current.pickupMode === "counter" ? "counter" : "pickup",
+    table: current.table,
+    total: current.total,
+  });
   return json({ ok: true, role, order: await getOrder(db, id) }, 200, origin);
 }
 
@@ -902,7 +1507,9 @@ async function clearFinished(request, env, origin) {
   const role = await requireRole(request, env, ["admin"], "admin");
   const db = requireDb(env);
   const result = await db.prepare("DELETE FROM orders WHERE status IN ('done', 'cancelled')").run();
-  return json({ ok: true, role, deleted: (result && result.meta && result.meta.changes) || 0 }, 200, origin);
+  const deleted = (result && result.meta && result.meta.changes) || 0;
+  if (deleted) await logActivity(env, "orders_cleared", role, { deleted });
+  return json({ ok: true, role, deleted }, 200, origin);
 }
 
 /* Admin only: remove one order outright (a test order, a duplicate).
@@ -913,10 +1520,22 @@ async function deleteOrder(request, env, origin) {
   const body = await readJson(request);
   const id = cleanString(body && body.id, 80, "id");
   if (!id) throw new HttpError(400, "invalid_order", "Body must be {\"id\": ...}.");
+  const current = await getOrder(db, id);
+  if (!current) throw new HttpError(404, "order_not_found", "No such order.");
   const result = await db.prepare("DELETE FROM orders WHERE id = ?").bind(id).run();
   if (!result || !result.meta || !result.meta.changes) {
     throw new HttpError(404, "order_not_found", "No such order.");
   }
+  /* Deleting an order that never left the shelf returns its tracked
+     stock. Done orders consumed theirs; cancelled orders already
+     gave theirs back when they were cancelled. */
+  if (ACTIVE.includes(current.status)) {
+    await releaseStock(db, stockRequirements(current.items));
+  }
+  await logActivity(env, "order_deleted", role, {
+    orderNo: current.no, status: current.status, total: current.total,
+    table: current.table,
+  });
   return json({ ok: true, role, deleted: 1 }, 200, origin);
 }
 
@@ -960,11 +1579,25 @@ async function salesReport(request, env, origin) {
     "SELECT ts, status, table_no, pickup_mode, pay_method, total, items_json " +
     "FROM orders WHERE ts >= ? AND ts < ? ORDER BY ts ASC LIMIT 20000"
   ).bind(from, to).all();
-  const dayKey = (ts) => new Date(ts).toISOString().slice(0, 10);
+  /* Sales days are café days in Bratislava, not UTC days: an order at
+     00:30 local belongs to the new local day in the weekly/monthly
+     chart, exactly as the dashboard's local ranges intend. */
+  const dayFormatter = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Europe/Bratislava",
+    year: "numeric", month: "2-digit", day: "2-digit",
+  });
+  const dayKey = (ts) => dayFormatter.format(new Date(ts));
   const dailyMap = {};
-  for (let t = from; t < to; t += 864e5) {
-    const k = dayKey(t);
-    if (!dailyMap[k]) dailyMap[k] = { date: k, revenue: 0, orders: 0 };
+  {
+    const first = dayKey(from).split("-").map(Number);
+    const last = dayKey(Math.max(from, to - 1)).split("-").map(Number);
+    let cursor = Date.UTC(first[0], first[1] - 1, first[2]);
+    const end = Date.UTC(last[0], last[1] - 1, last[2]);
+    while (cursor <= end) {
+      const k = new Date(cursor).toISOString().slice(0, 10);
+      dailyMap[k] = { date: k, revenue: 0, orders: 0 };
+      cursor += 864e5;
+    }
   }
   const totals = { revenue: 0, orders: 0, placed: 0, placedOrders: 0, cancelled: 0, cancelledValue: 0 };
   const topMap = {}, bySource = {}, byPay = {};
@@ -991,7 +1624,8 @@ async function salesReport(request, env, origin) {
       if (!topMap[key]) {
         topMap[key] = {
           id: it.id || null,
-          name: MENU[it.id] ? MENU[it.id].name : { en: it.name, sk: it.name },
+          name: MENU[it.id] ? MENU[it.id].name
+            : { en: it.nameEn || it.name, sk: it.nameSk || it.name },
           qty: 0, amount: 0,
         };
       }
@@ -1021,13 +1655,19 @@ async function backupPayload(env) {
     "SELECT * FROM orders ORDER BY ts DESC LIMIT 5000"
   ).all();
   const orders = (results || []).map(rowToOrder);
+  const catalog = await getCatalogState(env);
   return {
     type: "azzam-backup",
     version: VERSION,
     exportedAt: new Date().toISOString(),
     ordersCount: orders.length,
     orders,
-    menuOverrides: publicOverrides(await getMenuOverrides(env)),
+    /* Exact stock and every bundle (active or not) belong in the
+       backup: restoring prices without them would reopen the shop
+       with the wrong shelves. */
+    menuOverrides: publicOverrides(catalog.overrides, true),
+    bundles: catalog.bundles.map((b) => publicBundle(b, catalog.overrides, true)),
+    activity: await getActivity(env, 500),
   };
 }
 async function downloadBackup(request, env, origin) {
@@ -1053,6 +1693,7 @@ async function createSnapshot(env) {
 async function runBackup(request, env, origin) {
   const role = await requireRole(request, env, ["admin"], "admin");
   const orders = await createSnapshot(env);
+  await logActivity(env, "backup_created", role, { orders });
   return json({ ok: true, role, orders }, 201, origin);
 }
 async function systemInfo(request, env, origin) {
@@ -1060,7 +1701,10 @@ async function systemInfo(request, env, origin) {
   const db = requireDb(env);
   await ensureTables(db);
   const count = await db.prepare("SELECT COUNT(*) AS n, MAX(ts) AS last FROM orders").first();
-  const overrides = await getMenuOverrides(env);
+  const catalog = await getCatalogState(env);
+  const overrides = catalog.overrides;
+  const stockValues = Object.values(overrides)
+    .filter((o) => o.stock != null).map((o) => o.stock);
   const { results } = await db.prepare(
     "SELECT created_at, orders_count FROM backups ORDER BY created_at DESC LIMIT 14"
   ).all();
@@ -1069,6 +1713,11 @@ async function systemInfo(request, env, origin) {
     ordersTotal: count ? count.n : 0,
     lastOrderAt: count && count.last ? count.last : null,
     menuOverrides: Object.keys(overrides).length,
+    bundlesTotal: catalog.bundles.length,
+    bundlesActive: catalog.bundles.filter((b) => b.active).length,
+    stockTracked: stockValues.length,
+    stockLow: stockValues.filter((n) => n > 0 && n <= LOW_STOCK).length,
+    stockOut: stockValues.filter((n) => n === 0).length,
     keysConfigured: keysConfigured(env),
     backups: (results || []).map((b) => ({ createdAt: b.created_at, orders: b.orders_count })),
   }, 200, origin);
@@ -1108,6 +1757,10 @@ export default {
       if (path === "/health" && method === "GET") return await health(env, origin);
       if (path === "/menu" && method === "GET") return await publicMenu(env, origin);
       if (path === "/admin/menu" && method === "POST") return await updateMenu(request, env, origin);
+      if (path === "/admin/catalog" && method === "GET") return await adminCatalog(request, env, origin);
+      if (path === "/admin/bundles" && method === "POST") return await saveBundle(request, env, origin);
+      if (path === "/admin/bundles/delete" && method === "POST") return await deleteBundle(request, env, origin);
+      if (path === "/admin/activity" && method === "GET") return await listActivity(request, env, origin);
       if (path === "/admin/reports" && method === "GET") return await salesReport(request, env, origin);
       if (path === "/admin/backup" && method === "GET") return await downloadBackup(request, env, origin);
       if (path === "/admin/backup/run" && method === "POST") return await runBackup(request, env, origin);
@@ -1132,7 +1785,7 @@ export default {
            keeps PAYMENT.createPaymentEndpoint empty. */
         return json({ ok: false, error: "comgate_not_configured", message: "Card payment via Comgate is being activated." }, 501, origin);
       }
-      const known = ["/", "/health", "/menu", "/orders", "/orders/status", "/orders/finished", "/orders/delete", "/admin/menu", "/admin/reports", "/admin/backup", "/admin/backup/run", "/admin/system", "/admin/table-qr", "/table/verify", "/payments/comgate", "/payments/comgate/webhook"];
+      const known = ["/", "/health", "/menu", "/orders", "/orders/status", "/orders/finished", "/orders/delete", "/admin/menu", "/admin/catalog", "/admin/bundles", "/admin/bundles/delete", "/admin/activity", "/admin/reports", "/admin/backup", "/admin/backup/run", "/admin/system", "/admin/table-qr", "/table/verify", "/payments/comgate", "/payments/comgate/webhook"];
       if (known.includes(path)) throw new HttpError(405, "method_not_allowed", method + " is not allowed here.");
       throw new HttpError(404, "not_found", "No such endpoint.");
     } catch (err) {
@@ -1163,6 +1816,8 @@ export default {
       await env.DB.prepare("DELETE FROM orders WHERE status IN ('done', 'cancelled') AND ts < ?")
         .bind(finishedBefore).run();
       await env.DB.prepare("DELETE FROM orders WHERE ts < ?").bind(anythingBefore).run();
+      await ensureTables(env.DB);
+      await env.DB.prepare("DELETE FROM activity_log WHERE ts < ?").bind(anythingBefore).run();
     })());
   },
 };

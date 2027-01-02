@@ -534,6 +534,298 @@ footer a:hover{color:var(--paper);padding-left:6px}
   .kpi b{font-size:26px}
 }
 
+
+/* ---------- bundles + stock (shop) ---------- */
+.product.bundle-card{border-color:color-mix(in srgb,var(--brass) 55%,var(--line));
+  background:linear-gradient(180deg,color-mix(in srgb,var(--brown-soft) 55%,var(--card)),var(--card) 58%)}
+.bundle-collage{position:absolute;inset:0;background:var(--paper)}
+.bundle-collage img{position:absolute;width:62%;height:62%;object-fit:cover;border-radius:50%;
+  border:5px solid var(--card);box-shadow:0 18px 34px -22px rgba(59,35,20,.65)}
+.bundle-collage img:nth-child(1){left:4%;top:18%}
+.bundle-collage img:nth-child(2){right:4%;top:8%}
+.bundle-collage img:nth-child(3){left:20%;bottom:3%}
+.bundle-collage img:nth-child(4){right:14%;bottom:8%;width:48%;height:48%}
+.bundle-collage.count-2 img{width:68%;height:68%}
+.bundle-collage.count-2 img:nth-child(1){left:2%;top:16%}
+.bundle-collage.count-2 img:nth-child(2){right:2%;top:16%}
+.p-badge.discount{background:var(--wine);color:#f8ead9;letter-spacing:.12em}
+.bundle-contents{list-style:none;display:grid;gap:5px;margin:14px 0 2px;color:var(--muted);font-size:14.5px}
+.bundle-contents li{display:flex;gap:8px;align-items:baseline}
+.bundle-contents li::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--brass);flex:none;transform:translateY(-2px)}
+.bundle-contents b{color:var(--brown)}
+.stock-note{display:inline-flex;align-items:center;gap:7px;margin-top:12px;border-radius:999px;
+  padding:6px 12px;background:color-mix(in srgb,var(--wine) 10%,var(--card));
+  color:var(--wine);font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.stock-note::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.p-price .was{display:block;font-family:var(--sans);font-size:13px;font-weight:700;color:var(--faint);
+  text-decoration:line-through;letter-spacing:.04em;margin-bottom:3px}
+.p-price .save{color:var(--wine)}
+.shop-empty{grid-column:1/-1;text-align:center;padding:54px 24px;border:1px dashed var(--line);
+  border-radius:28px;color:var(--muted);background:var(--card)}
+.shop-empty h3{font-size:30px;margin-bottom:8px}
+.pm-photo .bundle-collage img{border-color:var(--ground)}
+.bundle-detail-list{list-style:none;display:grid;gap:9px;margin:8px 0 4px}
+.bundle-detail-list li{display:flex;align-items:center;gap:12px;background:var(--card);
+  border:1px solid var(--line);border-radius:16px;padding:9px 14px 9px 9px;color:var(--muted)}
+.bundle-detail-list img{width:46px;height:46px;border-radius:50%;object-fit:cover;flex:none}
+.bundle-detail-list b{color:var(--brown)}
+.bundle-detail-list span{margin-left:auto;font-weight:800;color:var(--brass);white-space:nowrap}
+
+/* ---------- latest activity (dashboard) ---------- */
+.activity-panel{background:var(--st-card);border:1px solid var(--st-line);border-radius:14px;
+  padding:16px 18px;margin:0 0 16px}
+.activity-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+.activity-head h3{font-size:16px;font-weight:800;letter-spacing:.04em;margin:0}
+.activity-head .activity-live{font-size:12px;font-weight:800;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--st-ready,#35b26f)}
+.activity-head .activity-live.off{color:var(--faint)}
+.activity-toggle{margin-left:auto;appearance:none;border:1px solid var(--st-line);
+  background:#241d17;color:#e8dcc4;border-radius:999px;padding:8px 14px;
+  font-size:12.5px;font-weight:800;min-height:38px}
+.activity-toggle:hover{border-color:var(--brass);color:var(--brass)}
+.activity-list{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:2px 26px}
+.activity-item{display:grid;grid-template-columns:34px 1fr auto;gap:11px;align-items:center;
+  padding:9px 0;border-bottom:1px solid var(--st-line);min-width:0}
+.activity-item:nth-last-child(-n+2){border-bottom:none}
+.activity-icon{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;
+  background:#2c241c;color:#eec27a;font-size:15px;font-weight:800;border:1px solid var(--st-line)}
+.activity-item.kind-order .activity-icon{color:#7fd6a8}
+.activity-item.kind-stock .activity-icon,.activity-item.kind-bundle .activity-icon{color:#f2c078}
+.activity-item.kind-danger .activity-icon{color:#ff9a76}
+.activity-text{color:var(--ink);font-size:14.5px;line-height:1.35;min-width:0}
+.activity-text small{display:block;color:var(--faint);font-size:12.5px;margin-top:2px}
+.activity-time{color:var(--faint);font-size:12.5px;font-weight:700;white-space:nowrap;text-align:right}
+.activity-empty{color:var(--muted);font-size:14.5px;padding:8px 0 4px}
+
+/* ---------- menu admin: stock + bundle builder ---------- */
+.stock-input{width:92px;appearance:none;border:1.5px solid var(--st-line,#e0d0b4);
+  border-radius:10px;padding:9px 10px;font-family:var(--sans);font-size:15px;
+  font-weight:700;color:var(--brown);background:#fff}
+.stock-input:focus{outline:none;border-color:var(--brass);box-shadow:0 0 0 3px rgba(201,164,92,.2)}
+.stock-input[disabled]{background:var(--ground);color:var(--muted)}
+.staff-shell .stock-input{background:#12100e;border-color:var(--st-line);color:#eec27a}
+.staff-shell .stock-input[disabled]{background:#1c1712;color:var(--faint)}
+.stock-state{display:block;margin-top:5px;font-size:11.5px;font-weight:800;
+  letter-spacing:.08em;text-transform:uppercase;color:var(--faint);white-space:nowrap}
+.stock-state.low{color:#f2c078}.stock-state.out{color:#ff9a76}.stock-state.ok{color:#7fd6a8}
+.bundle-admin-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.bundle-admin-head p{color:var(--muted);font-size:14.5px;max-width:64ch;margin-top:3px}
+.bundle-admin-list{display:grid;gap:12px;margin-top:16px}
+.bundle-admin-row{display:grid;grid-template-columns:74px 1fr auto;gap:16px;align-items:center;
+  border:1px solid var(--st-line);border-radius:14px;padding:14px;background:#171310}
+.bundle-admin-row .bundle-thumbs{position:relative;width:74px;height:74px}
+.bundle-admin-row .bundle-thumbs img{position:absolute;width:48px;height:48px;border-radius:50%;
+  object-fit:cover;border:3px solid #171310}
+.bundle-admin-row .bundle-thumbs img:nth-child(1){left:0;top:12px}
+.bundle-admin-row .bundle-thumbs img:nth-child(2){right:0;top:0}
+.bundle-admin-row .bundle-thumbs img:nth-child(3){left:14px;bottom:0}
+.bundle-admin-row h4{font-size:17px;color:var(--ink);margin:0 0 3px}
+.bundle-admin-row p{color:var(--muted);font-size:13.5px;margin:0}
+.bundle-admin-meta{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
+.bundle-chip{border:1px solid var(--st-line);border-radius:999px;padding:4px 10px;
+  font-size:12px;font-weight:800;color:#e8dcc4;background:#241d17}
+.bundle-chip.discount{background:var(--wine);border-color:var(--wine);color:#fff}
+.bundle-chip.off{color:var(--faint)}
+.bundle-chip.low{color:#f2c078}.bundle-chip.out{color:#ff9a76}
+.bundle-admin-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.bundle-admin-actions .admin-btn{min-height:42px;padding:9px 14px}
+.bundle-admin-actions .danger:hover{border-color:var(--st-new);color:#ff9a76}
+.bundle-admin-actions .danger.armed{background:var(--st-new);border-color:var(--st-new);color:#fff}
+.bundle-form{margin-top:18px;border:1px solid #4a3a28;border-radius:14px;padding:18px;background:#171310}
+.bundle-form h4{font-size:18px;color:var(--ink);margin-bottom:14px}
+.bundle-fields{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.bundle-field label{display:block;font-size:11.5px;font-weight:800;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--faint);margin-bottom:7px}
+.bundle-field input,.bundle-field textarea{width:100%;appearance:none;border:1.5px solid var(--st-line);
+  background:#12100e;color:var(--ink);border-radius:11px;padding:12px 14px;
+  font-family:var(--sans);font-size:15px}
+.bundle-field textarea{min-height:74px;resize:vertical}
+.bundle-field input:focus,.bundle-field textarea:focus{outline:none;border-color:var(--brass);
+  box-shadow:0 0 0 4px rgba(217,164,65,.2)}
+.bundle-form-row{display:flex;flex-wrap:wrap;gap:16px;align-items:end;margin-top:14px}
+.bundle-discount{width:170px}
+.bundle-active{display:flex;align-items:center;gap:10px;color:var(--ink);font-weight:700;min-height:48px}
+.bundle-components{margin-top:18px}
+.bundle-components-head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.bundle-components-head h5{font-size:13px;font-weight:800;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--faint)}
+.bundle-component-search{appearance:none;border:1.5px solid var(--st-line);background:#12100e;
+  color:var(--ink);border-radius:11px;padding:10px 14px;font-family:var(--sans);font-size:14.5px;
+  min-width:min(280px,100%)}
+.bundle-component-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px;
+  max-height:390px;overflow-y:auto;padding-right:4px}
+.bundle-component{display:grid;grid-template-columns:46px 1fr auto;gap:11px;align-items:center;
+  border:1px solid var(--st-line);border-radius:13px;padding:8px 10px;background:#1c1712}
+.bundle-component.selected{border-color:var(--brass);box-shadow:inset 0 0 0 1px var(--brass)}
+.bundle-component img{width:46px;height:46px;border-radius:50%;object-fit:cover}
+.bundle-component b{display:block;color:var(--ink);font-size:14.5px;line-height:1.25}
+.bundle-component small{color:var(--faint);font-size:12.5px}
+.bundle-qty{display:flex;align-items:center;gap:7px}
+.bundle-qty button{width:38px;height:38px;border-radius:50%;appearance:none;
+  border:1px solid var(--st-line);background:#241d17;color:#eec27a;font-size:19px;font-weight:800}
+.bundle-qty button:hover{border-color:var(--brass)}
+.bundle-qty input{width:48px;text-align:center;appearance:none;border:1px solid var(--st-line);
+  background:#12100e;color:var(--ink);border-radius:9px;padding:9px 4px;font-weight:800}
+.bundle-summary{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;margin-top:16px;
+  border-top:1px solid var(--st-line);padding-top:16px;color:var(--muted);font-size:14.5px}
+.bundle-summary b{color:#eec27a;font-size:20px}
+.bundle-summary .was{text-decoration:line-through;color:var(--faint)}
+.bundle-summary .admin-actions{margin-left:auto}
+.bundle-empty{color:var(--muted);font-size:14.5px;border:1px dashed var(--st-line);
+  border-radius:14px;padding:20px;margin-top:16px;text-align:center}
+
+/* ---------- sales performance chart ---------- */
+.perf-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.perf-head p{color:var(--muted);font-size:14px;margin-top:3px}
+.perf-toggle{display:flex;gap:4px;background:#12100e;border:1px solid var(--st-line);
+  border-radius:999px;padding:4px}
+.perf-toggle button{appearance:none;border:none;background:transparent;color:var(--muted);
+  border-radius:999px;padding:10px 18px;font-size:13.5px;font-weight:800;min-height:42px}
+.perf-toggle button[aria-selected="true"]{background:var(--brass);color:#171310}
+.perf-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:16px 0 6px}
+.perf-stat span{display:block;font-size:11px;font-weight:800;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--faint)}
+.perf-stat b{display:block;font-size:25px;color:var(--ink);line-height:1.2;margin-top:3px}
+.perf-stat b.up{color:#7fd6a8}.perf-stat b.down{color:#ff9a76}
+.perf-chart{width:100%;height:auto;display:block;margin-top:8px}
+.perf-chart .grid-line{stroke:var(--st-line);stroke-width:1;stroke-dasharray:3 5}
+.perf-chart .axis-label{fill:var(--faint);font-size:11px;font-weight:700}
+.perf-chart .area{fill:rgba(217,164,65,.16)}
+.perf-chart .line{fill:none;stroke:var(--brass);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.perf-chart .point{fill:#171310;stroke:var(--brass);stroke-width:2.5}
+.perf-chart .point.best{fill:var(--brass);stroke:#f4ead9}
+.perf-empty{color:var(--muted);text-align:center;padding:34px 16px 26px;font-size:14.5px}
+.pos-tile .t-was{text-decoration:line-through;color:var(--faint);font-size:13px;margin-right:7px}
+.pos-tile .t-stock{color:#f2c078;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+
+@media (max-width:900px){
+  .activity-list{grid-template-columns:1fr}
+  .activity-item:nth-last-child(-n+2){border-bottom:1px solid var(--st-line)}
+  .activity-item:last-child{border-bottom:none}
+  .bundle-component-grid{grid-template-columns:1fr}
+  .perf-stats{grid-template-columns:1fr 1fr}
+}
+@media (max-width:720px){
+  .menu-table thead{display:none}
+  .menu-table,.menu-table tbody,.menu-table tr,.menu-table td{display:block;width:100%}
+  .menu-table tr{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;
+    padding:14px 2px;border-bottom:1px solid var(--st-line)}
+  .menu-table td{border-bottom:none;padding:0;min-width:0}
+  .menu-table td:first-child{grid-column:1/-1}
+  .menu-table .m-base{display:none}
+  .price-input,.stock-input{width:100%;min-width:0}
+  .menu-table .switch{font-size:12px;gap:6px}
+  .menu-table .switch .track{width:42px;height:24px}
+  .menu-table .switch .track::after{width:18px;height:18px}
+  .menu-table .switch[aria-checked="true"] .track::after{transform:translateX(18px)}
+  .bundle-admin-row{grid-template-columns:58px 1fr}
+  .bundle-admin-row .bundle-thumbs{width:58px;height:58px}
+  .bundle-admin-row .bundle-thumbs img{width:38px;height:38px}
+  .bundle-admin-actions{grid-column:1/-1;justify-content:flex-start}
+  .bundle-fields{grid-template-columns:1fr}
+  .bundle-summary .admin-actions{margin-left:0;width:100%}
+  .bundle-summary .admin-btn{flex:1;justify-content:center}
+  .activity-item{grid-template-columns:32px 1fr}
+  .activity-time{grid-column:2;text-align:left}
+  .perf-head{align-items:stretch}
+  .perf-toggle{width:100%}
+  .perf-toggle button{flex:1}
+}
+
+
+/* Class alignment for bundle/activity/performance markup */
+.pm-photo .bundle-collage{position:absolute;inset:0}
+.pm-photo .bundle-collage img{inset:auto;width:62%;height:62%;border-color:var(--ground)}
+.pm-photo .bundle-collage.count-2 img{width:68%;height:68%}
+.pm-photo .bundle-collage img:nth-child(4){width:48%;height:48%}
+.pm-bundle-list{display:grid;gap:9px;margin:8px 0 4px}
+.pm-bundle-item{display:flex;align-items:center;gap:12px;background:var(--card);
+  border:1px solid var(--line);border-radius:16px;padding:9px 14px 9px 9px;color:var(--muted)}
+.pm-bundle-item img{width:46px;height:46px;border-radius:50%;object-fit:cover;flex:none}
+.pm-bundle-item b{display:block;color:var(--brown)}
+.pm-bundle-item div span{font-size:12.5px;color:var(--faint)}
+.pm-bundle-item>span{margin-left:auto;font-weight:800;color:var(--brass);white-space:nowrap}
+.activity-state{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:800;
+  letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
+.activity-state i{width:8px;height:8px;border-radius:50%;background:currentColor}
+.activity-state.live{color:#7fd6a8}
+.activity-icon svg{width:18px;height:18px}
+.activity-main{color:var(--ink);font-size:14.5px;line-height:1.35;min-width:0}
+.activity-main b,.activity-main span,.activity-main small{display:block}
+.activity-main span{color:var(--muted);font-size:13px;margin-top:1px}
+.activity-main small{color:var(--faint);font-size:12px;margin-top:2px}
+.activity-item time{color:var(--faint);font-size:12.5px;font-weight:700;white-space:nowrap;text-align:right}
+.activity-item time span{display:block;font-weight:600;margin-top:1px}
+.stock-status{display:block;margin-top:5px;font-size:11.5px;font-weight:800;
+  letter-spacing:.08em;text-transform:uppercase;color:var(--faint);white-space:nowrap}
+.stock-status.low{color:#f2c078}.stock-status.out{color:#ff9a76}.stock-status.in{color:#7fd6a8}
+.bundles-admin{margin-top:34px}
+.bundle-admin-card{display:grid;grid-template-columns:74px 1fr auto;gap:16px;align-items:center;
+  border:1px solid var(--st-line);border-radius:14px;padding:14px;background:#171310}
+.bundle-admin-thumb{position:relative;width:74px;height:74px;border-radius:50%;overflow:hidden;background:#241d17}
+.bundle-admin-thumb .bundle-collage{background:#241d17}
+.bundle-admin-thumb .bundle-collage img{border-width:3px;border-color:#171310}
+.bundle-admin-title{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.bundle-admin-title>b{font-size:17px;color:var(--ink)}
+.bundle-chip.on{color:#7fd6a8}
+.bundle-admin-contents{color:var(--muted);font-size:13.5px;margin:5px 0 0}
+.bundle-admin-price{color:var(--muted);font-size:13.5px;margin:7px 0 0}
+.bundle-admin-price s{color:var(--faint)}
+.bundle-admin-price b{color:#eec27a;font-size:16px}
+.bundle-admin-price span{color:#ff9a76;font-weight:700}
+.bundle-builder{margin-top:18px;border:1px solid #4a3a28;border-radius:14px;padding:18px;background:#171310}
+.bundle-builder h3{font-size:18px;color:var(--ink);margin-bottom:14px}
+.bundle-fields>label,.bundle-discount-field,.bundle-active-field{display:block}
+.bundle-fields>label>span,.bundle-discount-field>span,.bundle-active-field>span{
+  display:block;font-size:11.5px;font-weight:800;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--faint);margin-bottom:7px}
+.bundle-fields input,.bundle-fields textarea{width:100%;appearance:none;
+  border:1.5px solid var(--st-line);background:#12100e;color:var(--ink);
+  border-radius:11px;padding:12px 14px;font-family:var(--sans);font-size:15px}
+.bundle-fields textarea{min-height:74px;resize:vertical}
+.bundle-fields input:focus,.bundle-fields textarea:focus{outline:none;border-color:var(--brass);
+  box-shadow:0 0 0 4px rgba(217,164,65,.2)}
+.bundle-picker-head{display:flex;align-items:center;justify-content:space-between;
+  gap:14px;flex-wrap:wrap;margin-top:18px}
+.bundle-picker-head b{font-size:13px;font-weight:800;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--faint)}
+.bundle-picker{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px;
+  max-height:390px;overflow-y:auto;padding-right:4px}
+.bundle-pick{display:grid;grid-template-columns:46px 1fr auto;gap:11px;align-items:center;
+  border:1px solid var(--st-line);border-radius:13px;padding:8px 10px;background:#1c1712}
+.bundle-pick.selected{border-color:var(--brass);box-shadow:inset 0 0 0 1px var(--brass)}
+.bundle-pick img{width:46px;height:46px;border-radius:50%;object-fit:cover}
+.bundle-pick b{display:block;color:var(--ink);font-size:14.5px;line-height:1.25}
+.bundle-pick div span{color:var(--faint);font-size:12.5px}
+.bundle-summary>span{display:grid;gap:1px}
+.bundle-summary small{font-size:11px;font-weight:800;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--faint)}
+.bundle-summary-note{flex-basis:100%;color:var(--faint);font-size:13px;margin:0}
+.perf-card{margin-bottom:16px}
+.perf-head h3{margin:0}
+.perf-stats>span{display:block}
+.perf-stats small{display:block;font-size:11px;font-weight:800;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--faint)}
+.perf-stats b{display:block;font-size:25px;color:var(--ink);line-height:1.2;margin-top:3px}
+.perf-stats .perf-delta.up b{color:#7fd6a8}
+.perf-stats .perf-delta.down b{color:#ff9a76}
+.perf-chart .perf-grid{stroke:var(--st-line);stroke-width:1;stroke-dasharray:3 5}
+.perf-chart .perf-axis{fill:var(--faint);font-size:11px;font-weight:700}
+.perf-chart .perf-area{fill:rgba(217,164,65,.16)}
+.perf-chart .perf-line{fill:none;stroke:var(--brass);stroke-width:3;
+  stroke-linecap:round;stroke-linejoin:round}
+.perf-chart .perf-dot{fill:#171310;stroke:var(--brass);stroke-width:2.5}
+.perf-chart .perf-dot.best{fill:var(--brass);stroke:#f4ead9}
+.perf-best{color:var(--muted);font-size:13.5px;margin:2px 0 0}
+@media (max-width:900px){.bundle-picker{grid-template-columns:1fr}}
+@media (max-width:720px){
+  .bundle-admin-card{grid-template-columns:58px 1fr}
+  .bundle-admin-thumb{width:58px;height:58px}
+  .bundle-admin-actions{grid-column:1/-1;justify-content:flex-start}
+  .activity-item time{grid-column:2;text-align:left}
+  .activity-item time span{display:inline;margin-left:7px}
+}
+
 /* ---------- legal pages ---------- */
 .legal-wrap{max-width:820px;margin:0 auto}
 .legal-draft{border:1.5px solid #e3c98f;background:#fbf3dd;color:#6b4d12;border-radius:16px;padding:16px 20px;font-size:15px;margin-bottom:36px}
@@ -1912,6 +2204,7 @@ body.pos-mode .toast,body.staff-mode .toast{background:#2c241c;color:var(--ink);
       <div class="board-tools" style="margin-top:0">
         <div class="source-tabs" id="sourceFilters" role="tablist" aria-label="Order source"></div>
       </div>
+      <section class="activity-panel" id="activityPanel" hidden aria-label="Latest activity"></section>
       <div id="ordersBoard"></div>
       <p class="orders-hint" id="ordersHint" hidden></p>
     </section>
@@ -2265,7 +2558,7 @@ body.pos-mode .toast,body.staff-mode .toast{background:#2c241c;color:var(--ink);
       subTextLive:"Order ahead and pay securely by card via Comgate, or pay cash at pickup. Drinks are prepared when you arrive; bags are roasted to order.",
       subTextPending:"Order ahead and pick up fresh. Pay cash at the shop today; secure card payment via Comgate is being activated.",
       subCta:"Build your order", shopTitle:"Shop AZZAM",
-      shopNote:"Coffee bags, coffee drinks, desserts, fresh juices and sodas — order ahead, pick up at the shop in Bratislava.",
+      shopNote:"Coffee bags, discounted bundles, coffee drinks, desserts, fresh juices and sodas — order ahead, pick up at the shop in Bratislava.",
       sortLabel:"Sort",
       sorts:{featured:"Featured",low:"Price, low to high",high:"Price, high to low",roast:"Roast, darkest first"},
       shopFoot:"Pickup only — drinks are prepared when you arrive, desserts are baked fresh, bags are roasted to order. Menu prices are a draft, to be confirmed.",
@@ -2411,7 +2704,7 @@ body.pos-mode .toast,body.staff-mode .toast{background:#2c241c;color:var(--ink);
       posFailed:"Could not send. The order is saved on this screen — resend it from Orders.",
       posNeedTable:"Choose the table number first.",
       posCatDrinks:"Drinks", posCatDesserts:"Desserts", posCatJuices:"Juices",
-      posCatSodas:"Sodas", posCatBags:"Bags",
+      posCatSodas:"Sodas", posCatBags:"Bags", posCatBundles:"Bundles",
       srcAll:"All sources", srcTables:"Tables", srcCounter:"Counter", srcPickup:"Pickup",
       printInvoice:"Invoice details", invTitle:"Invoice", invClose:"Close",
       invCustomer:"Customer (for a full invoice)", invCustName:"Name / company",
@@ -2441,22 +2734,69 @@ body.pos-mode .toast,body.staff-mode .toast{background:#2c241c;color:var(--ink);
       tablesFailedT:"The codes could not be loaded",
       tablesFailedP:"The orders server did not answer with the QR sheet. Check the connection — and that the server has been redeployed with the admin and owner keys — then try again.",
 staffMenu:"Menu", staffReports:"Reports", staffGuide:"Guide", staffSystem:"System",
+      catBundles:"Bundles", bundleUnit:"bundle", onlyLeft:"Only {n} left",
+      bundleSaveLabel:"You save {amount}", bundleContents:"In this bundle",
+      bundleDiscountBadge:"−{n}% bundle", shopEmptyT:"Nothing here right now",
+      shopEmptyP:"This shelf is empty at the moment — try another category.",
+      orderStockError:"Not enough stock left for that order. The menu has been refreshed — please check your cart.",
+      orderPriceChanged:"A price or bundle changed while you were ordering. The menu has been refreshed — please review your cart.",
+      menuStock:"Stock", stockUntracked:"Untracked", stockLow:"Low stock",
+      stockOut:"Out of stock", stockIn:"In stock", stockPlaceholder:"—",
+      bundlesAdminT:"Discounted bundles",
+      bundlesAdminP:"Build a bundle from menu items and set one discount. It appears in the shop and at the order point, and the server recomputes its price from the components every time it is ordered.",
+      bundleNew:"New bundle", bundleEdit:"Edit", bundleDelete:"Delete",
+      bundleDeleteConfirm:"Tap again to delete", bundleDeleted:"Bundle deleted.",
+      bundleSaved:"Bundle published — it is now in the shop and at the order point.",
+      bundleSaveFail:"The bundle could not be saved — check the fields, connection and key, then try again.",
+      bundleNameEn:"Bundle name (English)", bundleNameSk:"Bundle name (Slovak)",
+      bundleDescEn:"Description (English, optional)", bundleDescSk:"Description (Slovak, optional)",
+      bundleDiscount:"Discount %", bundleActive:"Active in the shop",
+      bundleComponents:"Choose the items", bundleComponentSearch:"Search items…",
+      bundleRegular:"Regular price", bundlePrice:"Bundle price", bundleYouSave:"Guest saves",
+      bundleSaveBtn:"Save & publish bundle", bundleCancel:"Cancel",
+      bundleFormNew:"Create a bundle", bundleFormEdit:"Edit bundle",
+      bundleEmpty:"No bundles yet. Create the first one and it will appear in the shop with its discount.",
+      bundleReadOnly:"Bundles are created and changed with the admin key. This key can view them.",
+      bundleStatusActive:"Active", bundleStatusInactive:"Switched off",
+      bundleStatusSoldOut:"Sold out", bundleMaxLeft:"{n} left",
+      bundleNeedItems:"Choose at least two different items for the bundle.",
+      bundleNeedName:"Give the bundle a name in English and Slovak.",
+      bundleNeedDiscount:"Set a discount between 1% and 90%.",
+      bundleItemsCount:"{n} items", bundleUsesPublished:"Priced from the published menu — publish menu changes first if component prices are still unsaved.",
+      activityT:"Latest activity", activityLive:"Live", activityOffline:"Not loaded yet",
+      activityShowMore:"Show more", activityShowLess:"Show less",
+      activityEmpty:"Orders, stock changes and bundle updates will appear here as they happen.",
+      activityBy:"by {role}", activityGuest:"guest",
+      actOrderCreated:"New {source} order {no}", actOrderStatus:"Order {no}: {from} → {to}",
+      actMenuUpdated:"Menu updated", actStockUpdated:"Stock updated",
+      actBundleCreated:"Bundle created: {name}", actBundleUpdated:"Bundle updated: {name}",
+      actBundleDeleted:"Bundle deleted: {name}", actOrderDeleted:"Order {no} deleted",
+      actOrdersCleared:"{n} finished orders cleared", actBackupCreated:"Server snapshot created",
+      actMoreChanges:"+{n} more", actStockValue:"{name}: {n}", actStockUntracked:"{name}: untracked",
+      actPriceValue:"{name}: {price}", actAvailOn:"{name}: available", actAvailOff:"{name}: sold out",
+      perfT:"Sales performance", perfWeek:"Weekly", perfMonth:"Monthly",
+      perfWeekP:"Completed sales, last 7 days.", perfMonthP:"Completed sales, last 30 days.",
+      perfTotal:"Revenue", perfAvgDay:"Average / day", perfOrders:"Orders",
+      perfVsPrev:"vs previous {n} days", perfNew:"New", perfNoData:"No completed sales in this period yet — the chart will draw itself as orders are served.",
+      perfBestDay:"Best day {date} · {amount}",
+      sysOrders:"{n} orders", sysBundles:"Bundles (active / total)", sysStock:"Stock tracked / low / out",
+
       soldOut:"Sold out", footTerms:"Terms & conditions", footPrivacy:"Privacy & GDPR", footCookies:"Cookies & storage",
-      menuAdminT:"Menu, prices & availability",
-      menuAdminP:"Price changes need the admin key. Staff can switch an item off when it runs out; the owner key only looks. Guests see the change on the shop, the table menu and the order point.",
+      menuAdminT:"Menu, prices, stock & bundles",
+      menuAdminP:"Prices, stock and bundles need the admin key. Staff can switch an item off when it runs out; the owner key only looks. Guests see published changes in the shop, at the table and at the order point, and the server charges exactly these prices.",
       menuPendingB:"Server update not deployed yet.",
       menuPendingP:"The dashboard is ready, but the live orders server does not know the menu endpoint yet, so saving here only previews on this screen. Deploy the updated Worker (assets/orders-server — see its README, one command) and the same Save button publishes to every guest. Export keeps your changes safe until then.",
       menuLiveB:"Connected to the orders server.",
-      menuLiveP:"Saving publishes prices and availability to the shop, table menus and the order point, and the server charges exactly these prices.",
+      menuLiveP:"Saving publishes prices, availability and stock to the shop, table menus and the order point. Tracked stock is reserved by each order and returns when an active order is cancelled.",
       menuSearch:"Search items…", menuItem:"Item", menuBase:"Standard", menuPrice:"Price €", menuAvail:"Available",
-      menuSave:"Save & publish", menuSaving:"Saving…", menuSaved:"Menu published — guests now see the new prices and availability.",
+      menuSave:"Save & publish", menuSaving:"Saving…", menuSaved:"Menu published — guests now see the new prices, availability and stock.",
       menuSaveFail:"The menu could not be saved — check the connection and your key, then try again.",
       menuPreview:"Preview applied on this screen only — not published yet.",
       menuExport:"Export JSON", menuImport:"Import JSON", menuReset:"Reset all",
       menuChanged:"{n} unsaved change(s)", menuNoChanges:"No unsaved changes",
       menuUnsavedWarn:"Unsaved menu changes — press Save & publish in Menu, then the order point uses them.",
-      menuOwnerNote:"Owner key: read-only — sign in with the admin key to change prices, or the staff key to switch availability.",
-      menuStaffNote:"Staff key: you can switch availability. Prices need the admin key.",
+      menuOwnerNote:"Owner key: read-only — sign in with the admin key to change prices, stock or bundles, or the staff key to switch availability.",
+      menuStaffNote:"Staff key: you can switch availability. Prices, stock and bundles need the admin key.",
       menuImported:"Menu file loaded as a preview — review it, then Save & publish.",
       menuImportFail:"That file is not a valid menu export.",
       reportsT:"Sales reports",
@@ -2510,7 +2850,7 @@ staffMenu:"Menu", staffReports:"Reports", staffGuide:"Guide", staffSystem:"Syste
       subTextLive:"Objednajte vopred a zaplaťte bezpečne kartou cez Comgate, alebo hotovosťou pri odbere. Nápoje pripravíme, keď prídete; vrecká pražíme na objednávku.",
       subTextPending:"Objednajte vopred a vyzdvihnite čerstvé. Dnes zaplatíte hotovosťou v obchode; bezpečná platba kartou cez Comgate sa aktivuje.",
       subCta:"Zostaviť objednávku", shopTitle:"Obchod AZZAM",
-      shopNote:"Vrecká kávy, kávové nápoje, dezerty, čerstvé šťavy a limonády — objednajte vopred, vyzdvihnite v obchode v Bratislave.",
+      shopNote:"Vrecká kávy, zľavnené balíčky, kávové nápoje, dezerty, čerstvé šťavy a limonády — objednajte vopred, vyzdvihnite v obchode v Bratislave.",
       sortLabel:"Radiť",
       sorts:{featured:"Odporúčané",low:"Cena, od najnižšej",high:"Cena, od najvyššej",roast:"Praženie, najtmavšie prvé"},
       shopFoot:"Len osobný odber — nápoje pripravíme, keď prídete, dezerty pečieme čerstvé, vrecká pražíme na objednávku. Ceny v menu sú návrh, ešte ich potvrdíme.",
@@ -2656,7 +2996,7 @@ staffMenu:"Menu", staffReports:"Reports", staffGuide:"Guide", staffSystem:"Syste
       posFailed:"Nepodarilo sa odoslať. Objednávka je uložená na tejto obrazovke — odošlite ju znova z Objednávok.",
       posNeedTable:"Najprv vyberte číslo stola.",
       posCatDrinks:"Nápoje", posCatDesserts:"Dezerty", posCatJuices:"Šťavy",
-      posCatSodas:"Limonády", posCatBags:"Vrecká",
+      posCatSodas:"Limonády", posCatBags:"Vrecká", posCatBundles:"Balíčky",
       srcAll:"Všetky zdroje", srcTables:"Stoly", srcCounter:"Pult", srcPickup:"Odber",
       printInvoice:"Detail faktúry", invTitle:"Faktúra", invClose:"Zavrieť",
       invCustomer:"Odberateľ (pre plnú faktúru)", invCustName:"Meno / firma",
@@ -2686,22 +3026,69 @@ staffMenu:"Menu", staffReports:"Reports", staffGuide:"Guide", staffSystem:"Syste
       tablesFailedT:"Kódy sa nepodarilo načítať",
       tablesFailedP:"Server objednávok neodpovedal hárkom QR kódov. Skontrolujte pripojenie — a či bol server znova nasadený s kľúčmi admina a majiteľa — a skúste to znova.",
 staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"Systém",
+      catBundles:"Balíčky", bundleUnit:"balíček", onlyLeft:"Zostávajú len {n}",
+      bundleSaveLabel:"Ušetríte {amount}", bundleContents:"V tomto balíčku",
+      bundleDiscountBadge:"Balíček −{n} %", shopEmptyT:"Momentálne tu nič nie je",
+      shopEmptyP:"Táto polica je práve prázdna — skúste inú kategóriu.",
+      orderStockError:"Na túto objednávku už nie je dosť skladu. Menu sme obnovili — skontrolujte si košík.",
+      orderPriceChanged:"Cena alebo balíček sa počas objednávania zmenili. Menu sme obnovili — skontrolujte si košík.",
+      menuStock:"Sklad", stockUntracked:"Nesledované", stockLow:"Nízky sklad",
+      stockOut:"Vypredané", stockIn:"Na sklade", stockPlaceholder:"—",
+      bundlesAdminT:"Zľavnené balíčky",
+      bundlesAdminP:"Zostavte balíček z položiek menu a nastavte jednu zľavu. Objaví sa v obchode aj na pokladni a server jeho cenu pri každej objednávke prepočíta z komponentov.",
+      bundleNew:"Nový balíček", bundleEdit:"Upraviť", bundleDelete:"Zmazať",
+      bundleDeleteConfirm:"Ťuknite znova na zmazanie", bundleDeleted:"Balíček zmazaný.",
+      bundleSaved:"Balíček je zverejnený — už je v obchode aj na pokladni.",
+      bundleSaveFail:"Balíček sa nepodarilo uložiť — skontrolujte polia, pripojenie a kľúč a skúste to znova.",
+      bundleNameEn:"Názov balíčka (anglicky)", bundleNameSk:"Názov balíčka (slovensky)",
+      bundleDescEn:"Popis (anglicky, voliteľné)", bundleDescSk:"Popis (slovensky, voliteľné)",
+      bundleDiscount:"Zľava %", bundleActive:"Aktívny v obchode",
+      bundleComponents:"Vyberte položky", bundleComponentSearch:"Hľadať položky…",
+      bundleRegular:"Bežná cena", bundlePrice:"Cena balíčka", bundleYouSave:"Hosť ušetrí",
+      bundleSaveBtn:"Uložiť a zverejniť balíček", bundleCancel:"Zrušiť",
+      bundleFormNew:"Vytvoriť balíček", bundleFormEdit:"Upraviť balíček",
+      bundleEmpty:"Zatiaľ žiadne balíčky. Vytvorte prvý a objaví sa v obchode so svojou zľavou.",
+      bundleReadOnly:"Balíčky vytvára a mení admin kľúč. Tento kľúč ich môže prezerať.",
+      bundleStatusActive:"Aktívny", bundleStatusInactive:"Vypnutý",
+      bundleStatusSoldOut:"Vypredaný", bundleMaxLeft:"zostáva {n}",
+      bundleNeedItems:"Vyberte pre balíček aspoň dve rôzne položky.",
+      bundleNeedName:"Pomenujte balíček anglicky aj slovensky.",
+      bundleNeedDiscount:"Nastavte zľavu od 1 % do 90 %.",
+      bundleItemsCount:"{n} položiek", bundleUsesPublished:"Cena vychádza zo zverejneného menu — ak ceny komponentov ešte nie sú uložené, najprv zverejnite menu.",
+      activityT:"Najnovšia aktivita", activityLive:"Naživo", activityOffline:"Zatiaľ nenačítané",
+      activityShowMore:"Zobraziť viac", activityShowLess:"Zobraziť menej",
+      activityEmpty:"Objednávky, zmeny skladu a úpravy balíčkov sa tu objavia, ako sa dejú.",
+      activityBy:"{role}", activityGuest:"hosť",
+      actOrderCreated:"Nová objednávka {no} ({source})", actOrderStatus:"Objednávka {no}: {from} → {to}",
+      actMenuUpdated:"Menu aktualizované", actStockUpdated:"Sklad aktualizovaný",
+      actBundleCreated:"Balíček vytvorený: {name}", actBundleUpdated:"Balíček aktualizovaný: {name}",
+      actBundleDeleted:"Balíček zmazaný: {name}", actOrderDeleted:"Objednávka {no} zmazaná",
+      actOrdersCleared:"Vyčistených {n} ukončených objednávok", actBackupCreated:"Snímka servera vytvorená",
+      actMoreChanges:"+{n} ďalších", actStockValue:"{name}: {n}", actStockUntracked:"{name}: nesledované",
+      actPriceValue:"{name}: {price}", actAvailOn:"{name}: dostupné", actAvailOff:"{name}: vypredané",
+      perfT:"Výkon predaja", perfWeek:"Týždenne", perfMonth:"Mesačne",
+      perfWeekP:"Dokončený predaj, posledných 7 dní.", perfMonthP:"Dokončený predaj, posledných 30 dní.",
+      perfTotal:"Tržba", perfAvgDay:"Priemer / deň", perfOrders:"Objednávky",
+      perfVsPrev:"oproti predchádzajúcim {n} dňom", perfNew:"Nové", perfNoData:"V tomto období zatiaľ nie je dokončený predaj — graf sa nakreslí, ako sa objednávky podávajú.",
+      perfBestDay:"Najlepší deň {date} · {amount}",
+      sysOrders:"{n} objednávok", sysBundles:"Balíčky (aktívne / spolu)", sysStock:"Sklad sledovaný / nízky / vypredaný",
+
       soldOut:"Vypredané", footTerms:"Obchodné podmienky", footPrivacy:"Ochrana údajov a GDPR", footCookies:"Cookies a úložisko",
-      menuAdminT:"Menu, ceny a dostupnosť",
-      menuAdminP:"Zmenu cien môže urobiť len admin kľúč. Personál môže položku vypnúť, keď sa minie; kľúč majiteľa len pozerá. Hostia zmenu uvidia v obchode, v menu pri stole aj na pokladni.",
+      menuAdminT:"Menu, ceny, sklad a balíčky",
+      menuAdminP:"Ceny, sklad a balíčky môže meniť len admin kľúč. Personál môže položku vypnúť, keď sa minie; kľúč majiteľa len pozerá. Hostia zverejnené zmeny uvidia v obchode, pri stole aj na pokladni a server účtuje presne tieto ceny.",
       menuPendingB:"Aktualizácia servera ešte nie je nasadená.",
       menuPendingP:"Panel je hotový, ale živý server objednávok ešte nepozná endpoint pre menu, takže uloženie tu len ukáže náhľad na tejto obrazovke. Nasaďte aktualizovaný Worker (assets/orders-server — pozrite jeho README, jeden príkaz) a rovnaké tlačidlo Uložiť zverejní zmeny každému hosťovi. Export dovtedy vaše zmeny bezpečne uchová.",
       menuLiveB:"Pripojené k serveru objednávok.",
-      menuLiveP:"Uloženie zverejní ceny a dostupnosť do obchodu, menu pri stoloch a na pokladňu a server účtuje presne tieto ceny.",
+      menuLiveP:"Uloženie zverejní ceny, dostupnosť a sklad do obchodu, menu pri stoloch a na pokladňu. Sledovaný sklad každá objednávka rezervuje a po zrušení aktívnej objednávky sa vráti.",
       menuSearch:"Hľadať položky…", menuItem:"Položka", menuBase:"Štandard", menuPrice:"Cena €", menuAvail:"Dostupné",
-      menuSave:"Uložiť a zverejniť", menuSaving:"Ukladá sa…", menuSaved:"Menu je zverejnené — hostia už vidia nové ceny a dostupnosť.",
+      menuSave:"Uložiť a zverejniť", menuSaving:"Ukladá sa…", menuSaved:"Menu je zverejnené — hostia už vidia nové ceny, dostupnosť a sklad.",
       menuSaveFail:"Menu sa nepodarilo uložiť — skontrolujte pripojenie a kľúč a skúste to znova.",
       menuPreview:"Náhľad platí len na tejto obrazovke — ešte nie je zverejnený.",
       menuExport:"Export JSON", menuImport:"Import JSON", menuReset:"Resetovať všetko",
       menuChanged:"{n} neuložených zmien", menuNoChanges:"Žiadne neuložené zmeny",
       menuUnsavedWarn:"Neuložené zmeny menu — v Menu stlačte Uložiť a zverejniť a pokladňa ich použije.",
-      menuOwnerNote:"Kľúč majiteľa: len na čítanie — na zmenu cien sa prihláste admin kľúčom, na dostupnosť kľúčom personálu.",
-      menuStaffNote:"Kľúč personálu: môžete prepínať dostupnosť. Ceny potrebujú admin kľúč.",
+      menuOwnerNote:"Kľúč majiteľa: len na čítanie — na zmenu cien, skladu alebo balíčkov sa prihláste admin kľúčom, na dostupnosť kľúčom personálu.",
+      menuStaffNote:"Kľúč personálu: môžete prepínať dostupnosť. Ceny, sklad a balíčky potrebujú admin kľúč.",
       menuImported:"Súbor menu je načítaný ako náhľad — skontrolujte ho a potom Uložiť a zverejniť.",
       menuImportFail:"Tento súbor nie je platný export menu.",
       reportsT:"Reporty predaja",
@@ -2828,6 +3215,120 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
   ];
   var BY_ID = {};
   PRODUCTS.forEach(function(p){ BY_ID[p.id] = p; });
+
+  /* Discounted bundles are created by the admin on the server and
+     arrive with GET /menu (guests) or /admin/catalog (dashboard).
+     Each becomes a sellable pseudo-product in BY_ID so the cart,
+     checkout, order point and invoice treat it like any other line,
+     while PRODUCTS stays the fixed catalogue the Menu table edits.
+     Prices here are display copies — the Worker recomputes the
+     discount from components on every order. */
+  var BUNDLES = [];          /* latest server list (active only for guests) */
+  var KNOWN_BUNDLES = {};    /* sellableId -> pseudo-product, incl. tombstones */
+  function bundleContentsText(bundle, language){
+    return (bundle.items || []).map(function(item){
+      var name = item.name && typeof item.name === "object"
+        ? item.name[language] || item.name.en
+        : BY_ID[item.id] ? BY_ID[item.id].name[language] : item.id;
+      return item.qty + " × " + name;
+    }).join(" + ");
+  }
+  function syncBundles(list){
+    BUNDLES = Array.isArray(list) ? list : [];
+    var seen = {};
+    BUNDLES.forEach(function(bundle){
+      var sellableId = bundle.sellableId || ("bundle:" + bundle.id);
+      seen[sellableId] = true;
+      var first = (bundle.items || [])[0];
+      var firstProduct = first ? BY_ID[first.id] : null;
+      var pseudo = KNOWN_BUNDLES[sellableId] || {};
+      pseudo.id = sellableId;
+      pseudo.bundleId = bundle.id;
+      pseudo.cat = "bundles";
+      pseudo.kind = "bundle";
+      pseudo.price = typeof bundle.price === "number" ? bundle.price : 0;
+      pseudo.regularPrice = typeof bundle.regularPrice === "number" ? bundle.regularPrice : pseudo.price;
+      pseudo.savings = typeof bundle.savings === "number" ? bundle.savings : 0;
+      pseudo.discountPercent = bundle.discountPercent;
+      pseudo.active = bundle.active !== false;
+      pseudo.available = pseudo.active && bundle.available !== false;
+      pseudo.stock = typeof bundle.maxQty === "number" ? bundle.maxQty : null;
+      pseudo.stockTracked = !!bundle.stockTracked;
+      pseudo.lowStock = !!bundle.lowStock;
+      pseudo.components = bundle.items || [];
+      pseudo.description = bundle.description || {en:"", sk:""};
+      pseudo.name = bundle.name || {en:"Bundle", sk:"Balíček"};
+      pseudo.notes = {
+        en:(bundle.description && bundle.description.en) || bundleContentsText(bundle, "en"),
+        sk:(bundle.description && bundle.description.sk) || bundleContentsText(bundle, "sk")
+      };
+      pseudo.img = firstProduct ? firstProduct.img : "assets/asset-04.svg?v=7";
+      pseudo.bundle = bundle;
+      delete pseudo.pending;
+      KNOWN_BUNDLES[sellableId] = pseudo;
+      BY_ID[sellableId] = pseudo;
+    });
+    /* A bundle switched off or deleted while it sits in a cart stays
+       visible as sold out instead of vanishing from the cart math. */
+    Object.keys(KNOWN_BUNDLES).forEach(function(sellableId){
+      if (!seen[sellableId]){
+        KNOWN_BUNDLES[sellableId].active = false;
+        KNOWN_BUNDLES[sellableId].available = false;
+      }
+    });
+  }
+  function activeBundles(){
+    return BUNDLES.filter(function(b){ return b.active !== false; })
+      .map(function(b){ return BY_ID[b.sellableId || ("bundle:" + b.id)]; })
+      .filter(Boolean);
+  }
+  function sellables(){
+    return activeBundles().concat(PRODUCTS);
+  }
+  /* Exact stock is dashboard data; guests only receive a count when
+     it is low. A null limit therefore means "not known to be scarce
+     here" — the server still refuses overselling at checkout. */
+  function stockLimit(p){
+    if (!p) return 0;
+    if (p.available === false) return 0;
+    return typeof p.stock === "number" ? p.stock : null;
+  }
+  function cartQtyFor(id){
+    var total = 0;
+    Object.keys(cart).forEach(function(k){
+      if (parseKey(k).id === id) total += cart[k];
+    });
+    return total;
+  }
+  function bundleOrderComponents(p, orderQty){
+    var components = p.components || [];
+    var allocated = 0;
+    return components.map(function(component, index){
+      var regular = typeof component.regularPrice === "number"
+        ? component.regularPrice
+        : (BY_ID[component.id] ? BY_ID[component.id].price * component.qty : 0);
+      var allocatedPrice = index === components.length - 1
+        ? Math.round((p.price - allocated) * 100) / 100
+        : Math.round(p.price * regular / p.regularPrice * 100) / 100;
+      allocated = Math.round((allocated + allocatedPrice) * 100) / 100;
+      var product = BY_ID[component.id];
+      return {
+        id:component.id,
+        name:component.name && typeof component.name === "object"
+          ? component.name[lang] || component.name.en
+          : product ? product.name[lang] : component.id,
+        nameEn:component.name && component.name.en,
+        nameSk:component.name && component.name.sk,
+        qty:component.qty,
+        totalQty:component.qty * orderQty,
+        grind:product && product.kind === "bag"
+          ? (component.id === "arabic" ? "cezve" : "whole") : "std",
+        options:{},
+        regularPrice:regular,
+        allocatedPrice:allocatedPrice
+      };
+    });
+  }
   /* Product details: longer description + common allergens per item.
      Flavour notes (hazelnut, almond…) are tasting notes, not ingredients,
      so they never appear as allergens. */
@@ -2862,6 +3363,8 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
     "soon-coldbrew":{allergens:[],detail:{en:"Our future coffee: one 500 ml bottle of concentrate, a week of cold brew at home. Dilute, pour over ice, done.",sk:"Naša budúca káva: jedna 500 ml fľaša koncentrátu, týždeň cold brew doma. Zriediť, naliať na ľad, hotovo."}}
   };
   function hasCaffeine(p){
+    if (p.kind === "bundle")
+      return (p.components || []).some(function(c){ return BY_ID[c.id] && hasCaffeine(BY_ID[c.id]); });
     if (p.id === "decaf") return false;
     return p.kind === "bag" || p.kind === "drink" || p.kind === "soon" || p.id === "x-tiramisu" || p.id === "s-coke" || p.id === "s-pepsi";
   }
@@ -2908,6 +3411,11 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
   function unitPrice(p, opts){ return p.price + optDelta(p, opts || {}); }
   function variantLabels(p, grind, opts){
     var s = STR[lang], labels = [];
+    if (p.kind === "bundle"){
+      labels.push(bundleContentsText(p.bundle || {items:p.components}, lang));
+      labels.push("−" + p.discountPercent + "%");
+      return labels;
+    }
     if (p.kind === "bag") labels.push("250 g", s.grinds[grind] || grind);
     optionsFor(p).forEach(function(g){
       var v = opts && opts[g.key];
@@ -2943,7 +3451,7 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
     en:{
       terms:{title:"Terms & conditions",intro:"How ordering, pickup, table service and payment work at AZZAM Coffee, Bratislava.",sections:[
         ["1. Who sells to you","The seller is [[legal business name]], [[registered address]], IČO [[IČO]], DIČ [[DIČ]], IČ DPH [[IČ DPH]], registered in [[register / trade licence details]]. Contact: hello@azzam.coffee, [[phone]]. The café is at [[café address]], Bratislava. Opening hours: [[opening hours]]."],
-        ["2. What you can order","Coffee bags, coffee drinks, desserts, fresh juices and sodas shown in the menu. Prices are in euros and include VAT. An item marked Sold out cannot be ordered. Photos are illustrative; allergens for each item are shown in its details — tell us about an allergy before ordering and we will confirm what is safe."],
+        ["2. What you can order","Coffee bags, discounted bundles, coffee drinks, desserts, fresh juices and sodas shown in the menu. A bundle lists every item it contains and the discount applied to their regular prices; bundle items are served in their standard form. Prices are in euros and include VAT. An item or bundle marked Sold out — including when its tracked stock has run out — cannot be ordered, and the quantity you can order may be limited by the stock left. Photos are illustrative; allergens for each item are shown in its details — tell us about an allergy before ordering and we will confirm what is safe."],
         ["3. How an order is made","You order on this website for pickup, by scanning the QR code on your table, or at the counter. The contract is concluded when we accept your order and show you an order number. If we cannot fulfil an item, we will tell you and refund or replace it — your choice."],
         ["4. Prices and payment","The price charged is the price shown when you confirm the order. Today you pay in cash at pickup or at your table, or by card at the counter terminal. Online card payment (Comgate) will only be offered once it is activated on this page; card details are then entered on Comgate's hosted page and never touch this website. A fiscal receipt (pokladničný doklad) is issued by the eKasa register."],
         ["5. Pickup and table service","Pickup orders are prepared for the time you choose; drinks are made when you arrive so they are fresh. Table orders are brought to the table number in your QR link — please check the number before confirming. If you do not collect a pickup order, perishable items cannot be resold and the price remains payable."],
@@ -2954,7 +3462,7 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
         ["1. Controller","The controller is [[legal business name]], [[address]], IČO [[IČO]]. Privacy contact: hello@azzam.coffee. [[Data protection officer, if appointed]]."],
         ["2. What we process and why","Pickup orders: your name, email and phone so we can prepare the order and reach you about it (performance of a contract, Art. 6(1)(b) GDPR). Table orders: only your table number and what you ordered — no name or contact is required. Counter orders taken by staff: what you ordered and how you paid. Invoices: billing details you ask us to print (legal obligation, Art. 6(1)(c)). We do not use your data for marketing unless you separately agree."],
         ["3. Who processes it for us","Orders are stored with Cloudflare (Worker + D1 database) as our processor; the website is hosted on GitHub Pages. When online card payment is activated, Comgate processes the payment as an independent controller for payment data. We never sell personal data."],
-        ["4. How long we keep it","Finished orders are deleted automatically after 30 days and every order after 90 days at the latest, contacts included. Invoices and accounting records are kept for the period Slovak accounting and tax law requires ([[confirm period with accountant]], typically 10 years). Backups are snapshots of the same data and are rotated within 14 days."],
+        ["4. How long we keep it","Finished orders are deleted automatically after 30 days and every order after 90 days at the latest, contacts included. The staff activity log records operational events only (order numbers, status, stock and bundle changes) without guest names or contacts, and is deleted after 90 days. Invoices and accounting records are kept for the period Slovak accounting and tax law requires ([[confirm period with accountant]], typically 10 years). Backups are snapshots of the same data and are rotated within 14 days."],
         ["5. Your rights","You may ask for access, correction, deletion, restriction, portability, or object to processing — write to hello@azzam.coffee and we answer within one month. You may complain to the Office for Personal Data Protection of the Slovak Republic (Úrad na ochranu osobných údajov SR)."],
         ["6. Security","Staff access uses separate keys per role (staff / admin / owner read-only), sent encrypted and kept only in the browser tab. Table QR links carry a signed token so orders cannot be placed to a guessed table. Payment card data never touches this website or our server."]
       ]},
@@ -2967,7 +3475,7 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
     sk:{
       terms:{title:"Obchodné podmienky",intro:"Ako funguje objednávanie, osobný odber, obsluha pri stole a platba v AZZAM Coffee, Bratislava.",sections:[
         ["1. Kto vám predáva","Predávajúcim je [[obchodné meno]], [[sídlo]], IČO [[IČO]], DIČ [[DIČ]], IČ DPH [[IČ DPH]], zapísaný v [[register / živnostenské oprávnenie]]. Kontakt: hello@azzam.coffee, [[telefón]]. Kaviareň je na adrese [[adresa kaviarne]], Bratislava. Otváracie hodiny: [[otváracie hodiny]]."],
-        ["2. Čo si môžete objednať","Vrecká kávy, kávové nápoje, dezerty, čerstvé šťavy a limonády z menu. Ceny sú v eurách vrátane DPH. Položku označenú Vypredané nemožno objednať. Fotografie sú ilustračné; alergény každej položky sú uvedené v jej detaile — alergiu nám povedzte pred objednaním a potvrdíme, čo je bezpečné."],
+        ["2. Čo si môžete objednať","Vrecká kávy, zľavnené balíčky, kávové nápoje, dezerty, čerstvé šťavy a limonády z menu. Balíček uvádza každú položku, ktorú obsahuje, a zľavu z ich bežných cien; položky balíčka sa podávajú v štandardnej forme. Ceny sú v eurách vrátane DPH. Položku ani balíček označené Vypredané — vrátane prípadu, keď sa minul sledovaný sklad — nemožno objednať a objednané množstvo môže byť obmedzené zostávajúcim skladom. Fotografie sú ilustračné; alergény každej položky sú uvedené v jej detaile — alergiu nám povedzte pred objednaním a potvrdíme, čo je bezpečné."],
         ["3. Ako vzniká objednávka","Objednávate na tejto stránke na osobný odber, naskenovaním QR kódu na vašom stole alebo pri pulte. Zmluva vzniká, keď objednávku prijmeme a ukážeme vám jej číslo. Ak položku nevieme dodať, povieme vám to a vrátime peniaze alebo ju nahradíme — podľa vášho výberu."],
         ["4. Ceny a platba","Účtovaná cena je cena zobrazená pri potvrdení objednávky. Dnes platíte v hotovosti pri odbere alebo pri stole, prípadne kartou na termináli pri pulte. Online platba kartou (Comgate) bude ponúknutá až po jej aktivácii na tejto stránke; údaje karty sa potom zadávajú na hostovanej stránke Comgate a tejto stránky sa nikdy nedotknú. Pokladničný doklad vydáva registračná pokladnica eKasa."],
         ["5. Osobný odber a obsluha pri stole","Objednávky na odber pripravíme na čas, ktorý si vyberiete; nápoje robíme, až keď prídete, aby boli čerstvé. Objednávky od stola prinesieme k číslu stola z vášho QR odkazu — pred potvrdením si číslo skontrolujte. Ak si objednávku na odber nevyzdvihnete, rýchlo sa kaziace položky nemožno predať znova a cena zostáva splatná."],
@@ -2978,7 +3486,7 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
         ["1. Prevádzkovateľ","Prevádzkovateľom je [[obchodné meno]], [[adresa]], IČO [[IČO]]. Kontakt pre ochranu údajov: hello@azzam.coffee. [[Zodpovedná osoba, ak je určená]]."],
         ["2. Čo spracúvame a prečo","Objednávky na odber: vaše meno, e-mail a telefón, aby sme objednávku pripravili a vedeli vás kontaktovať (plnenie zmluvy, čl. 6 ods. 1 písm. b) GDPR). Objednávky od stola: len číslo stola a čo ste si objednali — meno ani kontakt netreba. Objednávky pri pulte: čo ste si objednali a ako ste zaplatili. Faktúry: fakturačné údaje, ktoré nám dáte vytlačiť (zákonná povinnosť, čl. 6 ods. 1 písm. c)). Vaše údaje nepoužívame na marketing, kým s tým osobitne nesúhlasíte."],
         ["3. Kto ich pre nás spracúva","Objednávky sú uložené u Cloudflare (Worker + databáza D1) ako nášho sprostredkovateľa; stránka je hostovaná na GitHub Pages. Po aktivácii online platby kartou spracúva platbu Comgate ako samostatný prevádzkovateľ pre platobné údaje. Osobné údaje nikdy nepredávame."],
-        ["4. Ako dlho ich držíme","Hotové objednávky sa automaticky mažú po 30 dňoch a každá objednávka najneskôr po 90 dňoch, vrátane kontaktov. Faktúry a účtovné doklady držíme po dobu, ktorú vyžaduje slovenské účtovné a daňové právo ([[potvrdiť dobu s účtovníkom]], spravidla 10 rokov). Zálohy sú snímky tých istých údajov a rotujú do 14 dní."],
+        ["4. Ako dlho ich držíme","Hotové objednávky sa automaticky mažú po 30 dňoch a každá objednávka najneskôr po 90 dňoch, vrátane kontaktov. Záznam aktivity personálu obsahuje len prevádzkové udalosti (čísla objednávok, stavy, zmeny skladu a balíčkov) bez mien a kontaktov hostí a maže sa po 90 dňoch. Faktúry a účtovné doklady držíme po dobu, ktorú vyžaduje slovenské účtovné a daňové právo ([[potvrdiť dobu s účtovníkom]], spravidla 10 rokov). Zálohy sú snímky tých istých údajov a rotujú do 14 dní."],
         ["5. Vaše práva","Môžete požiadať o prístup, opravu, vymazanie, obmedzenie, prenosnosť alebo namietať proti spracúvaniu — napíšte na hello@azzam.coffee a odpovieme do jedného mesiaca. Sťažovať sa môžete na Úrade na ochranu osobných údajov Slovenskej republiky."],
         ["6. Bezpečnosť","Prístup personálu používa samostatné kľúče podľa roly (personál / admin / majiteľ len na čítanie), posielané šifrovane a držané len v karte prehliadača. QR odkazy na stoly nesú podpísaný token, aby sa nedalo objednať na uhádnutý stôl. Údaje platobnej karty sa tejto stránky ani nášho servera nikdy nedotknú."]
       ]},
@@ -2995,23 +3503,23 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
   var GUIDE = {
     en:[
       ["Opening the shift","Open #/orders on the shop screen and sign in with your own role key (staff for the team, admin for the manager, owner read-only). Check the pill says Live and sound is on. In Menu, switch on everything that is available today and switch off anything that ran out — guests see it immediately. Check the table QR cards are on the tables and the printer has 80 mm paper."],
-      ["Orders board","New orders arrive by themselves with a chime, longest waiting first. Move each order forward: Start preparing → Ready → Served / Picked up. Table, counter and pickup orders are labelled by source; filter by status or source when it gets busy. Only the admin key can cancel, move an order back, reopen or delete it — ask the manager instead of working around it."],
+      ["Orders board","Latest activity at the top of the board shows the newest orders, status moves, stock and bundle changes as they happen. New orders arrive by themselves with a chime, longest waiting first. Move each order forward: Start preparing → Ready → Served / Picked up. Table, counter and pickup orders are labelled by source; filter by status or source when it gets busy. Only the admin key can cancel, move an order back, reopen or delete it — ask the manager instead of working around it."],
       ["Order point (counter & tables)","The order point is its own page (Order point button above, or bookmark #/pos on the counter screen) — separate from Orders and Menu. Tap items, open Options for milk, sugar, extra shot or grind, choose Counter or the table number, cash or card at the terminal, then Place order. A table order prints its 80 mm VAT invoice straight away. For cash, type what the guest gave you and the change is calculated."],
-      ["Menu, prices & availability","When something runs out, switch it off in Menu at once — the shop, table menus and order point stop selling it and the server refuses it too. Price changes are admin-only: change, Save & publish, then place a quick test look at the shop page to see the new price. Never edit prices anywhere else."],
+      ["Menu, prices, stock & bundles","When something runs out, switch it off in Menu at once — the shop, table menus and order point stop selling it and the server refuses it too. Prices, stock and bundles are admin-only. Stock left blank is untracked; a number is reserved by every order, returns when an active order is cancelled, and zero means sold out — keep counts honest or guests will be refused at checkout. To create a bundle, choose at least two items, name it in English and Slovak, set the discount and publish; it appears in the shop and at the order point priced by the server from its components. Save & publish, then take a quick look at the shop page. Never edit prices anywhere else."],
       ["Money, invoices & eKasa","Cash at pickup/table and card at the terminal are recorded on the order. The fiscal receipt must come from the eKasa register with its QR code and UID; the printed invoice from this system is the order document, not a substitute fiscal receipt. For a full invoice, open Invoice details and fill in the customer IČO/DIČ before printing."],
       ["Allergens & guests","Every item lists its allergens in Details. If a guest names an allergy, check the item, confirm with the kitchen, and never guess — flavour notes (hazelnut, almond) are tasting notes, not ingredients. Arabic coffee sweetness is asked before simmering, never after."],
-      ["Reports & closing","At closing, check Reports for today: completed sales, average ticket, cancelled. Export the CSV for accounting when asked. Clear finished orders only with the admin key and only after the day's backup is downloaded (System → Download full backup). Switch off anything that will not be available tomorrow morning."],
+      ["Reports & closing","Reports opens with weekly/monthly sales performance — completed revenue, daily average, orders and the change against the previous period — then the period detail. At closing, check Reports for today: completed sales, average ticket, cancelled. Export the CSV for accounting when asked. Clear finished orders only with the admin key and only after the day's backup is downloaded (System → Download full backup). Switch off anything that will not be available tomorrow morning."],
       ["When something breaks","If the board says Offline, orders already received stay visible and the board retries by itself — keep serving, take new orders at the order point, they are saved on the screen and can be resent from Orders. If a guest order cannot be sent, the site offers WhatsApp/email fallback so nothing is lost. Check System → Check now; if the server stays unreachable, call the manager and write orders on paper with table number and time."],
       ["Keys & security","Your key is your signature: never share it, never type it into another website, and lock the board (Key → Lock board) when you leave the screen — it also locks itself after 30 minutes without activity. Staff, admin and owner keys are different on purpose. If a key leaks, tell the manager immediately — it is rotated on the server and the old one stops working at once."]
     ],
     sk:[
       ["Otvorenie zmeny","Otvorte #/orders na obrazovke v obchode a prihláste sa kľúčom svojej roly (personál pre tím, admin pre manažéra, majiteľ len na čítanie). Skontrolujte, že štítok hovorí Naživo a zvuk je zapnutý. V Menu zapnite všetko, čo je dnes dostupné, a vypnite, čo sa minulo — hostia to vidia okamžite. Skontrolujte QR karty na stoloch a papier 80 mm v tlačiarni."],
-      ["Nástenka objednávok","Nové objednávky prichádzajú samy so zvukom, najdlhšie čakajúce prvé. Každú posúvajte dopredu: Začať pripravovať → Hotové → Podané / Vyzdvihnuté. Objednávky od stola, z pultu a na odber sú označené zdrojom; keď je rušno, filtrujte podľa stavu alebo zdroja. Zrušiť, vrátiť, znovu otvoriť alebo vymazať môže len admin kľúč — radšej zavolajte manažéra."],
+      ["Nástenka objednávok","Najnovšia aktivita v hornej časti nástenky ukazuje najnovšie objednávky, zmeny stavov, skladu a balíčkov, ako sa dejú. Nové objednávky prichádzajú samy so zvukom, najdlhšie čakajúce prvé. Každú posúvajte dopredu: Začať pripravovať → Hotové → Podané / Vyzdvihnuté. Objednávky od stola, z pultu a na odber sú označené zdrojom; keď je rušno, filtrujte podľa stavu alebo zdroja. Zrušiť, vrátiť, znovu otvoriť alebo vymazať môže len admin kľúč — radšej zavolajte manažéra."],
       ["Pokladňa (pult a stoly)","Pokladňa je samostatná stránka (tlačidlo Pokladňa vyššie, alebo záložka #/pos na obrazovke pri pulte) — oddelená od Objednávok a Menu. Ťukajte položky, v Možnostiach nastavte mlieko, cukor, extra dávku alebo mletie, vyberte Pult alebo číslo stola, hotovosť alebo kartu na termináli a potom Zadajte objednávku. Objednávka od stola okamžite vytlačí 80 mm faktúru s DPH. Pri hotovosti zadajte, koľko hosť dal, a výdavok sa vypočíta."],
-      ["Menu, ceny a dostupnosť","Keď sa niečo minie, hneď to vypnite v Menu — obchod, menu pri stoloch aj pokladňa to prestanú predávať a server to tiež odmietne. Ceny mení len admin: zmeniť, Uložiť a zverejniť a potom rýchlo skontrolovať novú cenu v obchode. Ceny nikdy nemeňte nikde inde."],
+      ["Menu, ceny, sklad a balíčky","Keď sa niečo minie, hneď to vypnite v Menu — obchod, menu pri stoloch aj pokladňa to prestanú predávať a server to tiež odmietne. Ceny, sklad a balíčky mení len admin. Prázdny sklad sa nesleduje; číslo každá objednávka rezervuje, po zrušení aktívnej objednávky sa vráti a nula znamená vypredané — počty držte pravdivé, inak server hostí pri objednaní odmietne. Balíček vytvoríte výberom aspoň dvoch položiek, názvom anglicky aj slovensky, nastavením zľavy a zverejnením; objaví sa v obchode aj na pokladni s cenou prepočítanou serverom z komponentov. Uložte a zverejnite a potom rýchlo skontrolujte obchod. Ceny nikdy nemeňte nikde inde."],
       ["Peniaze, faktúry a eKasa","Hotovosť pri odbere/stole a karta na termináli sa zapisujú k objednávke. Pokladničný doklad musí vydať registračná pokladnica eKasa s QR kódom a UID; vytlačená faktúra z tohto systému je doklad k objednávke, nie náhrada pokladničného dokladu. Pre plnú faktúru otvorte Detaily faktúry a pred tlačou vyplňte IČO/DIČ zákazníka."],
       ["Alergény a hostia","Každá položka má alergény v Detaile. Ak hosť povie alergiu, skontrolujte položku, potvrďte s kuchyňou a nikdy nehádajte — chuťové tóny (lieskový orech, mandľa) sú chuťové poznámky, nie suroviny. Sladkosť arabskej kávy sa pýta pred varením, nikdy po ňom."],
-      ["Reporty a zatvorenie","Pri zatvorení pozrite Reporty za dnešok: dokončený predaj, priemernú útratu, zrušené. CSV pre účtovníctvo exportujte, keď si ho vypýtajú. Hotové objednávky mažte len admin kľúčom a až po stiahnutí dennej zálohy (Systém → Stiahnuť celú zálohu). Vypnite všetko, čo zajtra ráno nebude dostupné."],
+      ["Reporty a zatvorenie","Reporty sa otvárajú týždenným/mesačným výkonom predaja — dokončenou tržbou, denným priemerom, objednávkami a zmenou oproti predchádzajúcemu obdobiu — a potom detailom obdobia. Pri zatvorení pozrite Reporty za dnešok: dokončený predaj, priemernú útratu, zrušené. CSV pre účtovníctvo exportujte, keď si ho vypýtajú. Hotové objednávky mažte len admin kľúčom a až po stiahnutí dennej zálohy (Systém → Stiahnuť celú zálohu). Vypnite všetko, čo zajtra ráno nebude dostupné."],
       ["Keď niečo nefunguje","Ak nástenka hovorí Offline, už prijaté objednávky zostávajú viditeľné a nástenka to skúša sama znova — obsluhujte ďalej, nové objednávky berte na pokladni, uložia sa na obrazovke a z Objednávok sa dajú poslať znova. Ak sa objednávka hosťa nedá odoslať, stránka ponúkne WhatsApp/e-mail, takže sa nič nestratí. Skontrolujte Systém → Skontrolovať teraz; ak server zostáva nedostupný, zavolajte manažéra a objednávky píšte na papier s číslom stola a časom."],
       ["Kľúče a bezpečnosť","Váš kľúč je váš podpis: nikdy ho nezdieľajte, nikdy ho nepíšte na inú stránku a pri odchode od obrazovky nástenku zamknite (Kľúč → Zamknúť nástenku) — po 30 minútach bez aktivity sa zamkne aj sama. Kľúče personálu, admina a majiteľa sú zámerne rôzne. Ak kľúč unikne, hneď to povedzte manažérovi — na serveri sa vymení a starý okamžite prestane fungovať."]
     ]
@@ -3108,17 +3616,45 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
   }
   function catLabelOf(p){
     var s = STR[lang];
-    return {bags:s.catBags,drinks:s.catDrinks,desserts:s.catDesserts,juices:s.catJuices,sodas:s.catSodas,soon:s.catSoon}[p.cat];
+    return {bundles:s.catBundles,bags:s.catBags,drinks:s.catDrinks,desserts:s.catDesserts,juices:s.catJuices,sodas:s.catSodas,soon:s.catSoon}[p.cat];
+  }
+  function bundleCollage(p){
+    var components = (p.components || []).slice(0, 4);
+    return '<span class="bundle-collage count-' + components.length + '" aria-hidden="true">' +
+      components.map(function(component){
+        var product = BY_ID[component.id];
+        return '<img src="' + (product ? product.img : p.img) + '" alt="" loading="lazy">';
+      }).join("") + "</span>";
+  }
+  function stockNoteHtml(p){
+    var s = STR[lang];
+    if (p.available !== false && p.lowStock && typeof p.stock === "number" && p.stock > 0)
+      return '<span class="stock-note">' + esc(s.onlyLeft.replace("{n}", p.stock)) + "</span>";
+    return "";
   }
   function productCard(p, idx){
-    var s = STR[lang];
+    var s = STR[lang], isBundle = p.kind === "bundle";
     var badge = p.available === false
       ? '<span class="p-badge soldout">' + esc(s.soldOut) + "</span>"
-      : p.badge ? '<span class="p-badge">' + esc(p.badge[lang]) + "</span>" : "";
-    var unit = p.kind === "bag" ? "250 g" : (typeof p.unit === "object" ? p.unit[lang] : p.unit);
+      : isBundle
+        ? '<span class="p-badge discount">' +
+          esc(s.bundleDiscountBadge.replace("{n}", p.discountPercent)) + "</span>"
+        : p.badge ? '<span class="p-badge">' + esc(p.badge[lang]) + "</span>" : "";
+    var unit = isBundle ? s.bundleUnit
+      : p.kind === "bag" ? "250 g"
+      : (typeof p.unit === "object" ? p.unit[lang] : p.unit);
     var meta = p.kind === "bag"
       ? '<div class="p-meta"><span>' + esc(s.roastLabel) + "</span>" + roastDots(p.roast) + "<span>250 g</span></div>"
+      : isBundle ? ""
       : '<div class="p-meta"><span>' + esc(unit) + "</span></div>";
+    var contents = isBundle
+      ? '<ul class="bundle-contents">' + (p.components || []).map(function(component){
+          var name = component.name && typeof component.name === "object"
+            ? component.name[lang] || component.name.en
+            : BY_ID[component.id] ? BY_ID[component.id].name[lang] : component.id;
+          return "<li><b>" + component.qty + " ×</b><span>" + esc(name) + "</span></li>";
+        }).join("") + "</ul>"
+      : "";
     var options = "";
     if (p.kind === "bag"){
       var grind = grindSel[p.id] || (p.id === "arabic" ? "cezve" : "whole");
@@ -3126,19 +3662,33 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
         return '<button type="button" data-grind="' + g + '" data-pid="' + p.id + '" class="' + (g===grind ? "on" : "") + '" aria-pressed="' + (g===grind) + '">' + esc(s.grinds[g]) + "</button>";
       }).join("") + "</div>";
     }
+    var priceHtml = isBundle
+      ? '<span class="p-price"><span class="was">' + money(p.regularPrice) + "</span>" +
+        money(p.price) + '<small class="save">' +
+        esc(s.bundleSaveLabel.replace("{amount}", money(p.savings))) + "</small></span>"
+      : '<span class="p-price">' + money(p.price) + "<small>" + esc(unit) + "</small></span>";
     var foot = p.kind === "soon"
       ? '<div class="p-foot"><span class="p-price">' + esc(s.soonPrice) + "<small>" + esc(unit) + "</small></span>" +
         '<a class="soon-btn" href="mailto:hello@azzam.coffee?subject=' + encodeURIComponent("Notify me — AZZAM Cold Brew Concentrate") + '">' + esc(s.notifyMe) + "</a></div>"
-      : '<div class="p-foot"><span class="p-price">' + money(p.price) + "<small>" + esc(unit) + "</small></span>" +
+      : '<div class="p-foot">' + priceHtml +
         (p.available === false
           ? '<button type="button" class="add-btn" disabled><span>' + esc(s.soldOut) + "</span></button>"
           : '<button type="button" class="add-btn" data-add="' + p.id + '"><svg aria-hidden="true"><use href="#bag-icon"/></svg><span>' + esc(s.addToCart) + "</span></button>") + "</div>";
-    return '<article class="product' + (p.kind === "soon" ? " soon" : "") + (p.available === false ? " soldout" : "") + '" style="--d:' + (idx*0.07) + 's">' +
-      '<div class="p-photo"><button type="button" class="p-photo-btn" data-details="' + p.id + '" aria-label="' + esc(s.details + " — " + p.name[lang]) + '"><img class="p-main" src="' + p.img + '" alt="' + esc(p.name[lang]) + '" loading="lazy"' + (p.pos ? ' style="object-position:' + p.pos + '"' : "") + ">" + badge + "</button></div>" +
+    var photo = isBundle
+      ? bundleCollage(p)
+      : '<img class="p-main" src="' + p.img + '" alt="' + esc(p.name[lang]) + '" loading="lazy"' +
+        (p.pos ? ' style="object-position:' + p.pos + '"' : "") + ">";
+    return '<article class="product' + (p.kind === "soon" ? " soon" : "") +
+      (isBundle ? " bundle-card" : "") + (p.available === false ? " soldout" : "") +
+      '" style="--d:' + (idx*0.07) + 's">' +
+      '<div class="p-photo"><button type="button" class="p-photo-btn" data-details="' + p.id +
+      '" aria-label="' + esc(s.details + " — " + p.name[lang]) + '">' + photo + badge + "</button></div>" +
       '<div class="p-body"><span class="p-cat">' + esc(catLabelOf(p)) + "</span>" +
-      '<h3 class="p-name"><button type="button" class="p-name-btn" data-details="' + p.id + '">' + esc(p.name[lang]) + "</button></h3>" +
-      '<p class="p-notes">' + esc(p.notes[lang]) + "</p>" + meta +
-      '<div><button type="button" class="details-btn" data-details="' + p.id + '">' + esc(s.details) + ' <span aria-hidden="true">→</span></button></div>' +
+      '<h3 class="p-name"><button type="button" class="p-name-btn" data-details="' + p.id + '">' +
+      esc(p.name[lang]) + "</button></h3>" +
+      '<p class="p-notes">' + esc(p.notes[lang]) + "</p>" + contents + meta + stockNoteHtml(p) +
+      '<div><button type="button" class="details-btn" data-details="' + p.id + '">' + esc(s.details) +
+      ' <span aria-hidden="true">→</span></button></div>' +
       options + foot +
       "</div></article>";
   }
@@ -3177,7 +3727,9 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
   }
   function renderFilters(){
     var s = STR[lang];
-    var cats = [["all",s.catAll],["bags",s.catBags],["drinks",s.catDrinks],["desserts",s.catDesserts],["juices",s.catJuices],["sodas",s.catSodas],["soon",s.catSoon]];
+    var cats = [["all",s.catAll]];
+    if (activeBundles().length || activeCat === "bundles") cats.push(["bundles",s.catBundles]);
+    cats = cats.concat([["bags",s.catBags],["drinks",s.catDrinks],["desserts",s.catDesserts],["juices",s.catJuices],["sodas",s.catSodas],["soon",s.catSoon]]);
     $("#filters").innerHTML = cats.map(function(c){
       return '<button type="button" role="tab" data-cat="' + c[0] + '" aria-selected="' + (c[0]===activeCat) + '">' + esc(c[1]) + "</button>";
     }).join("");
@@ -3194,14 +3746,14 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
     }).join("");
   }
   function renderShop(){
-    var list = PRODUCTS.filter(function(p){ return activeCat === "all" || p.cat === activeCat; });
+    var list = sellables().filter(function(p){ return activeCat === "all" || p.cat === activeCat; });
     if (sortBy === "low") list = list.slice().sort(function(a,b){ return (a.price||99)-(b.price||99); });
     if (sortBy === "high") list = list.slice().sort(function(a,b){ return b.price-a.price; });
     if (sortBy === "roast") list = list.slice().sort(function(a,b){ return (b.roast||0)-(a.roast||0); });
     var grid = $("#shopGrid");
     if (activeCat === "all" && sortBy === "featured"){
       grid.style.display = "block";
-      var order = ["bags","drinks","desserts","juices","sodas","soon"];
+      var order = ["bundles","bags","drinks","desserts","juices","sodas","soon"];
       grid.innerHTML = order.map(function(cat){
         var items = list.filter(function(p){ return p.cat === cat; });
         if (!items.length) return "";
@@ -3210,7 +3762,9 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
       }).join("");
     } else {
       grid.style.display = "";
-      grid.innerHTML = list.map(productCard).join("");
+      grid.innerHTML = list.length ? list.map(productCard).join("")
+        : '<div class="shop-empty"><h3>' + esc(STR[lang].shopEmptyT) + "</h3><p>" +
+          esc(STR[lang].shopEmptyP) + "</p></div>";
     }
     bindProductEvents(grid);
   }
@@ -3223,10 +3777,32 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
   function cartTotals(){
     var count = 0, subtotal = 0;
     Object.keys(cart).forEach(function(k){
-      var line = parseKey(k);
-      count += cart[k]; subtotal += cart[k] * unitPrice(BY_ID[line.id], line.opts);
+      var line = parseKey(k), p = BY_ID[line.id];
+      if (!p) return;
+      count += cart[k]; subtotal += cart[k] * unitPrice(p, line.opts);
     });
     return {count:count, subtotal:subtotal, delivery:0, total:subtotal};
+  }
+  /* Known-stock guard for the cart: a product can be held directly
+     and inside bundles at once, so the combined hold is what counts.
+     Unknown healthy stock (guests only see low counts) is left to the
+     server's checkout check. */
+  function cartStockFits(addId, addQty){
+    var required = {};
+    function hold(id, qty){ required[id] = (required[id] || 0) + qty; }
+    function holdLine(id, qty){
+      var p = BY_ID[id];
+      if (!p) return;
+      if (p.kind === "bundle")
+        (p.components || []).forEach(function(c){ hold(c.id, c.qty * qty); });
+      else hold(id, qty);
+    }
+    Object.keys(cart).forEach(function(k){ holdLine(parseKey(k).id, cart[k]); });
+    if (addId) holdLine(addId, addQty || 1);
+    return Object.keys(required).every(function(id){
+      var p = BY_ID[id];
+      return !p || typeof p.stock !== "number" || required[id] <= p.stock;
+    });
   }
   function updateCartBadge(pop){
     var t = cartTotals(), el = $("#cartCount");
@@ -3260,7 +3836,14 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
     setTimeout(function(){ clone.remove(); updateCartBadge(true); }, 980);
   }
   function addToCart(id, grind, btn, opts, qty){
-    if (BY_ID[id] && BY_ID[id].available === false){ toast(STR[lang].soldOut); return; }
+    var product = BY_ID[id];
+    if (!product || product.available === false){ toast(STR[lang].soldOut); return false; }
+    var limit = stockLimit(product);
+    if (limit != null && cartQtyFor(id) + (qty || 1) > limit){
+      toast(limit > 0 ? STR[lang].onlyLeft.replace("{n}", limit) : STR[lang].soldOut);
+      return false;
+    }
+    if (!cartStockFits(id, qty || 1)){ toast(STR[lang].orderStockError); return false; }
     var key = encodeKey(id, grind, opts || {});
     cart[key] = Math.min(99, (cart[key] || 0) + (qty || 1));
     saveCart();
@@ -3274,6 +3857,7 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
       setTimeout(function(){ btn.classList.remove("added"); label.textContent = old; }, 1600);
     }
     toast(BY_ID[id].name[lang] + " — " + STR[lang].addedToast);
+    return true;
   }
   function totalsHTML(t){
     var s = STR[lang];
@@ -3321,7 +3905,16 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
       }).join("");
       box.innerHTML = '<div class="ship-progress"><p>' + (tableNo ? s.pickupInfoTable.replace("{n}", tableNo) : s.pickupInfo) + '</p></div>' +
         items + '<div class="totals">' + totalsHTML(t) + "</div>";
-      $$("[data-inc]", box).forEach(function(b){ b.addEventListener("click", function(){ var k = b.getAttribute("data-inc"); cart[k] = Math.min(99, cart[k] + 1); saveCart(); renderCart(); updateCartBadge(false); }); });
+      $$("[data-inc]", box).forEach(function(b){ b.addEventListener("click", function(){
+        var k = b.getAttribute("data-inc"), line = parseKey(k), p = BY_ID[line.id];
+        var limit = stockLimit(p);
+        if (!p || p.available === false){ toast(s.soldOut); return; }
+        if (limit != null && cartQtyFor(line.id) + 1 > limit){
+          toast(limit > 0 ? s.onlyLeft.replace("{n}", limit) : s.soldOut); return;
+        }
+        if (!cartStockFits(line.id, 1)){ toast(s.orderStockError); return; }
+        cart[k] = Math.min(99, cart[k] + 1); saveCart(); renderCart(); updateCartBadge(false);
+      }); });
       $$("[data-dec]", box).forEach(function(b){ b.addEventListener("click", function(){
         var k = b.getAttribute("data-dec"); cart[k]--; if (cart[k] <= 0) delete cart[k];
         saveCart(); renderCart(); updateCartBadge(false);
@@ -3354,6 +3947,21 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
       });
       if (data.cart) Object.keys(data.cart).forEach(function(k){
         var line = parseKey(k), qty = parseInt(data.cart[k], 10);
+        /* Bundles arrive from the server after first paint: keep the
+           line as a sold-out placeholder until syncBundles fills it
+           with the real name, price and stock. */
+        if (!BY_ID[line.id] && line.id.indexOf("bundle:") === 0){
+          var placeholder = {
+            id:line.id, bundleId:line.id.slice(7), cat:"bundles", kind:"bundle",
+            price:0, regularPrice:0, savings:0, discountPercent:0,
+            active:false, available:false, stock:null, stockTracked:false,
+            components:[], description:{en:"",sk:""},
+            name:{en:"Bundle",sk:"Balíček"}, notes:{en:"",sk:""},
+            img:"assets/asset-04.svg?v=7", pending:true
+          };
+          KNOWN_BUNDLES[line.id] = placeholder;
+          BY_ID[line.id] = placeholder;
+        }
         if (BY_ID[line.id] && BY_ID[line.id].kind !== "soon" && qty > 0){
           cart[encodeKey(line.id, line.grind, line.opts)] = Math.min(99, qty);
           restored += Math.min(99, qty);
@@ -3418,12 +4026,54 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
       else if (active.id === "pmInc" || active.id === "pmDec") refocus = "#" + active.id;
     }
     var s = STR[lang], p = BY_ID[modalId], d = DETAILS[modalId] || {allergens:[], detail:{en:"",sk:""}};
-    var unit = p.kind === "bag" ? "250 g" : (typeof p.unit === "object" ? p.unit[lang] : p.unit);
-    var badge = p.badge ? '<span class="p-badge">' + esc(p.badge[lang]) + "</span>" : "";
+    if (!p){ closeProduct(); return; }
+    var isBundle = p.kind === "bundle";
+    if (isBundle){
+      var union = [];
+      (p.components || []).forEach(function(c){
+        ((DETAILS[c.id] || {}).allergens || []).forEach(function(a){
+          if (union.indexOf(a) < 0) union.push(a);
+        });
+      });
+      d = {allergens:union, detail:{en:"",sk:""}};
+    }
+    var modalLimit = stockLimit(p);
+    var modalMax = modalLimit == null ? 20
+      : Math.max(1, Math.min(20, modalLimit - cartQtyFor(p.id)));
+    if (modalQty > modalMax) modalQty = modalMax;
+    var unit = isBundle ? s.bundleUnit
+      : p.kind === "bag" ? "250 g"
+      : (typeof p.unit === "object" ? p.unit[lang] : p.unit);
+    var badge = p.available === false
+      ? '<span class="p-badge soldout">' + esc(s.soldOut) + "</span>"
+      : isBundle
+        ? '<span class="p-badge discount">' + esc(s.bundleDiscountBadge.replace("{n}", p.discountPercent)) + "</span>"
+        : p.badge ? '<span class="p-badge">' + esc(p.badge[lang]) + "</span>" : "";
     var facts = "<span>" + esc(unit) + "</span>";
+    if (isBundle){
+      facts += "<span><s>" + money(p.regularPrice) + "</s> " + money(p.price) + "</span>";
+      facts += "<span>" + esc(s.bundleSaveLabel.replace("{amount}", money(p.savings))) + "</span>";
+    }
+    if (p.lowStock && typeof p.stock === "number" && p.stock > 0)
+      facts += "<span>" + esc(s.onlyLeft.replace("{n}", p.stock)) + "</span>";
     if (p.kind === "bag") facts += "<span>" + esc(s.roastLabel) + " " + p.roast + "/5</span>";
     if (p.id === "decaf" || hasCaffeine(p))
       facts += "<span>" + esc(p.id === "decaf" ? s.decafNote : s.containsCaffeine) + "</span>";
+    var bundleContents = isBundle
+      ? '<p class="pm-sec">' + esc(s.bundleContents) + '</p><div class="pm-bundle-list">' +
+        (p.components || []).map(function(component){
+          var product = BY_ID[component.id];
+          var name = component.name && typeof component.name === "object"
+            ? component.name[lang] || component.name.en
+            : product ? product.name[lang] : component.id;
+          var regular = typeof component.regularPrice === "number"
+            ? component.regularPrice : product ? product.price * component.qty : 0;
+          return '<div class="pm-bundle-item"><img src="' + (product ? product.img : p.img) +
+            '" alt=""><div><b>' + component.qty + " × " + esc(name) + "</b>" +
+            (product ? "<span>" + esc(catLabelOf(product)) + "</span>" : "") +
+            "</div><span>" + money(regular) + "</span></div>";
+        }).join("") + "</div>"
+      : "";
     var allergens = d.allergens.length
       ? d.allergens.map(function(a){ return "<span>" + esc(s.allergenNames[a] || a) + "</span>"; }).join("")
       : '<span class="none">' + esc(s.allergenNone) + "</span>";
@@ -3452,12 +4102,16 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
         '<button type="button" class="btn" id="pmAdd"><svg aria-hidden="true" style="width:16px;height:16px"><use href="#bag-icon"/></svg><span>' +
         esc(s.addToCart) + " — " + money(unitPrice(p, modalOpts) * modalQty) + "</span></button></div>";
     $("#productModalContent").innerHTML =
-      '<div class="pm-grid"><div class="pm-photo"><img src="' + p.img + '" alt="' + esc(p.name[lang]) + '"' +
-        (p.pos ? ' style="object-position:' + p.pos + '"' : "") + ">" + badge + "</div>" +
+      '<div class="pm-grid"><div class="pm-photo">' +
+        (isBundle ? bundleCollage(p)
+          : '<img src="' + p.img + '" alt="' + esc(p.name[lang]) + '"' +
+            (p.pos ? ' style="object-position:' + p.pos + '"' : "") + ">") +
+        badge + "</div>" +
       '<div class="pm-body"><span class="p-cat">' + esc(catLabelOf(p)) + "</span>" +
         '<h3 id="pmTitle">' + esc(p.name[lang]) + "</h3>" +
         '<p class="pm-notes">' + esc(p.notes[lang]) + "</p>" +
-        '<p class="pm-detail">' + esc(d.detail[lang]) + "</p>" +
+        (d.detail[lang] ? '<p class="pm-detail">' + esc(d.detail[lang]) + "</p>" : "") +
+        bundleContents +
         '<div class="pm-facts">' + facts + "</div>" +
         '<p class="pm-sec">' + esc(s.allergens) + '</p><div class="allergen-chips">' + allergens + "</div>" +
         '<p class="allergen-note">' + esc(s.allergenNote) + "</p>" +
@@ -3481,11 +4135,14 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
     if (refocus){ var again = $(refocus, modalEl); if (again) again.focus({preventScroll:true}); }
     var dec = $("#pmDec"), inc = $("#pmInc"), add = $("#pmAdd");
     if (dec) dec.addEventListener("click", function(){ if (modalQty > 1){ modalQty--; renderModal(); } });
-    if (inc) inc.addEventListener("click", function(){ if (modalQty < 20){ modalQty++; renderModal(); } });
+    if (inc) inc.addEventListener("click", function(){
+      if (modalQty < modalMax && cartStockFits(modalId, modalQty + 1)){ modalQty++; renderModal(); }
+      else toast(modalLimit != null && modalLimit > 0
+        ? s.onlyLeft.replace("{n}", modalLimit) : s.orderStockError);
+    });
     if (add) add.addEventListener("click", function(){
       var grind = p.kind === "bag" ? modalGrind : "std";
-      addToCart(modalId, grind, add, modalOpts, modalQty);
-      closeProduct();
+      if (addToCart(modalId, grind, add, modalOpts, modalQty)) closeProduct();
     });
   }
   $("#pmClose").addEventListener("click", closeProduct);
@@ -3637,6 +4294,29 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
     el.classList.toggle("err", bad);
     return !bad;
   }
+  function orderItemFor(p, grind, opts, qty){
+    var item = {id:p.id, name:p.name[lang],
+      variant:variantLabels(p, grind, opts).join(", "),
+      grind:grind, options:opts, qty:qty, price:unitPrice(p, opts)};
+    if (p.kind === "bundle"){
+      item.type = "bundle"; item.bundleId = p.bundleId;
+      item.nameEn = p.name.en; item.nameSk = p.name.sk;
+      item.regularPrice = p.regularPrice;
+      item.discountPercent = p.discountPercent;
+      item.components = bundleOrderComponents(p, qty);
+    }
+    return item;
+  }
+  function isCatalogOrderError(order){
+    var code = order && order.sendError && order.sendError.code;
+    return code === "insufficient_stock" || code === "item_unavailable" ||
+      code === "price_mismatch" || code === "total_mismatch";
+  }
+  function catalogOrderErrorToast(order){
+    var code = order && order.sendError && order.sendError.code;
+    return STR[lang][code === "insufficient_stock" || code === "item_unavailable"
+      ? "orderStockError" : "orderPriceChanged"];
+  }
   function startComgatePayment(){
     var btn = $("#drawerPrimary"), label = $("#drawerPrimaryLabel");
     var t = cartTotals();
@@ -3656,9 +4336,9 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
       note: $("#fNote").value.trim(),
       items: Object.keys(cart).map(function(k){
         var line = parseKey(k), p = BY_ID[line.id];
-        return {id: p.id, name: p.name[lang], grind: line.grind, options: line.opts,
-                variant: variantLabels(p, line.grind, line.opts).join(", "),
-                qty: cart[k], unitPrice: unitPrice(p, line.opts)};
+        var item = orderItemFor(p, line.grind, line.opts, cart[k]);
+        item.unitPrice = item.price;
+        return item;
       }),
       total: t.total
     };
@@ -3748,9 +4428,7 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
       pickupMode: tableNo ? "table" : pickupMode,
       items: Object.keys(cart).map(function(k){
         var line = parseKey(k), p = BY_ID[line.id];
-        return {id: p.id, name: p.name[lang], variant: variantLabels(p, line.grind, line.opts).join(", "),
-                grind: line.grind, options: line.opts,
-                qty: cart[k], price: unitPrice(p, line.opts)};
+        return orderItemFor(p, line.grind, line.opts, cart[k]);
       }),
       subtotal: t.subtotal, delivery: t.delivery, total: t.total,
       deliveryMethod: tableNo ? "table" : "pickup", payMethod: payMethod,
@@ -3771,8 +4449,16 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
        is only ever shown for an order the shop really received. */
     var started = Date.now();
     sendOrderToServer(lastOrder).then(function(sent){
+      if (!sent && isCatalogOrderError(lastOrder)){
+        saveOrders(loadOrders().filter(function(o){ return o.id !== lastOrder.id; }));
+        btn.classList.remove("loading"); btn.disabled = false;
+        syncDrawerFoot(); fetchMenuOverrides();
+        toast(catalogOrderErrorToast(lastOrder));
+        return;
+      }
       lastOrder.deliveryState = sent ? "sent" : "failed";
       updateStoredOrder(lastOrder);
+      if (sent) fetchMenuOverrides();
       var wait = reduced ? 0 : Math.max(0, 700 - (Date.now() - started));
       setTimeout(finish, wait);
     });
@@ -3845,7 +4531,9 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
       lastOrder.deliveryState = sent ? "sent" : "failed";
       updateStoredOrder(lastOrder);
       renderSuccess();
-      toast(sent ? STR[lang].orderSent : STR[lang].orderSendFailed);
+      if (!sent && isCatalogOrderError(lastOrder)){
+        fetchMenuOverrides(); toast(catalogOrderErrorToast(lastOrder));
+      } else toast(sent ? STR[lang].orderSent : STR[lang].orderSendFailed);
     });
   });
 
@@ -3947,8 +4635,10 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
     if (!ORDERS.endpoint) return Promise.resolve(false);
     var payload = {};
     Object.keys(order).forEach(function(k){
-      if (k !== "deliveryState" && k !== "onServer") payload[k] = order[k];
+      if (k !== "deliveryState" && k !== "onServer" && k !== "sendError")
+        payload[k] = order[k];
     });
+    delete order.sendError;
     /* On the staff screen the key rides along: order-point orders (and
        resending a stuck local order) are then accepted without a table
        token or guest contact details. Guests have no key to send. */
@@ -3958,7 +4648,15 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
       method:"POST", headers:headers,
       body:JSON.stringify(payload)
     }, 12000).then(function(r){
-      if (!r.ok) return false;
+      if (!r.ok){
+        return r.json().then(function(data){
+          order.sendError = {status:r.status, code:(data && data.error) || ""};
+          return false;
+        }, function(){
+          order.sendError = {status:r.status, code:""};
+          return false;
+        });
+      }
       return r.json().then(function(data){
         var stored = data && data.order;
         if (stored){
@@ -4049,6 +4747,8 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
         delete pendingStatus[id];
         renderOrders();
         fetchRemoteOrders(true);
+        fetchMenuOverrides();
+        fetchActivity();
       });
   }
   function fetchRemoteOrders(force){
@@ -4186,7 +4886,9 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
       } else {
         order.deliveryState = "failed";
         updateStoredOrder(order);
-        toast(STR[lang].orderSendFailed);
+        if (isCatalogOrderError(order)){
+          fetchMenuOverrides(); toast(catalogOrderErrorToast(order));
+        } else toast(STR[lang].orderSendFailed);
       }
       renderOrders();
     });
@@ -4227,11 +4929,154 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
         delete pendingStatus[id];
         renderOrders();
         fetchRemoteOrders(true);
+        fetchMenuOverrides();
+        fetchActivity();
       });
   }
   function clockTime(ts){
     var d = new Date(ts);
     return ("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2);
+  }
+  /* ----- latest activity (dashboard) ----- */
+  var activityItems = [], activityLoaded = false, activityExpanded = false;
+  var lastActivityFetch = 0, activityFetching = false;
+  function activityName(value){
+    if (value && typeof value === "object") return value[lang] || value.en || "";
+    return value || "";
+  }
+  function activityRoleLabel(role){
+    var s = STR[lang];
+    return {guest:s.activityGuest, staff:s.roleStaff, admin:s.roleAdmin,
+            owner:s.roleOwner, system:s.staffSystem}[role] || role || "";
+  }
+  function activitySourceLabel(data){
+    var s = STR[lang];
+    if (data.table) return s.tableWord + " " + data.table;
+    return data.source === "counter" ? s.counterWord : s.pickupWord;
+  }
+  function activityChangeText(change){
+    var s = STR[lang], name = activityName(change.name) || change.id;
+    if (Object.prototype.hasOwnProperty.call(change, "stock"))
+      return change.stock == null
+        ? s.actStockUntracked.replace("{name}", name)
+        : s.actStockValue.replace("{name}", name).replace("{n}", change.stock);
+    if (typeof change.price === "number")
+      return s.actPriceValue.replace("{name}", name).replace("{price}", money(change.price));
+    if (typeof change.available === "boolean")
+      return (change.available ? s.actAvailOn : s.actAvailOff).replace("{name}", name);
+    return name;
+  }
+  function activityText(item){
+    var s = STR[lang], d = item.data || {};
+    switch (item.type){
+      case "order_created":
+        return {title:s.actOrderCreated.replace("{source}", activitySourceLabel(d))
+                  .replace("{no}", d.no || ""),
+                detail:(typeof d.total === "number" ? money(d.total) : "") +
+                  (d.bundles ? " · " + s.catBundles + " × " + d.bundles : "")};
+      case "order_status":
+        return {title:s.actOrderStatus.replace("{no}", d.no || "")
+                  .replace("{from}", statusLabel(d.from)).replace("{to}", statusLabel(d.to)),
+                detail:activitySourceLabel(d) +
+                  (typeof d.total === "number" ? " · " + money(d.total) : "")};
+      case "menu_updated":
+      case "stock_updated": {
+        var changes = d.changes || [];
+        var shown = changes.slice(0, 3).map(activityChangeText).join(" · ");
+        if (changes.length > 3)
+          shown += " · " + s.actMoreChanges.replace("{n}", changes.length - 3);
+        return {title:item.type === "stock_updated" ? s.actStockUpdated : s.actMenuUpdated,
+                detail:shown};
+      }
+      case "bundle_created":
+      case "bundle_updated":
+      case "bundle_deleted":
+        return {title:(item.type === "bundle_created" ? s.actBundleCreated
+                  : item.type === "bundle_updated" ? s.actBundleUpdated : s.actBundleDeleted)
+                  .replace("{name}", activityName(d.name)),
+                detail:(typeof d.discountPercent === "number" ? "−" + d.discountPercent + "%" : "") +
+                  (d.items ? " · " + s.bundleItemsCount.replace("{n}", d.items) : "")};
+      case "order_deleted":
+        return {title:s.actOrderDeleted.replace("{no}", d.no || ""),
+                detail:typeof d.total === "number" ? money(d.total) : ""};
+      case "orders_cleared":
+        return {title:s.actOrdersCleared.replace("{n}", d.count || 0), detail:""};
+      case "backup_created":
+        return {title:s.actBackupCreated,
+                detail:d.orders != null ? s.sysOrders.replace("{n}", d.orders) : ""};
+      default:
+        return {title:item.type, detail:""};
+    }
+  }
+  function activityIcon(type){
+    var paths = {
+      order_created:'<path d="M6 8h12l-1 12H7z"/><path d="M9 8a3 3 0 0 1 6 0"/>',
+      order_status:'<path d="M4 12h13"/><path d="m13 6 6 6-6 6"/>',
+      menu_updated:'<path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>',
+      stock_updated:'<path d="m12 3 8 4v10l-8 4-8-4V7z"/><path d="m4 7 8 4 8-4M12 11v10"/>',
+      bundle_created:'<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/>',
+      bundle_updated:'<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/>',
+      bundle_deleted:'<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/>',
+      order_deleted:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+      orders_cleared:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+      backup_created:'<path d="M12 3 5 6v5c0 5 3 8 7 10 4-2 7-5 7-10V6z"/><path d="m9 12 2 2 4-4"/>'
+    };
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" ' +
+      'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      (paths[type] || paths.order_status) + "</svg>";
+  }
+  function renderActivity(){
+    var panel = $("#activityPanel");
+    if (!panel) return;
+    var s = STR[lang], show = boardUnlocked() && staffView === "board";
+    panel.hidden = !show;
+    if (!show) return;
+    var visible = activityExpanded ? activityItems.slice(0, 12) : activityItems.slice(0, 4);
+    panel.innerHTML =
+      '<div class="activity-head"><h3>' + esc(s.activityT) + "</h3>" +
+      '<span class="activity-state' + (activityLoaded ? " live" : "") + '"><i></i>' +
+      esc(activityLoaded ? s.activityLive : s.activityOffline) + "</span>" +
+      (activityItems.length > 4
+        ? '<button type="button" class="activity-toggle" id="activityToggle">' +
+          esc(activityExpanded ? s.activityShowLess : s.activityShowMore) + "</button>"
+        : "") + "</div>" +
+      (visible.length
+        ? '<ol class="activity-list">' + visible.map(function(item){
+            var text = activityText(item);
+            return '<li class="activity-item"><span class="activity-icon">' +
+              activityIcon(item.type) + '</span><div class="activity-main"><b>' +
+              esc(text.title) + "</b>" +
+              (text.detail ? "<span>" + esc(text.detail) + "</span>" : "") +
+              '<small>' + esc(s.activityBy.replace("{role}", activityRoleLabel(item.role))) +
+              "</small></div>" +
+              '<time datetime="' + new Date(item.ts).toISOString() + '">' +
+              esc(timeAgo(item.ts)) + "<span>" + esc(clockTime(item.ts)) + "</span></time></li>";
+          }).join("") + "</ol>"
+        : '<p class="activity-empty">' + esc(s.activityEmpty) + "</p>");
+    var toggle = $("#activityToggle", panel);
+    if (toggle) toggle.addEventListener("click", function(){
+      activityExpanded = !activityExpanded;
+      renderActivity();
+    });
+  }
+  function fetchActivity(force){
+    if (!ORDERS.endpoint || !staffKey() || activityFetching) return;
+    if (!force && Date.now() - lastActivityFetch < 8000) return;
+    activityFetching = true;
+    lastActivityFetch = Date.now();
+    staffFetch("/admin/activity?limit=30", {method:"GET"}).then(function(r){
+      if (!r.ok) throw new Error("activity " + r.status);
+      return r.json();
+    }).then(function(data){
+      activityItems = Array.isArray(data.activity) ? data.activity : [];
+      activityLoaded = true;
+      renderActivity();
+    }).catch(function(){
+      /* An older Worker has no activity feed yet: the panel says so
+         honestly instead of inventing events. */
+      activityLoaded = false;
+      renderActivity();
+    }).then(function(){ activityFetching = false; });
   }
   function renderOrders(){
     var board = $("#ordersBoard");
@@ -4245,6 +5090,7 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
     $("#reportsView").hidden = !unlocked || staffView !== "reports";
     $("#guideView").hidden = !unlocked || staffView !== "guide";
     $("#systemView").hidden = !unlocked || staffView !== "system";
+    renderActivity();
     $("#staffTabBoard").setAttribute("aria-selected", staffView === "board");
     $("#staffTabMenu").setAttribute("aria-selected", staffView === "menu");
     $("#staffTabReports").setAttribute("aria-selected", staffView === "reports");
@@ -4467,10 +5313,37 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
   var posBusy = false, posOrderId = null;
   var POS_CATS = [["drinks","posCatDrinks"],["desserts","posCatDesserts"],
                   ["juices","posCatJuices"],["sodas","posCatSodas"],["bags","posCatBags"]];
+  function posCats(){
+    return activeBundles().length
+      ? [["bundles","posCatBundles"]].concat(POS_CATS) : POS_CATS;
+  }
+  function posStockFits(addId, addQty){
+    var required = {};
+    function holdLine(id, qty){
+      var product = BY_ID[id];
+      if (!product) return;
+      if (product.kind === "bundle")
+        (product.components || []).forEach(function(c){
+          required[c.id] = (required[c.id] || 0) + c.qty * qty;
+        });
+      else required[id] = (required[id] || 0) + qty;
+    }
+    posLines.forEach(function(l){ holdLine(l.id, l.qty); });
+    if (addId) holdLine(addId, addQty || 1);
+    return Object.keys(required).every(function(id){
+      var product = BY_ID[id];
+      return !product || typeof product.stock !== "number" ||
+        required[id] <= product.stock;
+    });
+  }
+  function posQtyFor(id){
+    return posLines.reduce(function(n, l){ return n + (l.id === id ? l.qty : 0); }, 0);
+  }
   function posQty(){ return posLines.reduce(function(n, l){ return n + l.qty; }, 0); }
   function posTotal(){
     return posLines.reduce(function(sum, l){
-      return sum + unitPrice(BY_ID[l.id], l.opts) * l.qty;
+      var p = BY_ID[l.id];
+      return sum + (p ? unitPrice(p, l.opts) * l.qty : 0);
     }, 0);
   }
   function syncPosBadge(){
@@ -4486,8 +5359,9 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
     var leavingMenu = staffView === "menu" && view !== "menu";
     staffView = view;
     renderOrders();
+    if (view === "board"){ fetchRemoteOrders(true); fetchMenuOverrides(); fetchActivity(true); }
     if (view === "menu"){ renderMenuAdmin(); fetchMenuOverrides(); }
-    if (view === "reports"){ renderReports(); fetchServerReport(); }
+    if (view === "reports"){ renderReports(); fetchServerReport(); fetchPerformance(); }
     if (view === "guide") renderGuide();
     if (view === "system"){ renderSystem(); checkHealth(); fetchSystem(); }
     window.scrollTo({top:0, behavior:"auto"});
@@ -4496,7 +5370,8 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
   function renderPos(){
     var s = STR[lang];
     $("#posSearch").placeholder = s.posSearch;
-    $("#posCats").innerHTML = POS_CATS.map(function(c){
+    if (posCat === "bundles" && !activeBundles().length) posCat = "drinks";
+    $("#posCats").innerHTML = posCats().map(function(c){
       return '<button type="button" role="tab" data-pos-cat="' + c[0] +
         '" aria-selected="' + (c[0] === posCat) + '">' + esc(s[c[1]]) + "</button>";
     }).join("");
@@ -4507,32 +5382,52 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
     renderPosTicket();
   }
   function renderPosGrid(){
+    var s = STR[lang];
     var q = ($("#posSearch").value || "").trim().toLowerCase();
-    var items = PRODUCTS.filter(function(p){
+    var items = sellables().filter(function(p){
       if (p.kind === "soon") return false;
       if (q) return p.name.en.toLowerCase().indexOf(q) >= 0 ||
-                    p.name.sk.toLowerCase().indexOf(q) >= 0;
+                    p.name.sk.toLowerCase().indexOf(q) >= 0 ||
+                    (p.kind === "bundle" &&
+                      (bundleContentsText(p.bundle, "en").toLowerCase().indexOf(q) >= 0 ||
+                       bundleContentsText(p.bundle, "sk").toLowerCase().indexOf(q) >= 0));
       return p.cat === posCat;
     });
     $("#posGrid").innerHTML = items.length ? items.map(function(p){
-      var n = posLines.reduce(function(sum, l){ return sum + (l.id === p.id ? l.qty : 0); }, 0);
-      var unit = typeof p.unit === "object" ? p.unit[lang] : (p.unit || "250 g");
+      var n = posQtyFor(p.id), isBundle = p.kind === "bundle";
+      var unit = isBundle
+        ? bundleContentsText(p.bundle, lang) + " · −" + p.discountPercent + "%"
+        : typeof p.unit === "object" ? p.unit[lang] : (p.unit || "250 g");
+      var stock = p.available !== false && p.lowStock &&
+          typeof p.stock === "number" && p.stock > 0
+        ? '<span class="t-stock">' + esc(s.onlyLeft.replace("{n}", p.stock)) + "</span>" : "";
+      var price = p.available === false ? esc(s.soldOut)
+        : isBundle
+          ? '<span class="t-was">' + money(p.regularPrice) + "</span>" + money(p.price)
+          : money(p.price);
       return '<button type="button" class="pos-tile' + (n ? " in-ticket" : "") +
-        (p.available === false ? " soldout" : "") +
+        (isBundle ? " bundle" : "") + (p.available === false ? " soldout" : "") +
         '" data-pos-add="' + p.id + '"' + (p.available === false ? " disabled" : "") + ">" +
         (n ? '<span class="t-count">' + n + "</span>" : "") +
         '<span class="t-name">' + esc(p.name[lang]) + "</span>" +
-        '<span class="t-unit">' + esc(unit) + "</span>" +
-        '<span class="t-price">' + (p.available === false ? esc(STR[lang].soldOut) : money(p.price)) +
+        '<span class="t-unit">' + esc(unit) + "</span>" + stock +
+        '<span class="t-price">' + price +
         '</span><span class="t-plus" aria-hidden="true">+</span></button>';
-    }).join("") : '<div class="pos-none">' + esc(STR[lang].posEmpty) + "</div>";
+    }).join("") : '<div class="pos-none">' + esc(s.posEmpty) + "</div>";
     $$("[data-pos-add]").forEach(function(b){
       b.addEventListener("click", function(){ addPosItem(b.getAttribute("data-pos-add")); });
     });
   }
   function addPosItem(id){
     var p = BY_ID[id];
-    if (!p || posBusy || p.available === false) return;
+    if (!p || posBusy) return;
+    if (p.available === false){ toast(STR[lang].soldOut); return; }
+    var limit = stockLimit(p);
+    if (limit != null && posQtyFor(id) + 1 > limit){
+      toast(limit > 0 ? STR[lang].onlyLeft.replace("{n}", limit) : STR[lang].soldOut);
+      return;
+    }
+    if (!posStockFits(id, 1)){ toast(STR[lang].orderStockError); return; }
     var grind = p.kind === "bag" ? "whole" : "std", opts = defaultOpts(p);
     var key = encodeKey(id, grind, opts), line = null;
     posLines.forEach(function(l){ if (l.key === key) line = l; });
@@ -4543,6 +5438,18 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
     renderPosTicket();
   }
   function changePosQty(key, delta){
+    if (delta > 0){
+      var target = null;
+      posLines.forEach(function(l){ if (l.key === key) target = l; });
+      if (!target) return;
+      var product = BY_ID[target.id], limit = stockLimit(product);
+      if (!product || product.available === false){ toast(STR[lang].soldOut); return; }
+      if (limit != null && posQtyFor(target.id) + delta > limit){
+        toast(limit > 0 ? STR[lang].onlyLeft.replace("{n}", limit) : STR[lang].soldOut);
+        return;
+      }
+      if (!posStockFits(target.id, delta)){ toast(STR[lang].orderStockError); return; }
+    }
     posLines = posLines.filter(function(l){
       if (l.key !== key) return true;
       l.qty += delta;
@@ -4746,11 +5653,7 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
       name: posName.trim(), email: "", phone: "", note: posNote.trim(),
       pickup: null, pickupMode: posWhere === "table" ? "table" : "counter",
       items: posLines.map(function(l){
-        var p = BY_ID[l.id];
-        return {id:p.id, name:p.name[lang],
-                variant:variantLabels(p, l.grind, l.opts).join(", "),
-                grind:l.grind, options:l.opts, qty:l.qty,
-                price:unitPrice(p, l.opts)};
+        return orderItemFor(BY_ID[l.id], l.grind, l.opts, l.qty);
       }),
       subtotal: total, delivery: 0, total: total,
       deliveryMethod: posWhere === "table" ? "table" : "pickup",
@@ -4760,6 +5663,11 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
     var whereLabel = order.table ? s.tableWord + " " + order.table : s.counterWord;
     function done(sent){
       posBusy = false;
+      if (!sent && isCatalogOrderError(order)){
+        fetchMenuOverrides(); renderPos();
+        toast(catalogOrderErrorToast(order));
+        return;
+      }
       order.deliveryState = sent ? "sent" : "failed";
       order.onServer = !!sent;
       recordOrder(order);
@@ -4770,7 +5678,7 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
       toast(sent || !ORDERS.endpoint
         ? s.posPlaced.replace("{no}", order.no).replace("{where}", whereLabel)
         : s.posFailed);
-      if (sent) fetchRemoteOrders(true);
+      if (sent){ fetchRemoteOrders(true); fetchMenuOverrides(); fetchActivity(); }
       /* Table order: placed and paid on this ticket, so Place order
          gives the invoice at once — always the fixed 80 mm VAT
          invoice, straight to the printer, no preview or settings
@@ -4983,14 +5891,38 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
     var d = new Date(ts);
     return d.getDate() + ". " + (d.getMonth() + 1) + ". " + d.getFullYear();
   }
+  function invoiceItems(order){
+    var lines = [];
+    (order.items || []).forEach(function(it){
+      if (it.type === "bundle" && Array.isArray(it.components) && it.components.length){
+        it.components.forEach(function(component){
+          var product = BY_ID[component.id];
+          var qty = component.totalQty || component.qty * it.qty;
+          var gross = Math.round(component.allocatedPrice * it.qty * 100) / 100;
+          var grind = product && product.kind === "bag" && component.grind
+            ? STR.sk.grinds[component.grind] : "";
+          lines.push({
+            id:component.id,
+            name:component.nameSk || (product ? product.name.sk : component.name),
+            variant:(it.nameSk || it.name) + " · −" + it.discountPercent + "%" +
+              (grind ? " · " + grind : ""),
+            qty:qty,
+            price:qty ? gross / qty : gross,
+            gross:gross
+          });
+        });
+      } else lines.push(it);
+    });
+    return lines;
+  }
   function renderInvoiceSheet(){
     if (!invOrder) return;
     enforceInvoiceDefaults();
     var o = invOrder, s = STR[lang];
     var round2 = function(n){ return Math.round(n * 100) / 100; };
-    var lines = (o.items || []).map(function(it){
+    var lines = invoiceItems(o).map(function(it){
       var rate = invVat ? vatRateFor(it, invMode) : 0;
-      var gross = round2(it.price * it.qty);
+      var gross = round2(typeof it.gross === "number" ? it.gross : it.price * it.qty);
       var base = invVat ? round2(gross / (1 + rate / 100)) : gross;
       return {it:it, rate:rate, gross:gross, base:base, vat:round2(gross - base),
               unitBase: invVat ? it.price / (1 + rate / 100) : it.price};
@@ -5134,6 +6066,7 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
       if (!r.ok) return readStaffError(r).then(function(e){ throw e; });
       ordersConnection = "live";
       clearLocal();
+      fetchActivity();
     }).catch(function(e){
       renderOrders();
       toast(noteStaffError(e) || STR[lang].clearFailed);
@@ -5151,6 +6084,7 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
     renderOrders(); renderTables(); renderPos();
     fetchRemoteOrders(true);
     fetchMenuOverrides();
+    fetchActivity(true);
   }
   function clearAccessKey(){
     setStaffKey("");
@@ -5158,7 +6092,13 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
     staffKeyRejected = false;
     ordersConnection = "key";
     tableQrData = null; tablesState = "locked";
+    activityItems = []; activityLoaded = false; activityExpanded = false;
+    bundleForm = null; bundleDeleteArm = null;
+    perfCache = {}; reportCache = {}; systemData = null;
     renderOrders(); renderTables(); renderPos();
+    /* Back to the public catalogue: exact stock and switched-off
+       bundles are dashboard data and leave with the key. */
+    fetchMenuOverrides();
   }
   /* Session expiry: the key already dies with the tab; it now also
      dies after 30 minutes without activity, so a board left open on
@@ -5322,13 +6262,15 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
      Reports compute from the orders on this screen and upgrade to the
      server's full-history aggregate for admin/owner keys. */
   var menuServer = "unknown"; /* unknown | live | pending | offline */
-  var menuPublished = {};     /* id -> {price, available} as the server has it */
-  var menuDraft = {};         /* id -> {price, available} being edited */
+  var menuPublished = {};     /* id -> {price, available(manual), stock} */
+  var menuDraft = {};         /* id -> {price, available(manual), stock} */
   var menuSearchQ = "", menuBusy = false, menuPreview = false;
+  var catalogSupported = false; /* server knows bundles + stock */
   PRODUCTS.forEach(function(p){
-    p.basePrice = p.price; p.available = true;
-    menuPublished[p.id] = {price:p.price, available:true};
-    menuDraft[p.id] = {price:p.price, available:true};
+    p.basePrice = p.price; p.available = true; p.manualAvailable = true;
+    p.stock = null; p.stockTracked = false; p.lowStock = false;
+    menuPublished[p.id] = {price:p.price, available:true, stock:null};
+    menuDraft[p.id] = {price:p.price, available:true, stock:null};
   });
   function apiFetch(path, options){
     options = options || {};
@@ -5340,55 +6282,95 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
     PRODUCTS.forEach(function(p){
       var o = map[p.id];
       p.price = o && typeof o.price === "number" ? o.price : p.basePrice;
-      p.available = !(o && o.available === false);
+      p.manualAvailable = !(o && o.available === false);
+      p.stock = o && typeof o.stock === "number" ? o.stock : null;
+      p.stockTracked = !!(o && (o.stockTracked || typeof o.stock === "number"));
+      p.lowStock = !!(o && (o.lowStock || (typeof o.stock === "number" && o.stock > 0 && o.stock <= 5)));
+      p.available = p.manualAvailable && !(p.stockTracked && p.stock === 0);
     });
-    renderBest(); renderDesserts(); renderShop(); renderCart();
-    /* A menu refresh must not rebuild the ticket under the cashier's
-       fingers: while a ticket field has focus, only the tiles update. */
+    renderBest(); renderDesserts(); renderFilters(); renderShop(); renderCart();
+    /* A catalogue refresh must not rebuild the ticket under the
+       cashier's fingers: while a ticket field has focus, only the
+       tiles update. */
     var ae = document.activeElement;
     if (ae && (ae.id === "posName" || ae.id === "posNote" || ae.id === "posTender")){
       renderPosGrid(); syncPosBadge();
     } else renderPos();
     if (modalId) renderModal();
   }
+  function applyCatalogData(data){
+    var wasLive = menuServer === "live";
+    menuServer = "live";
+    catalogSupported = Array.isArray(data.bundles);
+    var map = {};
+    (data.overrides || []).forEach(function(o){
+      if (BY_ID[o.id] && BY_ID[o.id].kind !== "bundle") map[o.id] = {
+        price:(typeof o.price === "number" ? o.price : BY_ID[o.id].basePrice),
+        available:(typeof o.manualAvailable === "boolean" ? o.manualAvailable : o.available !== false),
+        stock:(typeof o.stock === "number" ? o.stock : null),
+        stockTracked:!!o.stockTracked,
+        lowStock:!!o.lowStock
+      };
+    });
+    var changed = false;
+    var hadUnsaved = menuDirtyIds().length > 0;
+    PRODUCTS.forEach(function(p){
+      var o = map[p.id] || {price:p.basePrice, available:true, stock:null,
+                            stockTracked:false, lowStock:false};
+      var pub = menuPublished[p.id];
+      if (Math.abs(pub.price - o.price) > 0.0001 || pub.available !== o.available ||
+          pub.stock !== o.stock) changed = true;
+      menuPublished[p.id] = {price:o.price, available:o.available, stock:o.stock};
+    });
+    var bundleSignature = JSON.stringify(BUNDLES);
+    syncBundles(catalogSupported ? data.bundles : []);
+    var bundlesChanged = JSON.stringify(BUNDLES) !== bundleSignature;
+    /* Unsaved edits and an unpublished preview are never overwritten
+       by a refresh — the draft stays until Save & publish. */
+    if (!menuPreview && !hadUnsaved){
+      PRODUCTS.forEach(function(p){
+        menuDraft[p.id] = {price:menuPublished[p.id].price,
+                           available:menuPublished[p.id].available,
+                           stock:menuPublished[p.id].stock};
+      });
+    }
+    if (!menuPreview && (changed || bundlesChanged || !wasLive)) applyMenuMap(map);
+    if (staffView === "menu"){
+      var ae = document.activeElement;
+      var editing = ae && (ae.tagName === "INPUT" || ae.tagName === "TEXTAREA") &&
+        ae.closest && ae.closest("#menuAdmin");
+      if (!editing && (changed || bundlesChanged || !wasLive)) renderMenuAdmin();
+      else refreshMenuDirtyUi();
+    }
+    return changed || bundlesChanged;
+  }
+  function fetchPublicMenu(){
+    return fetchWithTimeout(ordersBase() + "/menu", {method:"GET"}, 10000)
+      .then(function(r){
+        if (r.status === 404){
+          menuServer = "pending";
+          if (staffView === "menu") renderMenuAdmin();
+          return null;
+        }
+        if (!r.ok) throw new Error("menu " + r.status);
+        return r.json();
+      }).then(function(data){ if (data) applyCatalogData(data); });
+  }
   function fetchMenuOverrides(){
     if (!ORDERS.endpoint) return;
-    fetchWithTimeout(ordersBase() + "/menu", {method:"GET"}, 10000).then(function(r){
-      if (r.status === 404){ menuServer = "pending"; if (staffView === "menu") renderMenuAdmin(); return null; }
-      if (!r.ok) throw new Error("menu " + r.status);
-      return r.json();
-    }).then(function(data){
-      if (!data) return;
-      var wasLive = menuServer === "live";
-      menuServer = "live";
-      var map = {};
-      (data.overrides || []).forEach(function(o){
-        if (BY_ID[o.id]) map[o.id] = {price:(typeof o.price === "number" ? o.price : BY_ID[o.id].basePrice),
-                                      available:o.available !== false};
+    var request;
+    if (staffKey()){
+      /* Dashboard keys read the exact catalogue: true stock counts and
+         switched-off bundles. A stale key falls back to the public
+         menu so the guest shop never breaks because of it. */
+      request = apiFetch("/admin/catalog", {method:"GET"}).then(function(r){
+        if (r.status === 401 || r.status === 403 || r.status === 404)
+          return fetchPublicMenu();
+        if (!r.ok) throw new Error("catalog " + r.status);
+        return r.json().then(function(data){ applyCatalogData(data); });
       });
-      var changed = false;
-      PRODUCTS.forEach(function(p){
-        var o = map[p.id] || {price:p.basePrice, available:true};
-        if (Math.abs(menuPublished[p.id].price - o.price) > 0.0001 ||
-            menuPublished[p.id].available !== o.available) changed = true;
-        menuPublished[p.id] = {price:o.price, available:o.available};
-      });
-      /* Unsaved edits and an unpublished preview are never overwritten
-         by a refresh — the draft stays until Save & publish. */
-      if (!menuPreview && !menuDirtyIds().length){
-        PRODUCTS.forEach(function(p){
-          menuDraft[p.id] = {price:menuPublished[p.id].price,
-                             available:menuPublished[p.id].available};
-        });
-      }
-      if (!menuPreview && (changed || !wasLive)) applyMenuMap(map);
-      if (staffView === "menu"){
-        var ae = document.activeElement;
-        var editing = ae && ae.tagName === "INPUT" && ae.closest && ae.closest("#menuAdmin");
-        if (!editing && (changed || !wasLive)) renderMenuAdmin();
-        else refreshMenuDirtyUi();
-      }
-    }).catch(function(){
+    } else request = fetchPublicMenu();
+    request.catch(function(){
       if (menuServer === "unknown"){
         menuServer = "offline";
         if (staffView === "menu") renderMenuAdmin();
@@ -5405,7 +6387,8 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
   function menuDirtyIds(){
     return PRODUCTS.filter(function(p){
       var d = menuDraft[p.id], pub = menuPublished[p.id];
-      return Math.abs(d.price - pub.price) > 0.0001 || d.available !== pub.available;
+      return Math.abs(d.price - pub.price) > 0.0001 ||
+        d.available !== pub.available || d.stock !== pub.stock;
     }).map(function(p){ return p.id; });
   }
   function downloadFile(name, text, type){
@@ -5415,6 +6398,324 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
     a.href = url; a.download = name;
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+  }
+  /* ----- bundles in the Menu tab ----- */
+  var bundleForm = null;      /* builder state, kept across rerenders */
+  var bundleBusy = false, bundleDeleteArm = null;
+  function openBundleForm(bundle){
+    bundleForm = {
+      id:bundle ? bundle.id : null,
+      nameEn:bundle ? bundle.name.en : "",
+      nameSk:bundle ? bundle.name.sk : "",
+      descEn:bundle && bundle.description ? bundle.description.en : "",
+      descSk:bundle && bundle.description ? bundle.description.sk : "",
+      discount:bundle ? bundle.discountPercent : 15,
+      active:bundle ? bundle.active !== false : true,
+      search:"",
+      items:{}
+    };
+    if (bundle) (bundle.items || []).forEach(function(item){
+      bundleForm.items[item.id] = item.qty;
+    });
+    renderMenuAdmin();
+    var first = $("#bundleNameEn");
+    if (first) first.focus();
+  }
+  function bundleFormComponents(){
+    if (!bundleForm) return [];
+    return Object.keys(bundleForm.items)
+      .filter(function(id){ return bundleForm.items[id] > 0 && BY_ID[id]; })
+      .map(function(id){ return {id:id, qty:bundleForm.items[id]}; });
+  }
+  function bundleFormPricing(){
+    var components = bundleFormComponents();
+    var regular = components.reduce(function(sum, component){
+      return sum + menuPublished[component.id].price * component.qty;
+    }, 0);
+    regular = Math.round(regular * 100) / 100;
+    var discount = Math.max(0, Math.min(90, Number(bundleForm.discount) || 0));
+    var price = Math.round(regular * (100 - discount)) / 100;
+    return {components:components, regular:regular, price:price,
+            savings:Math.round((regular - price) * 100) / 100};
+  }
+  function bundleStatusChips(bundle){
+    var s = STR[lang], chips = [];
+    chips.push('<span class="bundle-chip' + (bundle.active ? " on" : "") + '">' +
+      esc(bundle.active ? s.bundleStatusActive : s.bundleStatusInactive) + "</span>");
+    if (bundle.active && bundle.available === false)
+      chips.push('<span class="bundle-chip out">' + esc(s.bundleStatusSoldOut) + "</span>");
+    else if (bundle.lowStock && typeof bundle.maxQty === "number")
+      chips.push('<span class="bundle-chip low">' +
+        esc(s.bundleMaxLeft.replace("{n}", bundle.maxQty)) + "</span>");
+    chips.push('<span class="bundle-chip discount">−' + bundle.discountPercent + "%</span>");
+    return chips.join("");
+  }
+  function bundleAdminHtml(){
+    var s = STR[lang], q = menuSearchQ.trim().toLowerCase();
+    var list = BUNDLES.filter(function(bundle){
+      if (!q) return true;
+      return bundle.name.en.toLowerCase().indexOf(q) >= 0 ||
+        bundle.name.sk.toLowerCase().indexOf(q) >= 0 ||
+        bundleContentsText(bundle, "en").toLowerCase().indexOf(q) >= 0 ||
+        bundleContentsText(bundle, "sk").toLowerCase().indexOf(q) >= 0;
+    });
+    var cards = list.length ? list.map(function(bundle){
+      var pseudo = BY_ID[bundle.sellableId || ("bundle:" + bundle.id)];
+      return '<article class="bundle-admin-card">' +
+        '<div class="bundle-admin-thumb">' + (pseudo ? bundleCollage(pseudo) : "") + "</div>" +
+        '<div class="bundle-admin-main"><div class="bundle-admin-title"><b>' +
+          esc(bundle.name[lang] || bundle.name.en) + "</b>" + bundleStatusChips(bundle) + "</div>" +
+          '<p class="bundle-admin-contents">' + esc(bundleContentsText(bundle, lang)) + "</p>" +
+          '<p class="bundle-admin-price"><s>' + money(bundle.regularPrice) + "</s> <b>" +
+          money(bundle.price) + '</b> <span>' +
+          esc(s.bundleSaveLabel.replace("{amount}", money(bundle.savings))) + "</span></p></div>" +
+        (canAdmin()
+          ? '<div class="bundle-admin-actions">' +
+            '<button type="button" class="admin-btn" data-bundle-edit="' + esc(bundle.id) + '">' +
+            esc(s.bundleEdit) + "</button>" +
+            '<button type="button" class="admin-btn danger" data-bundle-delete="' + esc(bundle.id) + '">' +
+            esc(bundleDeleteArm === bundle.id ? s.bundleDeleteConfirm : s.bundleDelete) +
+            "</button></div>"
+          : "") +
+        "</article>";
+    }).join("")
+      : '<div class="bundle-empty">' + esc(s.bundleEmpty) + "</div>";
+    var form = bundleForm ? bundleFormHtml() : "";
+    return '<section class="bundles-admin"><div class="admin-head"><div><h2>' +
+      esc(s.bundlesAdminT) + "</h2><p>" + esc(s.bundlesAdminP) +
+      (!canAdmin() ? " " + esc(s.bundleReadOnly) : "") + "</p></div>" +
+      (canAdmin() && !bundleForm
+        ? '<div class="admin-actions"><button type="button" class="admin-btn primary" id="bundleNew">' +
+          esc(s.bundleNew) + "</button></div>"
+        : "") +
+      "</div>" + form +
+      '<div class="bundle-admin-list">' + cards + "</div></section>";
+  }
+  function bundleFormHtml(){
+    var s = STR[lang], pricing = bundleFormPricing();
+    var q = bundleForm.search.trim().toLowerCase();
+    var picker = PRODUCTS.filter(function(p){
+      return p.kind !== "soon" && (!q ||
+        p.name.en.toLowerCase().indexOf(q) >= 0 ||
+        p.name.sk.toLowerCase().indexOf(q) >= 0 ||
+        catLabelOf(p).toLowerCase().indexOf(q) >= 0);
+    }).map(function(p){
+      var qty = bundleForm.items[p.id] || 0;
+      return '<div class="bundle-pick' + (qty ? " selected" : "") + '">' +
+        '<img src="' + p.img + '" alt=""><div><b>' + esc(p.name[lang]) + "</b><span>" +
+        esc(catLabelOf(p)) + " · " + money(menuPublished[p.id].price) + "</span></div>" +
+        '<span class="bundle-qty"><button type="button" data-bundle-dec="' + p.id +
+        '" aria-label="−">−</button><input type="number" min="0" max="20" step="1" inputmode="numeric" ' +
+        'data-bundle-qty="' + p.id + '" value="' + qty + '" aria-label="' +
+        esc(p.name[lang]) + '"><button type="button" data-bundle-inc="' + p.id +
+        '" aria-label="+">+</button></span></div>';
+    }).join("");
+    return '<form class="bundle-builder" id="bundleBuilder"><h3>' +
+      esc(bundleForm.id ? s.bundleFormEdit : s.bundleFormNew) + "</h3>" +
+      '<div class="bundle-fields">' +
+      '<label><span>' + esc(s.bundleNameEn) + '</span><input id="bundleNameEn" maxlength="80" value="' +
+        esc(bundleForm.nameEn) + '"></label>' +
+      '<label><span>' + esc(s.bundleNameSk) + '</span><input id="bundleNameSk" maxlength="80" value="' +
+        esc(bundleForm.nameSk) + '"></label>' +
+      '<label><span>' + esc(s.bundleDescEn) + '</span><textarea id="bundleDescEn" maxlength="240" rows="2">' +
+        esc(bundleForm.descEn) + "</textarea></label>" +
+      '<label><span>' + esc(s.bundleDescSk) + '</span><textarea id="bundleDescSk" maxlength="240" rows="2">' +
+        esc(bundleForm.descSk) + "</textarea></label>" +
+      '<label class="bundle-discount-field"><span>' + esc(s.bundleDiscount) +
+        '</span><input id="bundleDiscount" type="number" min="1" max="90" step="1" inputmode="decimal" value="' +
+        esc(bundleForm.discount) + '"></label>' +
+      '<div class="bundle-active-field"><span>' + esc(s.bundleActive) + "</span>" +
+        '<button type="button" class="switch" role="switch" id="bundleActive" aria-checked="' +
+        bundleForm.active + '"><span class="track"></span>' +
+        esc(bundleForm.active ? s.bundleStatusActive : s.bundleStatusInactive) + "</button></div>" +
+      "</div>" +
+      '<div class="bundle-picker-head"><b>' + esc(s.bundleComponents) + "</b>" +
+      '<input class="menu-search" id="bundleSearch" type="search" placeholder="' +
+      esc(s.bundleComponentSearch) + '" value="' + esc(bundleForm.search) + '"></div>' +
+      '<div class="bundle-picker">' + picker + "</div>" +
+      '<div class="bundle-summary" id="bundleSummary">' + bundleSummaryHtml(pricing) + "</div>" +
+      '<div class="admin-actions"><button type="submit" class="admin-btn primary" id="bundleSave"' +
+      (bundleBusy ? " disabled" : "") + ">" + esc(s.bundleSaveBtn) + "</button>" +
+      '<button type="button" class="admin-btn" id="bundleCancel">' + esc(s.bundleCancel) +
+      "</button></div></form>";
+  }
+  function bundleSummaryHtml(pricing){
+    var s = STR[lang];
+    pricing = pricing || bundleFormPricing();
+    var count = pricing.components.reduce(function(n, c){ return n + c.qty; }, 0);
+    return "<span><small>" + esc(s.bundleItemsCount.replace("{n}", count)) + "</small><b>" +
+      pricing.components.length + "</b></span>" +
+      "<span><small>" + esc(s.bundleRegular) + "</small><b>" + money(pricing.regular) + "</b></span>" +
+      "<span><small>" + esc(s.bundlePrice) + "</small><b>" + money(pricing.price) + "</b></span>" +
+      "<span><small>" + esc(s.bundleYouSave) + "</small><b>" + money(pricing.savings) + "</b></span>" +
+      (menuDirtyIds().length
+        ? '<p class="bundle-summary-note">' + esc(s.bundleUsesPublished) + "</p>" : "");
+  }
+  function refreshBundleSummary(){
+    var box = $("#bundleSummary");
+    if (box) box.innerHTML = bundleSummaryHtml();
+  }
+  function bindBundleAdmin(box){
+    var s = STR[lang];
+    var newBtn = $("#bundleNew", box);
+    if (newBtn) newBtn.addEventListener("click", function(){ openBundleForm(null); });
+    $$("[data-bundle-edit]", box).forEach(function(b){
+      b.addEventListener("click", function(){
+        var bundle = BUNDLES.filter(function(x){
+          return x.id === b.getAttribute("data-bundle-edit");
+        })[0];
+        if (bundle) openBundleForm(bundle);
+      });
+    });
+    $$("[data-bundle-delete]", box).forEach(function(b){
+      b.addEventListener("click", function(){
+        var id = b.getAttribute("data-bundle-delete");
+        if (bundleDeleteArm !== id){
+          bundleDeleteArm = id;
+          b.textContent = s.bundleDeleteConfirm;
+          setTimeout(function(){
+            if (bundleDeleteArm === id){ bundleDeleteArm = null; renderMenuAdmin(); }
+          }, 4000);
+          return;
+        }
+        bundleDeleteArm = null;
+        deleteBundle(id);
+      });
+    });
+    if (!bundleForm) return;
+    [["#bundleNameEn","nameEn"],["#bundleNameSk","nameSk"],
+     ["#bundleDescEn","descEn"],["#bundleDescSk","descSk"]].forEach(function(pair){
+      var input = $(pair[0], box);
+      if (input) input.addEventListener("input", function(){
+        bundleForm[pair[1]] = input.value;
+      });
+    });
+    var discount = $("#bundleDiscount", box);
+    if (discount) discount.addEventListener("input", function(){
+      bundleForm.discount = discount.value;
+      refreshBundleSummary();
+    });
+    var active = $("#bundleActive", box);
+    if (active) active.addEventListener("click", function(){
+      bundleForm.active = !bundleForm.active;
+      active.setAttribute("aria-checked", bundleForm.active);
+      active.innerHTML = '<span class="track"></span>' +
+        esc(bundleForm.active ? s.bundleStatusActive : s.bundleStatusInactive);
+    });
+    var search = $("#bundleSearch", box);
+    if (search) search.addEventListener("input", function(){
+      bundleForm.search = search.value;
+      var pos = search.selectionStart;
+      renderMenuAdmin();
+      var again = $("#bundleSearch");
+      if (again){ again.focus(); try { again.setSelectionRange(pos, pos); } catch (e) {} }
+    });
+    function setQty(id, qty){
+      qty = Math.max(0, Math.min(20, Math.round(Number(qty) || 0)));
+      if (qty) bundleForm.items[id] = qty;
+      else delete bundleForm.items[id];
+      var input = box.querySelector('[data-bundle-qty="' + id + '"]');
+      if (input){
+        if (document.activeElement !== input) input.value = qty;
+        var row = input.closest ? input.closest(".bundle-pick") : null;
+        if (row) row.classList.toggle("selected", qty > 0);
+      }
+      refreshBundleSummary();
+    }
+    $$("[data-bundle-inc]", box).forEach(function(b){
+      b.addEventListener("click", function(){
+        var id = b.getAttribute("data-bundle-inc");
+        setQty(id, (bundleForm.items[id] || 0) + 1);
+      });
+    });
+    $$("[data-bundle-dec]", box).forEach(function(b){
+      b.addEventListener("click", function(){
+        var id = b.getAttribute("data-bundle-dec");
+        setQty(id, (bundleForm.items[id] || 0) - 1);
+      });
+    });
+    $$("[data-bundle-qty]", box).forEach(function(input){
+      input.addEventListener("input", function(){
+        setQty(input.getAttribute("data-bundle-qty"), input.value);
+      });
+      input.addEventListener("change", function(){
+        input.value = bundleForm.items[input.getAttribute("data-bundle-qty")] || 0;
+      });
+    });
+    var cancel = $("#bundleCancel", box);
+    if (cancel) cancel.addEventListener("click", function(){
+      bundleForm = null;
+      renderMenuAdmin();
+    });
+    var form = $("#bundleBuilder", box);
+    if (form) form.addEventListener("submit", function(e){
+      e.preventDefault();
+      saveBundle();
+    });
+  }
+  function saveBundle(){
+    var s = STR[lang];
+    if (!bundleForm || bundleBusy || !canAdmin()) return;
+    var components = bundleFormComponents();
+    var discount = Number(bundleForm.discount);
+    if (bundleForm.nameEn.trim().length < 2 || bundleForm.nameSk.trim().length < 2){
+      toast(s.bundleNeedName); return;
+    }
+    if (!isFinite(discount) || discount < 1 || discount > 90){
+      toast(s.bundleNeedDiscount); return;
+    }
+    if (components.length < 2){ toast(s.bundleNeedItems); return; }
+    if (!catalogSupported){ toast(s.menuPendingP); return; }
+    bundleBusy = true; renderMenuAdmin();
+    apiFetch("/admin/bundles", {method:"POST", body:JSON.stringify({
+      id:bundleForm.id || undefined,
+      name:{en:bundleForm.nameEn.trim(), sk:bundleForm.nameSk.trim()},
+      description:{en:bundleForm.descEn.trim(), sk:bundleForm.descSk.trim()},
+      discountPercent:discount,
+      active:bundleForm.active,
+      items:components
+    })}).then(function(r){
+      if (!r.ok) return readStaffError(r).then(function(e){ throw e; });
+      return r.json();
+    }).then(function(data){
+      bundleForm = null;
+      applyCatalogData(data);
+      toast(s.bundleSaved);
+      fetchActivity();
+    }).catch(function(e){
+      toast(noteStaffError(e) || s.bundleSaveFail);
+    }).then(function(){
+      bundleBusy = false;
+      if (staffView === "menu") renderMenuAdmin();
+    });
+  }
+  function deleteBundle(id){
+    var s = STR[lang];
+    if (bundleBusy || !canAdmin()) return;
+    if (!catalogSupported){ toast(s.menuPendingP); return; }
+    bundleBusy = true; renderMenuAdmin();
+    apiFetch("/admin/bundles/delete", {method:"POST", body:JSON.stringify({id:id})})
+      .then(function(r){
+        if (!r.ok) return readStaffError(r).then(function(e){ throw e; });
+        return r.json();
+      }).then(function(data){
+        if (bundleForm && bundleForm.id === id) bundleForm = null;
+        applyCatalogData(data);
+        toast(s.bundleDeleted);
+        fetchActivity();
+      }).catch(function(e){
+        toast(noteStaffError(e) || s.bundleSaveFail);
+      }).then(function(){
+        bundleBusy = false;
+        if (staffView === "menu") renderMenuAdmin();
+      });
+  }
+  function stockStatusLabel(stock){
+    var s = STR[lang];
+    if (stock == null) return s.stockUntracked;
+    if (stock === 0) return s.stockOut;
+    if (stock <= 5) return s.stockLow;
+    return s.stockIn;
   }
   function renderMenuAdmin(){
     var box = $("#menuAdmin"); if (!box) return;
@@ -5430,12 +6731,19 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
     }).map(function(p){
       var d = menuDraft[p.id];
       var changed = dirty.indexOf(p.id) >= 0;
-      return '<tr class="' + (changed ? "changed" : "") + (d.available ? "" : " off") + '">' +
+      var stockClass = d.stock == null ? "untracked" : d.stock === 0 ? "out" : d.stock <= 5 ? "low" : "in";
+      return '<tr class="' + (changed ? "changed" : "") + (d.available && d.stock !== 0 ? "" : " off") + '">' +
         '<td><span class="m-name">' + esc(p.name[lang]) + '</span><br><span class="m-cat">' + esc(catLabelOf(p)) + "</span></td>" +
         '<td class="m-base">' + (p.kind === "soon" ? "—" : money(p.basePrice)) + "</td>" +
         '<td><input class="price-input" type="number" min="0" step="0.10" inputmode="decimal" data-menu-price="' + p.id +
           '" value="' + d.price.toFixed(2) + '" aria-label="' + esc(s.menuPrice + " — " + p.name[lang]) + '"' +
           (canPrice && p.kind !== "soon" ? "" : " disabled") + "></td>" +
+        '<td class="m-stock"><input class="stock-input" type="number" min="0" max="100000" step="1" inputmode="numeric" data-menu-stock="' + p.id +
+          '" value="' + (d.stock == null ? "" : d.stock) + '" placeholder="' + esc(s.stockPlaceholder) +
+          '" aria-label="' + esc(s.menuStock + " — " + p.name[lang]) + '"' +
+          (canPrice && p.kind !== "soon" ? "" : " disabled") + '>' +
+          '<span class="stock-status ' + stockClass + '" data-stock-status="' + p.id + '">' +
+          esc(p.kind === "soon" ? "—" : stockStatusLabel(d.stock)) + "</span></td>" +
         '<td><button type="button" class="switch" role="switch" data-menu-avail="' + p.id +
           '" aria-checked="' + d.available + '" aria-label="' + esc(s.menuAvail + " — " + p.name[lang]) + '"' +
           (canAvail ? "" : " disabled") + '><span class="track"></span>' +
@@ -5448,7 +6756,7 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
       esc(s.menuSearch) + '" value="' + esc(menuSearchQ) + '"></div></div>' + banner +
       '<div class="admin-card"><table class="menu-table"><thead><tr><th>' + esc(s.menuItem) +
       '</th><th class="m-base-h">' + esc(s.menuBase) + "</th><th>" + esc(s.menuPrice) + "</th><th>" +
-      esc(s.menuAvail) + "</th></tr></thead><tbody>" + rows + "</tbody></table></div>" +
+      esc(s.menuStock) + "</th><th>" + esc(s.menuAvail) + "</th></tr></thead><tbody>" + rows + "</tbody></table></div>" +
       '<div class="admin-actions">' +
       '<button type="button" class="admin-btn primary" id="menuSave"' + (menuBusy || !dirty.length || isOwner() ? " disabled" : "") + ">" +
       esc(menuBusy ? s.menuSaving : s.menuSave) + "</button>" +
@@ -5457,7 +6765,8 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
       '<button type="button" class="admin-btn" id="menuExport">' + esc(s.menuExport) + "</button>" +
       '<label class="admin-btn" for="menuImportFile" style="cursor:pointer">' + esc(s.menuImport) + "</label>" +
       '<input type="file" id="menuImportFile" accept="application/json,.json" hidden>' +
-      '<button type="button" class="admin-btn" id="menuReset">' + esc(s.menuReset) + "</button></div>";
+      '<button type="button" class="admin-btn" id="menuReset">' + esc(s.menuReset) + "</button></div>" +
+      bundleAdminHtml();
     $("#menuSearch").addEventListener("input", function(e){
       menuSearchQ = e.target.value;
       var pos = e.target.selectionStart;
@@ -5478,9 +6787,37 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
         var row = input.closest ? input.closest("tr") : null;
         if (row) row.classList.toggle("changed", menuDirtyIds().indexOf(id) >= 0);
         refreshMenuDirtyUi();
+        refreshBundleSummary();
       });
       input.addEventListener("change", function(){
         input.value = menuDraft[id].price.toFixed(2);
+        refreshMenuDirtyUi();
+      });
+    });
+    $$("[data-menu-stock]", box).forEach(function(input){
+      var id = input.getAttribute("data-menu-stock");
+      /* Blank means untracked, 0 means sold out. Like prices, the
+         draft updates in place so typing never eats the Save click. */
+      input.addEventListener("input", function(){
+        var raw = String(input.value).trim();
+        if (raw === "") menuDraft[id].stock = null;
+        else {
+          var v = Number(raw);
+          if (isFinite(v) && v >= 0) menuDraft[id].stock = Math.min(100000, Math.round(v));
+        }
+        var status = box.querySelector('[data-stock-status="' + id + '"]');
+        if (status){
+          var stock = menuDraft[id].stock;
+          status.textContent = stockStatusLabel(stock);
+          status.className = "stock-status " +
+            (stock == null ? "untracked" : stock === 0 ? "out" : stock <= 5 ? "low" : "in");
+        }
+        var row = input.closest ? input.closest("tr") : null;
+        if (row) row.classList.toggle("changed", menuDirtyIds().indexOf(id) >= 0);
+        refreshMenuDirtyUi();
+      });
+      input.addEventListener("change", function(){
+        input.value = menuDraft[id].stock == null ? "" : menuDraft[id].stock;
         refreshMenuDirtyUi();
       });
     });
@@ -5494,9 +6831,10 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
     $("#menuSave").addEventListener("click", saveMenu);
     $("#menuExport").addEventListener("click", function(){
       downloadFile("azzam-menu.json", JSON.stringify({
-        type:"azzam-menu", version:1, exportedAt:new Date().toISOString(),
+        type:"azzam-menu", version:2, exportedAt:new Date().toISOString(),
         items:PRODUCTS.map(function(p){
-          return {id:p.id, price:menuDraft[p.id].price, available:menuDraft[p.id].available};
+          return {id:p.id, price:menuDraft[p.id].price,
+                  available:menuDraft[p.id].available, stock:menuDraft[p.id].stock};
         })
       }, null, 2));
     });
@@ -5514,28 +6852,38 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
         var data = JSON.parse(text), items = data && data.items;
         if (!Array.isArray(items) || items.length > 200) throw new Error("bad menu file");
         items.forEach(function(o){
-          if (o && BY_ID[o.id]){
+          if (o && BY_ID[o.id] && BY_ID[o.id].kind !== "bundle"){
             if (typeof o.price === "number" && isFinite(o.price) && o.price >= 0 && o.price <= 999)
               menuDraft[o.id].price = Math.round(o.price * 100) / 100;
             if (typeof o.available === "boolean") menuDraft[o.id].available = o.available;
+            if (o.stock === null) menuDraft[o.id].stock = null;
+            else if (Number.isInteger(o.stock) && o.stock >= 0 && o.stock <= 100000 &&
+                     BY_ID[o.id].kind !== "soon")
+              menuDraft[o.id].stock = o.stock;
           }
         });
         toast(s.menuImported); renderMenuAdmin();
       }).catch(function(){ toast(s.menuImportFail); });
     });
     $("#menuReset").addEventListener("click", function(){
-      PRODUCTS.forEach(function(p){ menuDraft[p.id] = {price:p.basePrice, available:true}; });
+      PRODUCTS.forEach(function(p){
+        menuDraft[p.id] = {price:p.basePrice, available:true, stock:null};
+      });
       renderMenuAdmin();
     });
+    bindBundleAdmin(box);
   }
   function saveMenu(){
     var s = STR[lang], dirty = menuDirtyIds();
     if (!dirty.length || menuBusy) return;
-    /* Staff publish availability only; prices in their payload are
-       refused by the server, so they are never sent. */
+    /* Staff publish availability only; prices and stock in their
+       payload are refused by the server, so they are never sent. */
     var items = dirty.map(function(id){
       var item = {id:id, available:menuDraft[id].available};
-      if (canAdmin() && BY_ID[id].kind !== "soon") item.price = menuDraft[id].price;
+      if (canAdmin() && BY_ID[id].kind !== "soon"){
+        item.price = menuDraft[id].price;
+        item.stock = menuDraft[id].stock;
+      }
       return item;
     });
     /* Only a confirmed 404 (old Worker) means preview-only. If the menu
@@ -5555,19 +6903,9 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
       return r.json();
     }).then(function(data){
       menuPreview = false;
-      menuServer = "live";
-      var map = {};
-      (data.overrides || []).forEach(function(o){
-        if (BY_ID[o.id]) map[o.id] = {price:(typeof o.price === "number" ? o.price : BY_ID[o.id].basePrice),
-                                      available:o.available !== false};
-      });
-      PRODUCTS.forEach(function(p){
-        var o = map[p.id] || {price:p.basePrice, available:true};
-        menuPublished[p.id] = {price:o.price, available:o.available};
-        menuDraft[p.id] = {price:o.price, available:o.available};
-      });
-      applyMenuMap(map);
+      applyCatalogData(data);
       toast(s.menuSaved);
+      fetchActivity();
     }).catch(function(e){
       if (e && e.status === 404){ menuServer = "pending"; menuPreview = true; applyMenuMap(menuDraft); toast(s.menuPreview); }
       else if (!e || !e.status){
@@ -5617,7 +6955,9 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
       byPay[pay].orders++; byPay[pay].revenue += o.total || 0;
       (o.items || []).forEach(function(it){
         var key = it.id || it.name;
-        topMap[key] = topMap[key] || {id:it.id, name:(BY_ID[it.id] ? BY_ID[it.id].name[lang] : it.name), qty:0, amount:0};
+        topMap[key] = topMap[key] || {id:it.id,
+          name:(BY_ID[it.id] && !BY_ID[it.id].pending ? BY_ID[it.id].name[lang]
+            : (lang === "sk" ? it.nameSk : it.nameEn) || it.name), qty:0, amount:0};
         topMap[key].qty += it.qty || 0;
         topMap[key].amount += (it.price || 0) * (it.qty || 0);
       });
@@ -5634,6 +6974,125 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
         .sort(function(a, b){ return b.amount - a.amount; }).slice(0, 12),
       bySource:bySource, byPay:byPay
     };
+  }
+  /* ----- weekly / monthly sales performance ----- */
+  var perfMode = "week", perfCache = {}, perfFetching = {};
+  function perfRange(mode, previous){
+    var days = mode === "month" ? 30 : 7;
+    var now = new Date();
+    var today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    var to = today + 864e5 - (previous ? days * 864e5 : 0);
+    return {from:to - days * 864e5, to:to, days:days};
+  }
+  function perfData(mode){
+    var range = perfRange(mode, false), previous = perfRange(mode, true);
+    var cached = perfCache[mode];
+    if (cached && cached.range.from === range.from) return cached;
+    var orders = loadOrders();
+    return {range:range, current:computeReport(orders, range),
+            previous:computeReport(orders, previous), source:"device"};
+  }
+  function fetchPerformance(){
+    if (!ORDERS.endpoint || !(accessRole === "admin" || accessRole === "owner")) return;
+    var mode = perfMode, range = perfRange(mode, false), previous = perfRange(mode, true);
+    var key = mode + ":" + range.from;
+    if (perfFetching[key]) return;
+    perfFetching[key] = true;
+    function load(r){
+      return apiFetch("/admin/reports?from=" + r.from + "&to=" + r.to, {method:"GET"})
+        .then(function(res){
+          if (!res.ok) throw new Error("reports " + res.status);
+          return res.json();
+        });
+    }
+    Promise.all([load(range), load(previous)]).then(function(results){
+      perfCache[mode] = {range:range, current:results[0], previous:results[1],
+                         source:"server"};
+      if (staffView === "reports") renderReports();
+    }).catch(function(){
+      /* Device figures stay on screen, labelled by the report source. */
+    }).then(function(){ delete perfFetching[key]; });
+  }
+  function perfChartSvg(daily){
+    var width = 720, height = 240, left = 52, right = 16, top = 18, bottom = 36;
+    var plotW = width - left - right, plotH = height - top - bottom;
+    var max = Math.max.apply(null, daily.map(function(d){ return d.revenue; }).concat([0]));
+    var step = max > 500 ? 100 : max > 200 ? 50 : max > 80 ? 20 : max > 30 ? 10 : 5;
+    var yMax = Math.max(step, Math.ceil(max / step) * step);
+    function x(i){ return left + (daily.length === 1 ? plotW / 2 : i * plotW / (daily.length - 1)); }
+    function y(v){ return top + plotH - v / yMax * plotH; }
+    var points = daily.map(function(d, i){ return [x(i), y(d.revenue)]; });
+    var line = points.map(function(pt, i){
+      return (i ? "L" : "M") + pt[0].toFixed(1) + " " + pt[1].toFixed(1);
+    }).join(" ");
+    var area = line + " L" + points[points.length - 1][0].toFixed(1) + " " +
+      (top + plotH) + " L" + points[0][0].toFixed(1) + " " + (top + plotH) + " Z";
+    var grid = [0, .25, .5, .75, 1].map(function(f){
+      var value = yMax * f, yy = y(value);
+      return '<line x1="' + left + '" x2="' + (width - right) + '" y1="' + yy +
+        '" y2="' + yy + '" class="perf-grid"/>' +
+        '<text x="' + (left - 8) + '" y="' + (yy + 4) + '" text-anchor="end" class="perf-axis">' +
+        esc(value >= 10 ? Math.round(value) + " €" : money(value)) + "</text>";
+    }).join("");
+    var labelEvery = Math.max(1, Math.ceil(daily.length / 7));
+    var labels = daily.map(function(d, i){
+      if (i % labelEvery !== 0 && i !== daily.length - 1) return "";
+      var label = new Date(d.date + "T12:00:00").toLocaleDateString(
+        lang === "sk" ? "sk-SK" : "en-GB", {day:"numeric", month:"short"});
+      return '<text x="' + x(i) + '" y="' + (height - 10) +
+        '" text-anchor="middle" class="perf-axis">' + esc(label) + "</text>";
+    }).join("");
+    var bestIndex = 0;
+    daily.forEach(function(d, i){ if (d.revenue > daily[bestIndex].revenue) bestIndex = i; });
+    var dots = daily.map(function(d, i){
+      var label = new Date(d.date + "T12:00:00").toLocaleDateString(
+        lang === "sk" ? "sk-SK" : "en-GB", {weekday:"short", day:"numeric", month:"short"});
+      return '<circle cx="' + points[i][0].toFixed(1) + '" cy="' + points[i][1].toFixed(1) +
+        '" r="' + (i === bestIndex && d.revenue > 0 ? 5 : 3) + '" class="perf-dot' +
+        (i === bestIndex && d.revenue > 0 ? " best" : "") + '"><title>' +
+        esc(label + " · " + money(d.revenue) + " · " +
+          STR[lang].repDayOrders.replace("{n}", d.orders)) + "</title></circle>";
+    }).join("");
+    return '<svg class="perf-chart" viewBox="0 0 ' + width + " " + height +
+      '" role="img" aria-label="' + esc(STR[lang].perfT) + '">' + grid +
+      '<path d="' + area + '" class="perf-area"/><path d="' + line +
+      '" class="perf-line"/>' + dots + labels + "</svg>";
+  }
+  function performanceHtml(){
+    var s = STR[lang], data = perfData(perfMode);
+    var current = data.current, previous = data.previous;
+    var days = data.range.days;
+    var revenue = current.totals.revenue, prevRevenue = previous.totals.revenue;
+    var delta = prevRevenue > 0 ? (revenue - prevRevenue) / prevRevenue * 100 : null;
+    var deltaText = delta == null
+      ? (revenue > 0 ? s.perfNew : "0%")
+      : (delta > 0 ? "+" : "") + delta.toFixed(Math.abs(delta) < 10 ? 1 : 0) + "%";
+    var best = current.daily.slice().sort(function(a, b){ return b.revenue - a.revenue; })[0];
+    var bestText = best && best.revenue > 0
+      ? s.perfBestDay.replace("{date}", new Date(best.date + "T12:00:00")
+          .toLocaleDateString(lang === "sk" ? "sk-SK" : "en-GB",
+            {weekday:"short", day:"numeric", month:"short"}))
+          .replace("{amount}", money(best.revenue))
+      : "";
+    return '<section class="admin-card perf-card"><div class="perf-head"><div><h3>' +
+      esc(s.perfT) + "</h3><p>" + esc(perfMode === "month" ? s.perfMonthP : s.perfWeekP) +
+      "</p></div>" +
+      '<div class="perf-toggle" role="tablist">' +
+      '<button type="button" role="tab" data-perf-mode="week" aria-selected="' +
+        (perfMode === "week") + '">' + esc(s.perfWeek) + "</button>" +
+      '<button type="button" role="tab" data-perf-mode="month" aria-selected="' +
+        (perfMode === "month") + '">' + esc(s.perfMonth) + "</button></div></div>" +
+      '<div class="perf-stats">' +
+      "<span><small>" + esc(s.perfTotal) + "</small><b>" + money(revenue) + "</b></span>" +
+      "<span><small>" + esc(s.perfAvgDay) + "</small><b>" + money(revenue / days) + "</b></span>" +
+      "<span><small>" + esc(s.perfOrders) + "</small><b>" + current.totals.orders + "</b></span>" +
+      '<span class="perf-delta ' + (delta == null || delta >= 0 ? "up" : "down") +
+        '"><small>' + esc(s.perfVsPrev.replace("{n}", days)) + "</small><b>" +
+        esc(deltaText) + "</b></span></div>" +
+      (revenue > 0 ? perfChartSvg(current.daily)
+        : '<p class="perf-empty">' + esc(s.perfNoData) + "</p>") +
+      (bestText ? '<p class="perf-best">' + esc(bestText) + "</p>" : "") +
+      "</section>";
   }
   function renderReports(){
     var box = $("#reportsAdmin"); if (!box) return;
@@ -5674,6 +7133,7 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
         return '<button type="button" role="tab" data-period="' + p[0] + '" aria-selected="' +
           (p[0] === reportPeriod) + '">' + esc(p[1]) + "</button>";
       }).join("") + "</div>" +
+'' + performanceHtml() +
       '<div class="kpi-grid">' +
       '<div class="kpi"><span>' + esc(s.repRevenue) + "</span><b>" + money(t.revenue) + "</b><small>" +
         esc(s.repPlaced) + ": " + money(t.placed) + "</small></div>" +
@@ -5692,6 +7152,12 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
       b.addEventListener("click", function(){
         reportPeriod = b.getAttribute("data-period");
         renderReports(); fetchServerReport();
+      });
+    });
+    $$("[data-perf-mode]", box).forEach(function(b){
+      b.addEventListener("click", function(){
+        perfMode = b.getAttribute("data-perf-mode");
+        renderReports(); fetchPerformance();
       });
     });
     $("#repCsv").addEventListener("click", function(){
@@ -5773,8 +7239,10 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
       type:"azzam-backup-device", exportedAt:new Date().toISOString(),
       orders:loadOrders(),
       menu:PRODUCTS.map(function(p){
-        return {id:p.id, price:menuDraft[p.id].price, available:menuDraft[p.id].available};
-      })
+        return {id:p.id, price:menuDraft[p.id].price,
+                available:menuDraft[p.id].available, stock:menuDraft[p.id].stock};
+      }),
+      bundles:BUNDLES
     }, null, 2);
   }
   function renderSystem(){
@@ -5797,7 +7265,14 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
         '<div class="sys-row"><span>' + esc(s.sysOrdersTotal) + "</span><b>" + (systemData.ordersTotal != null ? systemData.ordersTotal : "—") + "</b></div>" +
         '<div class="sys-row"><span>' + esc(s.sysLastOrder) + "</span><b>" +
           (systemData.lastOrderAt ? new Date(systemData.lastOrderAt).toLocaleString(lang === "sk" ? "sk-SK" : "en-GB") : "—") + "</b></div>" +
-        '<div class="sys-row"><span>' + esc(s.sysOverrides) + "</span><b>" + (systemData.menuOverrides != null ? systemData.menuOverrides : "—") + "</b></div>";
+        '<div class="sys-row"><span>' + esc(s.sysOverrides) + "</span><b>" + (systemData.menuOverrides != null ? systemData.menuOverrides : "—") + "</b></div>" +
+        (systemData.bundlesTotal != null
+          ? '<div class="sys-row"><span>' + esc(s.sysBundles) + "</span><b>" +
+            systemData.bundlesActive + " / " + systemData.bundlesTotal + "</b></div>" +
+            '<div class="sys-row"><span>' + esc(s.sysStock) + "</span><b>" +
+            systemData.stockTracked + " / " + systemData.stockLow + " / " +
+            systemData.stockOut + "</b></div>"
+          : "");
     }
     var snapshots = systemData && systemData.backups && systemData.backups.length
       ? systemData.backups.map(function(b){
@@ -5879,7 +7354,7 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
         if (!r.ok) return readStaffError(r).then(function(e){ throw e; });
         return r.json();
       }).then(function(){
-        toast(s.sysSnapshotDone); fetchSystem();
+        toast(s.sysSnapshotDone); fetchSystem(); fetchActivity(true);
       }).catch(function(e){
         if (e && e.pending) toast(s.sysPending);
         else toast(noteStaffError(e) || s.menuSaveFail);
@@ -6011,7 +7486,11 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
     document.title = STR[lang].titles[r];
     document.body.classList.toggle("staff-mode", r === "orders");
     document.body.classList.toggle("pos-mode", r === "pos");
-    if (r === "orders"){ renderOrders(); fetchRemoteOrders(true); fetchMenuOverrides(); requestWakeLock(); }
+    if (r === "orders"){
+      renderOrders(); fetchRemoteOrders(true); fetchMenuOverrides(); fetchActivity(true);
+      if (staffView === "reports"){ fetchServerReport(); fetchPerformance(); }
+      requestWakeLock();
+    }
     else if (r === "pos"){
       /* The order point always opens on the latest published menu, so
          a price or sold-out switch published from the Menu dashboard
@@ -6098,9 +7577,14 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
   setInterval(function(){
     if (route === "orders" || route === "pos"){
       fetchRemoteOrders(); renderOrders();
-      /* Published menu changes land on the open order point within
-         seconds; fetchMenuOverrides only re-renders on a real change. */
-      if (route === "pos" && !document.hidden) fetchMenuOverrides();
+      /* Published menu, stock, bundle and activity changes land on
+         the open dashboard/order point within seconds; the catalogue
+         fetch only re-renders on a real change and never overwrites
+         an unsaved draft or a focused ticket field. */
+      if (!document.hidden){
+        fetchMenuOverrides();
+        if (route === "orders") fetchActivity();
+      }
     }
   }, 10000);
   /* published menu changes reach open guest tabs within a few minutes;
@@ -6110,7 +7594,11 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
     if (route === "orders" && staffView === "system" && !document.hidden) checkHealth();
   }, 60000);
   document.addEventListener("visibilitychange", function(){
-    if (!document.hidden && (route === "orders" || route === "pos")){ fetchRemoteOrders(true); renderOrders(); fetchMenuOverrides(); requestWakeLock(); }
+    if (!document.hidden && (route === "orders" || route === "pos")){
+      fetchRemoteOrders(true); renderOrders(); fetchMenuOverrides();
+      if (route === "orders") fetchActivity(true);
+      requestWakeLock();
+    }
   });
 })();
 </script>

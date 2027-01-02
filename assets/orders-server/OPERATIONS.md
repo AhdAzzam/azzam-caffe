@@ -1,16 +1,18 @@
 # AZZAM Coffee — operations, backup, monitoring, domains
 
-The staff workspace (`#/orders` on the site) is now six tools in one:
-**Orders · Order point · Menu · Reports · Guide · System**. This file is
+The staff workspace (`#/orders` on the site) is five tools in one —
+**Orders · Menu · Reports · Guide · System** — and the order point
+(`#/pos`) is its own standalone cashier page. This file is
 the owner's companion: what runs where, how backup and monitoring work,
 what still needs a human decision, and the domain shortlist.
 
 ## Deploying the Worker (one command)
 
 The website half of every update ships with the repository. The Worker
-half — most recently the 2027-01-02 security audit (failed-sign-in rate
-limit, minimal public health, security headers, JSON-only bodies) —
-needs one deploy with the owner's Cloudflare login:
+half — most recently bundles, per-product stock, latest activity and
+Bratislava-day reports (`2027-01-02-bundles-stock-activity`), after the
+2027-01-02 security audit — needs one deploy with the owner's
+Cloudflare login:
 
 ```bash
 cd assets/orders-server
@@ -19,14 +21,18 @@ curl https://azzam-orders.ahdazzam01.workers.dev/health
 # expect {"ok":true,"service":"azzam-orders",...} — liveness only,
 # no version or key configuration (that is admin/owner data now)
 curl https://azzam-orders.ahdazzam01.workers.dev/menu
-# expect {"ok":true,"overrides":[...]}
+# expect {"ok":true,"overrides":[...],"bundles":[...]}
+curl -i https://azzam-orders.ahdazzam01.workers.dev/admin/activity
+# expect 401 without a key — activity is dashboard data
 ```
 
 Then open the site's **System** tab with the admin or owner key: the
-server version there should read `2027-01-02-security-audit`. No schema
-step to remember: the Worker creates `menu_overrides` and `backups`
-tables itself on first use (`schema.sql` also carries them for fresh
-installs). Secrets are untouched by the deploy, and the site works
+server version there should read `2027-01-02-bundles-stock-activity`.
+No schema step to remember: the Worker migrates itself on first use
+(stock column on `menu_overrides`, plus `bundles` and `activity_log`
+tables; `schema.sql` also carries them for fresh installs). Existing
+prices, availability and orders are untouched; stock starts untracked
+and no bundle exists until the admin creates one. Secrets are untouched by the deploy, and the site works
 with both Worker versions, so order of publishing does not matter.
 
 ## Who may do what
@@ -36,6 +42,9 @@ with both Worker versions, so order of publishing does not matter.
 | See orders, move them forward, order point | ✓ | ✓ | read-only |
 | Switch an item's availability (sold out) | ✓ | ✓ | — |
 | Change a price and publish | — | ✓ | — |
+| Set tracked stock (blank = untracked, 0 = sold out) | — | ✓ | — |
+| Create / edit / delete discounted bundles | — | ✓ | — |
+| See latest activity + exact stock counts | ✓ | ✓ | ✓ |
 | Sales reports (full history) | device copy | ✓ | ✓ |
 | Download full backup | — | ✓ | ✓ |
 | Create a server snapshot | — | ✓ | — |
@@ -45,15 +54,39 @@ with both Worker versions, so order of publishing does not matter.
 The Worker enforces this on every endpoint; the page only hides controls
 a key may not use.
 
+## Bundles, stock, activity — daily operation
+
+- **Stock:** in Menu, blank = untracked (never sells out by count), a
+  number = tracked, `0` = sold out in the shop, at tables and at the
+  order point. Orders reserve tracked stock immediately; cancelling or
+  deleting an active order returns it, reopening takes it again, served
+  orders keep it consumed. Keep counts honest: if the shelf and the
+  number disagree, guests are refused at checkout or staff oversell.
+  Low stock (≤5) is flagged in Menu; guests see "Only N left" at ≤10.
+- **Bundles:** Menu → Discounted bundles → New bundle. Pick at least two
+  items with quantities, name it in English and Slovak, set the discount,
+  publish. It appears in the shop's Bundles shelf and the order point's
+  Bundles tab, priced by the server from the components — if a component
+  price changes, the bundle price follows on the next catalogue refresh.
+  A bundle sells out by itself when any component's tracked stock (or
+  availability) runs out; switch it off to hide it without deleting it.
+  Bundle items are standard serve only — no milk/sugar/grind choices.
+- **Latest activity:** top of the Orders board — newest orders, status
+  moves, stock/menu/bundle changes and snapshots, with the acting role.
+  It holds no guest personal data and clears itself after 90 days.
+- **Performance chart:** Reports opens with weekly/monthly completed
+  sales (revenue, daily average, orders, change vs the previous period).
+  Admin/owner read the full server history; staff see this device's copy.
+
 ## Backup — three layers
 
 1. **Nightly server snapshots.** The existing 03:17 UTC cron now first
-   snapshots all orders + menu settings into the `backups` table and
+   snapshots all orders + menu settings (exact stock) + bundles + recent activity into the `backups` table and
    keeps the last 14. Covers accidental deletion / clearing. It lives in
    the same D1 database, so it does **not** cover losing the database.
 2. **Downloadable full backup.** System tab → *Download full backup*
-   (admin/owner) saves one JSON file with every order and the menu
-   settings. Download one weekly and before clearing finished orders or
+   (admin/owner) saves one JSON file with every order, the menu
+   settings with exact stock, all bundles and recent activity. Download one weekly and before clearing finished orders or
    rotating keys. It contains guest names/contacts: keep it private,
    never commit it to the public repository.
 3. **Cloudflare D1 Time Travel.** D1 keeps point-in-time restore for the
@@ -62,16 +95,20 @@ a key may not use.
    covers database loss; check the retention window in the dashboard.
 
 Restore: orders can be re-imported from a backup JSON by re-POSTing them
-(ids are idempotent, so no duplicates); menu settings restore through
-Menu → Import JSON. Test a restore once before opening day.
+(ids are idempotent, so no duplicates); menu settings including stock
+restore through Menu → Import JSON; bundles are recreated in Menu →
+Discounted bundles from the backup's bundle list. Test a restore once
+before opening day.
 
 ## Monitoring
 
 - **In the workspace:** System tab checks `/health` on open and every
   minute while open, shows response time, server version, which keys are
-  configured, orders stored, last order, active menu overrides, snapshot
-  list, and this session's check history. The Orders board pill already
-  shows Live / Offline and retries by itself.
+  configured, orders stored, last order, active menu overrides, bundle
+  counts, stock tracked/low/out counts, snapshot list, and this
+  session's check history. The Orders board pill already shows Live /
+  Offline and retries by itself, and Latest activity shows who changed
+  what most recently.
 - **Outside the café (recommended, needs an account):** point a free
   uptime monitor (e.g. UptimeRobot, Better Stack) at
   `https://azzam-orders.ahdazzam01.workers.dev/health` every 5 minutes
