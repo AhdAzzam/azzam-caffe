@@ -122,7 +122,13 @@ with the admin (or owner) key.
 | `POST /orders/delete` | admin | Body `{"id": …}`. Delete that one order outright. |
 | `GET /admin/table-qr` | admin/owner (view) | The 20 table QR codes for the `#/tables` sheet, generated on the server. Each code carries a token signed with `TABLE_TOKEN_SECRET`; the codes are stored nowhere — not in the page, not in this repository — and cannot be recreated from public code. The staff key gets `403 insufficient_role`. |
 | `GET /table/verify?table=N&t=…` | guest | Verifies a table link's signed token before the site enters table mode. Table orders must carry the same token (`tableToken`); unsigned or guessed links get `403 invalid_table_link`. |
-| `GET /health` | anyone | Liveness + database + which access keys are configured (`keysConfigured`, booleans only). |
+| `GET /menu` | anyone | Published menu overrides (price / availability) from the staff Menu dashboard. Guests' shop, table menus and order point apply them; empty list = standard catalogue. |
+| `POST /admin/menu` | admin (price + availability), staff (availability only) | Publish menu changes: `{"items":[{id, price?, available?}]}`. Owner is read-only (403); a price in a staff payload is refused. Back-to-standard rows are deleted. Orders are then validated and charged at the published price, and sold-out items are refused `409 item_unavailable`. |
+| `GET /admin/reports?from=<ms>&to=<ms>` | admin/owner | Sales aggregate: daily revenue (done orders), totals, average ticket, cancelled, top products, by source and payment. No guest names/contacts. Range capped at 400 days. |
+| `GET /admin/backup` | admin/owner | Full JSON backup download: all orders (latest 5000) + menu overrides. Contains guest contacts — keep private. |
+| `POST /admin/backup/run` | admin | Create a server snapshot now (the nightly cron also snapshots; last 14 kept). |
+| `GET /admin/system` | admin/owner | Orders stored, last order, active menu overrides, snapshot list, version, keys configured. |
+| `GET /health` | anyone | Liveness + database + version + which access keys are configured (`keysConfigured`, booleans only). |
 | `POST /payments/comgate` | — | **Stub:** `501 comgate_not_configured` until the merchant account exists. |
 
 Browser calls are accepted only from `ALLOWED_ORIGINS` in `wrangler.toml`
@@ -134,10 +140,14 @@ or wrong key `401 access_key_required`.
 
 ## Rules worth knowing
 
-- **Prices live in two places** — `PRODUCTS` in `../../index.html` and
-  `MENU` in `worker.js`. Change both and redeploy the Worker, or orders at
-  the new price are rejected and the guest is offered the WhatsApp/email
-  fallback instead (nothing is silently lost). Same for new products.
+- **Prices** — `MENU` in `worker.js` (mirrored by `PRODUCTS` in
+  `../../index.html`) is the standard catalogue. Day-to-day price and
+  availability changes are published from the staff **Menu** dashboard
+  (`#/orders` → Menu) into `menu_overrides` and apply everywhere with no
+  redeploy: admin changes prices, staff switch availability, owner only
+  looks. Adding a brand-new product still means editing both catalogues
+  and redeploying. See `OPERATIONS.md` for backup, monitoring, SEO and
+  the domain shortlist.
 - **Cash only for guests through `/orders`.** Online card orders will be
   created by the Comgate flow after payment verification, so a "paid"
   order cannot be faked from a browser. Staff with a valid key may record
@@ -156,6 +166,11 @@ or wrong key `401 access_key_required`.
   order intake answers `503` and the website falls back to WhatsApp/email
   rather than storing orders nobody can read. A missing admin/owner key
   only disables that level — staff work continues.
+- **Backup.** The nightly cron first snapshots orders + menu into the
+  `backups` table (last 14 kept), and admin/owner can download a full
+  JSON backup from the System tab any time. Snapshots share the database,
+  so also download backups off-site and know D1 Time Travel exists —
+  `OPERATIONS.md` explains the three layers.
 - **Retention.** A nightly cron deletes finished orders after 30 days and
   everything after 90 days (names, phones, emails included). Use
   **Clear finished** (admin+) on the board for sooner. Orders are personal

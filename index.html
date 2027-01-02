@@ -4,8 +4,37 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
-<meta name="description" content="AZZAM — a coffee brand from Bratislava. Espresso blends, Arabic cardamom coffee and café desserts, roasted and baked in small batches.">
+<meta name="description" content="AZZAM — a coffee brand from Bratislava. Espresso blends, Arabic cardamom coffee and café desserts, roasted and baked in small batches. Order ahead for pickup, or scan your table to order.">
 <meta name="theme-color" content="#3b2314">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<!-- Content-Security-Policy: this page only talks to itself, Google Fonts and
+     the orders Worker. Card details never touch this site (Comgate hosts them).
+     frame-ancestors / HSTS need real HTTP headers — set them at the host or
+     behind the custom domain (see assets/orders-server/OPERATIONS.md). -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://azzam-orders.ahdazzam01.workers.dev; base-uri 'self'; form-action 'self' mailto:; object-src 'none'">
+<link rel="canonical" href="https://ahdazzam.github.io/azzam-caffe/">
+<link rel="alternate" hreflang="en" href="https://ahdazzam.github.io/azzam-caffe/">
+<link rel="alternate" hreflang="sk" href="https://ahdazzam.github.io/azzam-caffe/">
+<link rel="alternate" hreflang="x-default" href="https://ahdazzam.github.io/azzam-caffe/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AZZAM Coffee">
+<meta property="og:title" content="AZZAM — Coffee Brand, Bratislava">
+<meta property="og:description" content="Espresso discipline with an Arabic soul. Small-batch roasted in Bratislava — order ahead for pickup, or scan your table.">
+<meta property="og:url" content="https://ahdazzam.github.io/azzam-caffe/">
+<meta property="og:image" content="https://ahdazzam.github.io/azzam-caffe/assets/asset-03.svg">
+<meta property="og:image:alt" content="AZZAM coffee bag beside a brass cezve and a cup of coffee">
+<meta property="og:locale" content="en_GB">
+<meta property="og:locale:alternate" content="sk_SK">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="AZZAM — Coffee Brand, Bratislava">
+<meta name="twitter:description" content="Espresso discipline with an Arabic soul. Small-batch roasted in Bratislava.">
+<meta name="twitter:image" content="https://ahdazzam.github.io/azzam-caffe/assets/asset-03.svg">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"CafeOrCoffeeShop","name":"AZZAM Coffee","slogan":"Espresso discipline with an Arabic soul.","description":"Coffee brand from Bratislava — Italian espresso discipline, Arabic cardamom ritual. Small-batch roasted, order ahead for pickup or order at your table.","url":"https://ahdazzam.github.io/azzam-caffe/","image":"https://ahdazzam.github.io/azzam-caffe/assets/asset-03.svg","email":"hello@azzam.coffee","priceRange":"€","currenciesAccepted":"EUR","paymentAccepted":"Cash","servesCuisine":["Coffee","Desserts"],"address":{"@type":"PostalAddress","addressLocality":"Bratislava","addressCountry":"SK"}}
+</script>
+<link rel="preload" as="image" href="assets/asset-03.svg?v=7" fetchpriority="high">
+<link rel="dns-prefetch" href="https://azzam-orders.ahdazzam01.workers.dev">
 <link rel="icon" href="assets/asset-01.svg?v=5" type="image/svg+xml">
 <title>AZZAM — Coffee Brand, Bratislava</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -408,6 +437,112 @@ footer a:hover{color:var(--paper);padding-left:6px}
 .toast.show{transform:translate(-50%,0);opacity:1;visibility:visible}
 .bottom-nav{display:none}
 
+/* ---------- sold out (menu availability) ---------- */
+.product.soldout .p-photo img.p-main{filter:grayscale(.55) saturate(.6)}
+.p-badge.soldout{background:var(--wine);color:#f6e8e4}
+.add-btn[disabled]{background:var(--mist);color:var(--muted);cursor:not-allowed;transform:none}
+.add-btn[disabled]:hover{background:var(--mist);transform:none}
+.pos-tile.soldout{opacity:.45}
+.pos-tile.soldout .t-price{text-decoration:line-through}
+
+/* ---------- staff admin: menu / reports / guide / system ---------- */
+.admin-wrap{margin-top:18px}
+.admin-head{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:16px}
+.admin-head h2{font-family:var(--sans);font-size:24px;font-weight:700;color:var(--brown);letter-spacing:.01em}
+.admin-head p{color:var(--muted);font-size:14.5px;max-width:62ch;margin-top:2px}
+.admin-actions{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
+.admin-btn{appearance:none;border:1.5px solid var(--st-line,#ddcbb0);background:var(--st-card,#fffdf8);border-radius:12px;padding:11px 18px;font-size:13.5px;font-weight:700;color:var(--brown);min-height:46px;display:inline-flex;align-items:center;gap:8px;transition:background .25s,border-color .25s}
+.admin-btn:hover{border-color:var(--brass)}
+.admin-btn.primary{background:var(--brown);border-color:var(--brown);color:var(--paper)}
+.admin-btn.primary:hover{background:var(--brown2)}
+.admin-btn[disabled]{opacity:.45;cursor:not-allowed}
+.admin-banner{border:1.5px solid #e3c98f;background:#fbf3dd;color:#6b4d12;border-radius:14px;padding:14px 18px;font-size:14.5px;margin-bottom:16px}
+.admin-banner.ok{border-color:#b9d2ba;background:#eef6ee;color:#2f5d3a}
+.admin-banner b{font-weight:800}
+.admin-card{background:var(--st-card,#fffdf8);border:1.5px solid var(--st-line,#e0d0b4);border-radius:18px;padding:20px 22px;margin-bottom:16px}
+.admin-card h3{font-family:var(--sans);font-size:17px;font-weight:700;color:var(--brown);margin-bottom:12px}
+.menu-search{appearance:none;border:1.5px solid var(--st-line,#e0d0b4);background:var(--st-card,#fffdf8);border-radius:12px;padding:12px 16px;font-family:var(--sans);font-size:15px;color:var(--ink);min-width:min(320px,100%)}
+.menu-table{width:100%;border-collapse:collapse;font-size:15px}
+.menu-table th{text-align:left;font-size:11.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);padding:10px 10px;border-bottom:2px solid var(--st-line,#e0d0b4)}
+.menu-table td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
+.menu-table tr.changed td{background:#fbf3dd}
+.menu-table tr.off td .m-name{color:var(--faint);text-decoration:line-through}
+.m-name{font-weight:700;color:var(--brown)}
+.m-cat{font-size:12px;color:var(--faint);text-transform:uppercase;letter-spacing:.1em;font-weight:700}
+.m-base{color:var(--muted);white-space:nowrap}
+.price-input{width:104px;appearance:none;border:1.5px solid var(--st-line,#e0d0b4);border-radius:10px;padding:9px 10px;font-family:var(--sans);font-size:15px;font-weight:700;color:var(--brown);background:#fff}
+.price-input:focus{outline:none;border-color:var(--brass);box-shadow:0 0 0 3px rgba(201,164,92,.2)}
+.price-input[disabled]{background:var(--ground);color:var(--muted)}
+.switch{appearance:none;border:none;background:transparent;display:inline-flex;align-items:center;gap:9px;font-family:var(--sans);font-size:13.5px;font-weight:700;color:var(--brown);padding:6px 2px;min-height:44px}
+.switch .track{width:50px;height:28px;border-radius:999px;background:#cdb894;position:relative;transition:background .25s;flex:none}
+.switch .track::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fffdf8;box-shadow:0 2px 6px rgba(59,35,20,.35);transition:transform .25s var(--ease)}
+.switch[aria-checked="true"] .track{background:#2f5d3a}
+.switch[aria-checked="true"] .track::after{transform:translateX(22px)}
+.switch[disabled]{opacity:.5;cursor:not-allowed}
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:16px}
+.kpi{background:var(--st-card,#fffdf8);border:1.5px solid var(--st-line,#e0d0b4);border-radius:18px;padding:18px 20px}
+.kpi span{display:block;font-size:11.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--faint)}
+.kpi b{display:block;font-size:32px;font-weight:800;color:var(--brown);line-height:1.15;margin-top:4px}
+.kpi small{color:var(--muted);font-size:13px}
+.period-tabs{display:flex;flex-wrap:wrap;gap:8px}
+.period-tabs button{appearance:none;border:1.5px solid var(--st-line,#e0d0b4);background:var(--st-card,#fffdf8);border-radius:999px;padding:10px 18px;font-size:14px;font-weight:700;color:var(--muted);min-height:46px}
+.period-tabs button[aria-selected="true"]{background:var(--brown);border-color:var(--brown);color:var(--paper)}
+.report-cols{display:grid;grid-template-columns:1.6fr 1fr;gap:16px;align-items:start}
+.mini-table{width:100%;border-collapse:collapse;font-size:14.5px}
+.mini-table td,.mini-table th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
+.mini-table th{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
+.mini-table .num{text-align:right;font-weight:700;color:var(--brown);white-space:nowrap}
+.bar-row{display:grid;grid-template-columns:110px 1fr 86px;gap:12px;align-items:center;padding:5px 0;font-size:13.5px}
+.bar-row .bar{height:16px;border-radius:6px;background:var(--brown-soft);overflow:hidden}
+.bar-row .bar i{display:block;height:100%;background:var(--brass);border-radius:6px;min-width:0}
+.bar-row .bv{text-align:right;font-weight:700;color:var(--brown)}
+.guide-sec{margin-bottom:14px}
+.guide-sec h3{display:flex;gap:12px;align-items:baseline}
+.guide-sec h3 .g-no{font-family:var(--serif);font-size:26px;color:var(--brass)}
+.guide-sec ol,.guide-sec ul{margin:6px 0 4px 22px;display:grid;gap:7px;color:var(--ink);font-size:15.5px;line-height:1.55}
+.guide-sec p{color:var(--muted);font-size:15px;margin-top:6px}
+.sys-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.sys-row{display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.sys-row:last-child{border-bottom:none}
+.sys-row span{color:var(--muted)}
+.sys-row b{color:var(--brown);text-align:right}
+.status-dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#b9a888;margin-right:8px}
+.status-dot.ok{background:#2f5d3a}.status-dot.bad{background:#9c2b1b}
+.domain-list{list-style:none;display:grid;gap:9px;font-size:15px}
+.domain-list li{display:flex;justify-content:space-between;gap:14px;border-bottom:1px solid var(--line);padding-bottom:9px}
+.domain-list b{color:var(--brown)}
+.domain-list span{color:var(--muted);text-align:right;font-size:13.5px}
+@media (max-width:900px){
+  .kpi-grid{grid-template-columns:1fr 1fr}
+  .report-cols,.sys-grid{grid-template-columns:1fr}
+  .menu-table .m-base,.menu-table th.m-base-h{display:none}
+  .staff-tabs{flex-wrap:wrap}
+  .staff-tabs button{flex:1 1 30%;justify-content:center;padding:12px 8px;font-size:14px}
+}
+@media (max-width:560px){
+  .menu-table td,.menu-table th{padding:9px 5px}
+  .price-input{width:82px}
+  .bar-row{grid-template-columns:82px 1fr 72px}
+  .kpi b{font-size:26px}
+}
+
+/* ---------- legal pages ---------- */
+.legal-wrap{max-width:820px;margin:0 auto}
+.legal-draft{border:1.5px solid #e3c98f;background:#fbf3dd;color:#6b4d12;border-radius:16px;padding:16px 20px;font-size:15px;margin-bottom:36px}
+.legal-sec{padding:26px 0;border-bottom:1px solid var(--line)}
+.legal-sec h2{font-size:30px;margin-bottom:10px}
+.legal-sec p,.legal-sec li{color:var(--muted);font-size:16.5px}
+.legal-sec ul{margin:8px 0 0 22px;display:grid;gap:6px}
+.legal-sec .fill{color:var(--wine);font-weight:700;background:var(--brown-soft);border-radius:6px;padding:0 7px;white-space:nowrap}
+.legal-tabs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:26px}
+.legal-tabs a{border:1px solid var(--line);border-radius:999px;padding:10px 20px;font-size:12.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.legal-tabs a.on{background:var(--brown);border-color:var(--brown);color:var(--paper)}
+@media print{
+  body.staff-mode .staff-bar,body.staff-mode .admin-actions,body.staff-mode .period-tabs{display:none !important}
+  .admin-card{break-inside:avoid;border-color:#ccc}
+}
+
+
 /* ---------- product details / customization ---------- */
 .p-photo-btn{appearance:none;border:none;background:none;padding:0;width:100%;height:100%;cursor:pointer;display:block}
 .p-name-btn{appearance:none;border:none;background:none;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
@@ -534,7 +669,8 @@ a.bar-btn{text-decoration:none}
 .staff-shell .staff-panel{margin-top:16px;border-radius:18px;background:var(--st-card);
   border-color:var(--st-line);padding:22px 24px}
 .staff-shell.locked .staff-tabs,.staff-shell.locked #boardView,
-.staff-shell.locked #posView,.staff-shell.locked .live-pill{display:none}
+.staff-shell.locked #posView,.staff-shell.locked #menuView,.staff-shell.locked #reportsView,
+.staff-shell.locked #guideView,.staff-shell.locked #systemView,.staff-shell.locked .live-pill{display:none}
 .staff-shell.locked .staff-panel{max-width:560px;margin:9vh auto 0;padding:36px 34px;
   flex-direction:column;align-items:stretch;text-align:center;box-shadow:var(--shadow)}
 .staff-shell.locked .staff-panel b{font-size:30px}
@@ -1323,6 +1459,18 @@ a.bar-btn{text-decoration:none}
           <span data-i18n="staffPos">Order point</span>
           <span class="tab-badge prep" id="posBadge" hidden>0</span>
         </button>
+        <button type="button" role="tab" id="staffTabMenu" aria-selected="false">
+          <span data-i18n="staffMenu">Menu</span>
+        </button>
+        <button type="button" role="tab" id="staffTabReports" aria-selected="false">
+          <span data-i18n="staffReports">Reports</span>
+        </button>
+        <button type="button" role="tab" id="staffTabGuide" aria-selected="false">
+          <span data-i18n="staffGuide">Guide</span>
+        </button>
+        <button type="button" role="tab" id="staffTabSystem" aria-selected="false">
+          <span data-i18n="staffSystem">System</span>
+        </button>
       </nav>
       <span class="live-pill" id="ordersLivePill"><i aria-hidden="true"></i><span id="ordersLiveLabel"></span></span>
       <button type="button" class="bar-btn" id="ordersSound"></button>
@@ -1372,6 +1520,11 @@ a.bar-btn{text-decoration:none}
       </div>
       <div class="pos-mobile-bar" id="posMobileBar"></div>
     </section>
+
+    <section id="menuView" class="admin-wrap" hidden><div id="menuAdmin"></div></section>
+    <section id="reportsView" class="admin-wrap" hidden><div id="reportsAdmin"></div></section>
+    <section id="guideView" class="admin-wrap" hidden><div id="guideAdmin"></div></section>
+    <section id="systemView" class="admin-wrap" hidden><div id="systemAdmin"></div></section>
   </div>
   <div class="invoice-overlay" id="invoiceOverlay" hidden>
     <div class="invoice-box" role="dialog" aria-modal="true" aria-labelledby="invoiceTitle">
@@ -1417,6 +1570,18 @@ a.bar-btn{text-decoration:none}
     </div>
   </section>
 </div>
+<div class="page" id="page-legal">
+  <div class="page-head">
+    <div class="wrap">
+      <h1 id="legalTitle">Terms</h1>
+      <p id="legalIntro"></p>
+      <nav class="legal-tabs" id="legalTabs" aria-label="Legal"></nav>
+    </div>
+  </div>
+  <section style="padding-top:44px">
+    <div class="wrap legal-wrap" id="legalContent"></div>
+  </section>
+</div>
 </main>
 
 <footer>
@@ -1443,6 +1608,9 @@ a.bar-btn{text-decoration:none}
         <li><a href="#/story" data-i18n="navStory">Story</a></li>
         <li><a href="#/brew" data-i18n="navBrew">Brew guides</a></li>
         <li><a href="mailto:hello@azzam.coffee">hello@azzam.coffee</a></li>
+        <li><a href="#/terms" data-i18n="footTerms">Terms &amp; conditions</a></li>
+        <li><a href="#/privacy" data-i18n="footPrivacy">Privacy &amp; GDPR</a></li>
+        <li><a href="#/cookies" data-i18n="footCookies">Cookies &amp; storage</a></li>
       </ul>
     </div>
     <div>
@@ -1822,7 +1990,54 @@ a.bar-btn{text-decoration:none}
       tablesLoadingP:"One moment — the codes arrive from the orders server.",
       tablesFailedT:"The codes could not be loaded",
       tablesFailedP:"The orders server did not answer with the QR sheet. Check the connection — and that the server has been redeployed with the admin and owner keys — then try again.",
-      titles:{home:"AZZAM — Coffee Brand, Bratislava",shop:"Shop — AZZAM Coffee",brew:"Brew Guides — AZZAM Coffee",story:"Our Story — AZZAM Coffee",orders:"Orders — AZZAM Coffee",tables:"Table QR Codes — AZZAM Coffee"}
+staffMenu:"Menu", staffReports:"Reports", staffGuide:"Guide", staffSystem:"System",
+      soldOut:"Sold out", footTerms:"Terms & conditions", footPrivacy:"Privacy & GDPR", footCookies:"Cookies & storage",
+      menuAdminT:"Menu, prices & availability",
+      menuAdminP:"Price changes need the admin key. Staff can switch an item off when it runs out; the owner key only looks. Guests see the change on the shop, the table menu and the order point.",
+      menuPendingB:"Server update not deployed yet.",
+      menuPendingP:"The dashboard is ready, but the live orders server does not know the menu endpoint yet, so saving here only previews on this screen. Deploy the updated Worker (assets/orders-server — see its README, one command) and the same Save button publishes to every guest. Export keeps your changes safe until then.",
+      menuLiveB:"Connected to the orders server.",
+      menuLiveP:"Saving publishes prices and availability to the shop, table menus and the order point, and the server charges exactly these prices.",
+      menuSearch:"Search items…", menuItem:"Item", menuBase:"Standard", menuPrice:"Price €", menuAvail:"Available",
+      menuSave:"Save & publish", menuSaving:"Saving…", menuSaved:"Menu published — guests now see the new prices and availability.",
+      menuSaveFail:"The menu could not be saved — check the connection and your key, then try again.",
+      menuPreview:"Preview applied on this screen only — not published yet.",
+      menuExport:"Export JSON", menuImport:"Import JSON", menuReset:"Reset all",
+      menuChanged:"{n} unsaved change(s)", menuNoChanges:"No unsaved changes",
+      menuOwnerNote:"Owner key: read-only — sign in with the admin key to change prices, or the staff key to switch availability.",
+      menuStaffNote:"Staff key: you can switch availability. Prices need the admin key.",
+      menuImported:"Menu file loaded as a preview — review it, then Save & publish.",
+      menuImportFail:"That file is not a valid menu export.",
+      reportsT:"Sales reports",
+      reportsP:"Completed sales are orders marked Served / Picked up. Cancelled orders never count as revenue. Export gives you the daily table and top products as CSV for accounting.",
+      repToday:"Today", rep7:"Last 7 days", repMonth:"This month", repLastMonth:"Last month",
+      repRevenue:"Completed sales", repOrders:"Completed orders", repAvg:"Average ticket", repCancelled:"Cancelled",
+      repPlaced:"Placed (not cancelled)", repDaily:"Sales by day", repTop:"Top products", repSource:"By source", repPay:"By payment",
+      repProduct:"Product", repQty:"Qty", repAmount:"Amount", repNoData:"No completed orders in this period yet.",
+      repCsv:"Export CSV", repSourceServer:"Full history from the orders server.",
+      repSourceDevice:"From the orders loaded on this screen (latest 200). Sign in as admin or owner for the full server history.",
+      repDayOrders:"{n} orders",
+      guideT:"Staff guide & training",
+      guideP:"The whole shift on one screen: opening, orders, the order point, menu availability, closing, and what to do when something breaks. The layout is print-clean — print it from your browser for the counter.",
+      guidePrint:"Print guide",
+      systemT:"Server, backup & monitoring",
+      systemP:"Health of the orders server, one-click backup, and the domain shortlist. The server also snapshots itself nightly and keeps the last 14 snapshots.",
+      sysHealth:"Orders server", sysCheck:"Check now", sysChecking:"Checking…",
+      sysOnline:"Online", sysOffline:"Unreachable", sysUnknown:"Not checked yet",
+      sysLatency:"Response time", sysVersion:"Server version", sysKeys:"Access keys configured",
+      sysOrdersTotal:"Orders stored", sysLastOrder:"Last order", sysOverrides:"Menu overrides active",
+      sysBackup:"Backup", sysBackupDownload:"Download full backup (JSON)",
+      sysBackupLocal:"Download this device's copy (JSON)", sysSnapshot:"Create snapshot now",
+      sysSnapshotDone:"Snapshot created on the server.", sysSnapshots:"Server snapshots",
+      sysNoSnapshots:"No snapshots yet — the first one is created tonight, or create one now.",
+      sysBackupNote:"A backup contains orders (with guest names and contacts) and menu settings — store the file somewhere private, never in the public repository. Download one before clearing finished orders or changing keys.",
+      sysAdminOnly:"Full backup and server details need the admin or owner key.",
+      sysPending:"The live server does not know the new system endpoints yet — deploy the updated Worker (assets/orders-server) to switch on full backup, snapshots and server reports. Health check and this device's copy already work.",
+      sysDomains:"Domain shortlist",
+      sysDomainsP:"Slovak (.sk) domains were checked against the SK-NIC register on 2 January 2027 and showed as unregistered; the others still need confirming at a registrar, and registration is your decision and payment. The site already prints hello@azzam.coffee, so securing azzam.coffee first protects the brand email.",
+      sysHistory:"Checks this session",
+      legalDraft:"Draft — ready to complete, not yet legal advice. Fill in the highlighted seller details and have the text reviewed before the café opens or card payment goes live.",
+      titles:{home:"AZZAM — Coffee Brand, Bratislava",shop:"Shop — AZZAM Coffee",brew:"Brew Guides — AZZAM Coffee",story:"Our Story — AZZAM Coffee",orders:"Orders — AZZAM Coffee",tables:"Table QR Codes — AZZAM Coffee",terms:"Terms & Conditions — AZZAM Coffee",privacy:"Privacy & GDPR — AZZAM Coffee",cookies:"Cookies & Storage — AZZAM Coffee"}
     },
     sk:{
       announce:'Objednajte vopred na <b>osobný odber v obchode</b> v Bratislave, pražené v malých dávkach',
@@ -2016,7 +2231,54 @@ a.bar-btn{text-decoration:none}
       tablesLoadingP:"Moment — kódy prichádzajú zo servera objednávok.",
       tablesFailedT:"Kódy sa nepodarilo načítať",
       tablesFailedP:"Server objednávok neodpovedal hárkom QR kódov. Skontrolujte pripojenie — a či bol server znova nasadený s kľúčmi admina a majiteľa — a skúste to znova.",
-      titles:{home:"AZZAM — Značka kávy, Bratislava",shop:"Obchod — AZZAM Coffee",brew:"Príprava — AZZAM Coffee",story:"Náš príbeh — AZZAM Coffee",orders:"Objednávky — AZZAM Coffee",tables:"QR kódy na stoly — AZZAM Coffee"}
+staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"Systém",
+      soldOut:"Vypredané", footTerms:"Obchodné podmienky", footPrivacy:"Ochrana údajov a GDPR", footCookies:"Cookies a úložisko",
+      menuAdminT:"Menu, ceny a dostupnosť",
+      menuAdminP:"Zmenu cien môže urobiť len admin kľúč. Personál môže položku vypnúť, keď sa minie; kľúč majiteľa len pozerá. Hostia zmenu uvidia v obchode, v menu pri stole aj na pokladni.",
+      menuPendingB:"Aktualizácia servera ešte nie je nasadená.",
+      menuPendingP:"Panel je hotový, ale živý server objednávok ešte nepozná endpoint pre menu, takže uloženie tu len ukáže náhľad na tejto obrazovke. Nasaďte aktualizovaný Worker (assets/orders-server — pozrite jeho README, jeden príkaz) a rovnaké tlačidlo Uložiť zverejní zmeny každému hosťovi. Export dovtedy vaše zmeny bezpečne uchová.",
+      menuLiveB:"Pripojené k serveru objednávok.",
+      menuLiveP:"Uloženie zverejní ceny a dostupnosť do obchodu, menu pri stoloch a na pokladňu a server účtuje presne tieto ceny.",
+      menuSearch:"Hľadať položky…", menuItem:"Položka", menuBase:"Štandard", menuPrice:"Cena €", menuAvail:"Dostupné",
+      menuSave:"Uložiť a zverejniť", menuSaving:"Ukladá sa…", menuSaved:"Menu je zverejnené — hostia už vidia nové ceny a dostupnosť.",
+      menuSaveFail:"Menu sa nepodarilo uložiť — skontrolujte pripojenie a kľúč a skúste to znova.",
+      menuPreview:"Náhľad platí len na tejto obrazovke — ešte nie je zverejnený.",
+      menuExport:"Export JSON", menuImport:"Import JSON", menuReset:"Resetovať všetko",
+      menuChanged:"{n} neuložených zmien", menuNoChanges:"Žiadne neuložené zmeny",
+      menuOwnerNote:"Kľúč majiteľa: len na čítanie — na zmenu cien sa prihláste admin kľúčom, na dostupnosť kľúčom personálu.",
+      menuStaffNote:"Kľúč personálu: môžete prepínať dostupnosť. Ceny potrebujú admin kľúč.",
+      menuImported:"Súbor menu je načítaný ako náhľad — skontrolujte ho a potom Uložiť a zverejniť.",
+      menuImportFail:"Tento súbor nie je platný export menu.",
+      reportsT:"Reporty predaja",
+      reportsP:"Dokončený predaj sú objednávky označené ako podané / vyzdvihnuté. Zrušené objednávky sa nikdy nepočítajú ako tržba. Export vám dá dennú tabuľku a top produkty ako CSV pre účtovníctvo.",
+      repToday:"Dnes", rep7:"Posledných 7 dní", repMonth:"Tento mesiac", repLastMonth:"Minulý mesiac",
+      repRevenue:"Dokončený predaj", repOrders:"Dokončené objednávky", repAvg:"Priemerná útrata", repCancelled:"Zrušené",
+      repPlaced:"Zadané (nezrušené)", repDaily:"Predaj podľa dní", repTop:"Top produkty", repSource:"Podľa zdroja", repPay:"Podľa platby",
+      repProduct:"Produkt", repQty:"Ks", repAmount:"Suma", repNoData:"V tomto období zatiaľ nie sú žiadne dokončené objednávky.",
+      repCsv:"Export CSV", repSourceServer:"Celá história zo servera objednávok.",
+      repSourceDevice:"Z objednávok načítaných na tejto obrazovke (posledných 200). Pre celú históriu zo servera sa prihláste ako admin alebo majiteľ.",
+      repDayOrders:"{n} objednávok",
+      guideT:"Príručka a školenie personálu",
+      guideP:"Celá zmena na jednej obrazovke: otvorenie, objednávky, pokladňa, dostupnosť menu, zatvorenie a čo robiť, keď niečo nefunguje. Rozloženie je pripravené na tlač — vytlačte si ju z prehliadača k pultu.",
+      guidePrint:"Vytlačiť príručku",
+      systemT:"Server, záloha a monitoring",
+      systemP:"Zdravie servera objednávok, záloha na jedno kliknutie a zoznam domén. Server sa tiež sám zálohuje každú noc a drží posledných 14 snímok.",
+      sysHealth:"Server objednávok", sysCheck:"Skontrolovať teraz", sysChecking:"Kontroluje sa…",
+      sysOnline:"Online", sysOffline:"Nedostupný", sysUnknown:"Ešte neskontrolované",
+      sysLatency:"Čas odozvy", sysVersion:"Verzia servera", sysKeys:"Nastavené prístupové kľúče",
+      sysOrdersTotal:"Uložené objednávky", sysLastOrder:"Posledná objednávka", sysOverrides:"Aktívne úpravy menu",
+      sysBackup:"Záloha", sysBackupDownload:"Stiahnuť celú zálohu (JSON)",
+      sysBackupLocal:"Stiahnuť kópiu z tohto zariadenia (JSON)", sysSnapshot:"Vytvoriť snímku teraz",
+      sysSnapshotDone:"Snímka bola vytvorená na serveri.", sysSnapshots:"Snímky na serveri",
+      sysNoSnapshots:"Zatiaľ žiadne snímky — prvá vznikne dnes v noci, alebo ju vytvorte teraz.",
+      sysBackupNote:"Záloha obsahuje objednávky (s menami a kontaktmi hostí) a nastavenia menu — súbor uložte na súkromné miesto, nikdy do verejného repozitára. Stiahnite si ju pred vymazaním hotových objednávok alebo zmenou kľúčov.",
+      sysAdminOnly:"Celá záloha a detaily servera potrebujú kľúč admina alebo majiteľa.",
+      sysPending:"Živý server ešte nepozná nové systémové endpointy — Nasaďte aktualizovaný Worker (assets/orders-server), aby sa zapla celá záloha, snímky a reporty zo servera. Kontrola zdravia a kópia z tohto zariadenia už fungujú.",
+      sysDomains:"Zoznam domén",
+      sysDomainsP:"Slovenské (.sk) domény boli 2. januára 2027 overené v registri SK-NIC a ukázali sa ako neregistrované; ostatné treba ešte potvrdiť u registrátora a registrácia je vaše rozhodnutie a platba. Stránka už tlačí hello@azzam.coffee, takže zabezpečenie azzam.coffee ako prvé chráni e-mail značky.",
+      sysHistory:"Kontroly v tejto relácii",
+      legalDraft:"Návrh — pripravený na doplnenie, ešte nie je to právna rada. Vyplňte zvýraznené údaje predávajúceho a nechajte text skontrolovať pred otvorením kaviarne alebo spustením platby kartou.",
+      titles:{home:"AZZAM — Značka kávy, Bratislava",shop:"Obchod — AZZAM Coffee",brew:"Príprava — AZZAM Coffee",story:"Náš príbeh — AZZAM Coffee",orders:"Objednávky — AZZAM Coffee",tables:"QR kódy na stoly — AZZAM Coffee",terms:"Obchodné podmienky — AZZAM Coffee",privacy:"Ochrana údajov a GDPR — AZZAM Coffee",cookies:"Cookies a úložisko — AZZAM Coffee"}
     }
   };
 
@@ -2217,6 +2479,89 @@ a.bar-btn{text-decoration:none}
     return {id:parts[0], grind:parts[1] || "std", opts:opts};
   }
 
+  /* Legal drafts (terms / privacy & GDPR / cookies) and the staff guide.
+     [[...]] marks seller details that must be filled in before launch —
+     nothing here invents a legal name, address or registration number.
+     Review with a Slovak lawyer/accountant before opening or taking card
+     payments; the draft flag is shown on the page until then. */
+  var LEGAL = {
+    en:{
+      terms:{title:"Terms & conditions",intro:"How ordering, pickup, table service and payment work at AZZAM Coffee, Bratislava.",sections:[
+        ["1. Who sells to you","The seller is [[legal business name]], [[registered address]], IČO [[IČO]], DIČ [[DIČ]], IČ DPH [[IČ DPH]], registered in [[register / trade licence details]]. Contact: hello@azzam.coffee, [[phone]]. The café is at [[café address]], Bratislava. Opening hours: [[opening hours]]."],
+        ["2. What you can order","Coffee bags, coffee drinks, desserts, fresh juices and sodas shown in the menu. Prices are in euros and include VAT. An item marked Sold out cannot be ordered. Photos are illustrative; allergens for each item are shown in its details — tell us about an allergy before ordering and we will confirm what is safe."],
+        ["3. How an order is made","You order on this website for pickup, by scanning the QR code on your table, or at the counter. The contract is concluded when we accept your order and show you an order number. If we cannot fulfil an item, we will tell you and refund or replace it — your choice."],
+        ["4. Prices and payment","The price charged is the price shown when you confirm the order. Today you pay in cash at pickup or at your table, or by card at the counter terminal. Online card payment (Comgate) will only be offered once it is activated on this page; card details are then entered on Comgate's hosted page and never touch this website. A fiscal receipt (pokladničný doklad) is issued by the eKasa register."],
+        ["5. Pickup and table service","Pickup orders are prepared for the time you choose; drinks are made when you arrive so they are fresh. Table orders are brought to the table number in your QR link — please check the number before confirming. If you do not collect a pickup order, perishable items cannot be resold and the price remains payable."],
+        ["6. Withdrawal and complaints","Fresh drinks, juices and desserts are perishable and prepared to your order, so the statutory 14-day withdrawal right does not apply to them once preparation has started (Act No. 102/2014 Z. z.). Sealed coffee bags bought online can be returned unopened within 14 days. If anything is wrong with your order, tell us at the counter or by email the same day and we will remake, replace or refund it. Complaints are handled under Act No. 250/2007 Z. z. on consumer protection; you may also contact the Slovak Trade Inspection (SOI) or use the EU online dispute platform."],
+        ["7. Liability and final provisions","We are liable for damage caused by our breach of duty under Slovak law; nothing here limits liability that cannot be limited by law. These terms are governed by the law of the Slovak Republic. If a clause is invalid, the rest remains in force. We may update these terms; the version shown when you order is the one that applies. Version: draft, [[date]]."]
+      ]},
+      privacy:{title:"Privacy & GDPR",intro:"What personal data ordering needs, why, how long we keep it, and your rights.",sections:[
+        ["1. Controller","The controller is [[legal business name]], [[address]], IČO [[IČO]]. Privacy contact: hello@azzam.coffee. [[Data protection officer, if appointed]]."],
+        ["2. What we process and why","Pickup orders: your name, email and phone so we can prepare the order and reach you about it (performance of a contract, Art. 6(1)(b) GDPR). Table orders: only your table number and what you ordered — no name or contact is required. Counter orders taken by staff: what you ordered and how you paid. Invoices: billing details you ask us to print (legal obligation, Art. 6(1)(c)). We do not use your data for marketing unless you separately agree."],
+        ["3. Who processes it for us","Orders are stored with Cloudflare (Worker + D1 database) as our processor; the website is hosted on GitHub Pages. When online card payment is activated, Comgate processes the payment as an independent controller for payment data. We never sell personal data."],
+        ["4. How long we keep it","Finished orders are deleted automatically after 30 days and every order after 90 days at the latest, contacts included. Invoices and accounting records are kept for the period Slovak accounting and tax law requires ([[confirm period with accountant]], typically 10 years). Backups are snapshots of the same data and are rotated within 14 days."],
+        ["5. Your rights","You may ask for access, correction, deletion, restriction, portability, or object to processing — write to hello@azzam.coffee and we answer within one month. You may complain to the Office for Personal Data Protection of the Slovak Republic (Úrad na ochranu osobných údajov SR)."],
+        ["6. Security","Staff access uses separate keys per role (staff / admin / owner read-only), sent encrypted and kept only in the browser tab. Table QR links carry a signed token so orders cannot be placed to a guessed table. Payment card data never touches this website or our server."]
+      ]},
+      cookies:{title:"Cookies & storage",intro:"This site sets no advertising or tracking cookies. What it stores, and why.",sections:[
+        ["1. What is stored on your device","Your cart and language choice are kept in your browser's local storage so the cart survives a page reload. Table mode keeps your table number for the visit. Staff screens keep the access key in session storage only — closing the tab erases it. None of this is used to track you across websites, and none of it is sold or shared for advertising."],
+        ["2. Third parties","Fonts are loaded from Google Fonts, which receives your IP address to serve the font files. Ordering talks to our orders server on Cloudflare. No analytics, advertising or social-media trackers are loaded."],
+        ["3. Your control","You can clear this storage at any time in your browser settings; the site keeps working, the cart simply starts empty. Because nothing here is used for tracking or marketing, there is no consent banner to click through — if that ever changes, this page and a consent choice will come first."]
+      ]}
+    },
+    sk:{
+      terms:{title:"Obchodné podmienky",intro:"Ako funguje objednávanie, osobný odber, obsluha pri stole a platba v AZZAM Coffee, Bratislava.",sections:[
+        ["1. Kto vám predáva","Predávajúcim je [[obchodné meno]], [[sídlo]], IČO [[IČO]], DIČ [[DIČ]], IČ DPH [[IČ DPH]], zapísaný v [[register / živnostenské oprávnenie]]. Kontakt: hello@azzam.coffee, [[telefón]]. Kaviareň je na adrese [[adresa kaviarne]], Bratislava. Otváracie hodiny: [[otváracie hodiny]]."],
+        ["2. Čo si môžete objednať","Vrecká kávy, kávové nápoje, dezerty, čerstvé šťavy a limonády z menu. Ceny sú v eurách vrátane DPH. Položku označenú Vypredané nemožno objednať. Fotografie sú ilustračné; alergény každej položky sú uvedené v jej detaile — alergiu nám povedzte pred objednaním a potvrdíme, čo je bezpečné."],
+        ["3. Ako vzniká objednávka","Objednávate na tejto stránke na osobný odber, naskenovaním QR kódu na vašom stole alebo pri pulte. Zmluva vzniká, keď objednávku prijmeme a ukážeme vám jej číslo. Ak položku nevieme dodať, povieme vám to a vrátime peniaze alebo ju nahradíme — podľa vášho výberu."],
+        ["4. Ceny a platba","Účtovaná cena je cena zobrazená pri potvrdení objednávky. Dnes platíte v hotovosti pri odbere alebo pri stole, prípadne kartou na termináli pri pulte. Online platba kartou (Comgate) bude ponúknutá až po jej aktivácii na tejto stránke; údaje karty sa potom zadávajú na hostovanej stránke Comgate a tejto stránky sa nikdy nedotknú. Pokladničný doklad vydáva registračná pokladnica eKasa."],
+        ["5. Osobný odber a obsluha pri stole","Objednávky na odber pripravíme na čas, ktorý si vyberiete; nápoje robíme, až keď prídete, aby boli čerstvé. Objednávky od stola prinesieme k číslu stola z vášho QR odkazu — pred potvrdením si číslo skontrolujte. Ak si objednávku na odber nevyzdvihnete, rýchlo sa kaziace položky nemožno predať znova a cena zostáva splatná."],
+        ["6. Odstúpenie a reklamácie","Čerstvé nápoje, šťavy a dezerty sa rýchlo kazia a pripravujú sa na vašu objednávku, preto sa na ne po začatí prípravy nevzťahuje zákonné 14-dňové odstúpenie (zákon č. 102/2014 Z. z.). Uzavreté vrecká kávy kúpené online môžete vrátiť neotvorené do 14 dní. Ak je s objednávkou niečo v neporiadku, povedzte nám to pri pulte alebo e-mailom v ten istý deň a prerobíme ju, nahradíme alebo vrátime peniaze. Reklamácie riešime podľa zákona č. 250/2007 Z. z. o ochrane spotrebiteľa; môžete sa obrátiť aj na Slovenskú obchodnú inšpekciu (SOI) alebo využiť platformu EÚ na riešenie sporov online."],
+        ["7. Zodpovednosť a záverečné ustanovenia","Zodpovedáme za škodu spôsobenú porušením našich povinností podľa slovenského práva; nič tu neobmedzuje zodpovednosť, ktorú zo zákona obmedziť nemožno. Tieto podmienky sa riadia právom Slovenskej republiky. Ak je niektoré ustanovenie neplatné, zvyšok zostáva v platnosti. Podmienky môžeme aktualizovať; platí verzia zobrazená pri objednaní. Verzia: návrh, [[dátum]]."]
+      ]},
+      privacy:{title:"Ochrana údajov a GDPR",intro:"Aké osobné údaje objednávanie potrebuje, prečo, ako dlho ich držíme a aké máte práva.",sections:[
+        ["1. Prevádzkovateľ","Prevádzkovateľom je [[obchodné meno]], [[adresa]], IČO [[IČO]]. Kontakt pre ochranu údajov: hello@azzam.coffee. [[Zodpovedná osoba, ak je určená]]."],
+        ["2. Čo spracúvame a prečo","Objednávky na odber: vaše meno, e-mail a telefón, aby sme objednávku pripravili a vedeli vás kontaktovať (plnenie zmluvy, čl. 6 ods. 1 písm. b) GDPR). Objednávky od stola: len číslo stola a čo ste si objednali — meno ani kontakt netreba. Objednávky pri pulte: čo ste si objednali a ako ste zaplatili. Faktúry: fakturačné údaje, ktoré nám dáte vytlačiť (zákonná povinnosť, čl. 6 ods. 1 písm. c)). Vaše údaje nepoužívame na marketing, kým s tým osobitne nesúhlasíte."],
+        ["3. Kto ich pre nás spracúva","Objednávky sú uložené u Cloudflare (Worker + databáza D1) ako nášho sprostredkovateľa; stránka je hostovaná na GitHub Pages. Po aktivácii online platby kartou spracúva platbu Comgate ako samostatný prevádzkovateľ pre platobné údaje. Osobné údaje nikdy nepredávame."],
+        ["4. Ako dlho ich držíme","Hotové objednávky sa automaticky mažú po 30 dňoch a každá objednávka najneskôr po 90 dňoch, vrátane kontaktov. Faktúry a účtovné doklady držíme po dobu, ktorú vyžaduje slovenské účtovné a daňové právo ([[potvrdiť dobu s účtovníkom]], spravidla 10 rokov). Zálohy sú snímky tých istých údajov a rotujú do 14 dní."],
+        ["5. Vaše práva","Môžete požiadať o prístup, opravu, vymazanie, obmedzenie, prenosnosť alebo namietať proti spracúvaniu — napíšte na hello@azzam.coffee a odpovieme do jedného mesiaca. Sťažovať sa môžete na Úrade na ochranu osobných údajov Slovenskej republiky."],
+        ["6. Bezpečnosť","Prístup personálu používa samostatné kľúče podľa roly (personál / admin / majiteľ len na čítanie), posielané šifrovane a držané len v karte prehliadača. QR odkazy na stoly nesú podpísaný token, aby sa nedalo objednať na uhádnutý stôl. Údaje platobnej karty sa tejto stránky ani nášho servera nikdy nedotknú."]
+      ]},
+      cookies:{title:"Cookies a úložisko",intro:"Táto stránka nenastavuje žiadne reklamné ani sledovacie cookies. Čo ukladá a prečo.",sections:[
+        ["1. Čo sa ukladá vo vašom zariadení","Košík a výber jazyka sa držia v lokálnom úložisku prehliadača, aby košík prežil obnovenie stránky. Režim stola drží číslo vášho stola počas návštevy. Obrazovky personálu držia prístupový kľúč len v úložisku relácie — zatvorením karty sa zmaže. Nič z toho sa nepoužíva na sledovanie naprieč stránkami a nič sa nepredáva ani nezdieľa na reklamu."],
+        ["2. Tretie strany","Písma sa načítavajú z Google Fonts, ktorý na ich doručenie dostane vašu IP adresu. Objednávanie komunikuje s naším serverom objednávok na Cloudflare. Nenačítavajú sa žiadne analytické, reklamné ani sociálne sledovače."],
+        ["3. Vaša kontrola","Toto úložisko môžete kedykoľvek vymazať v nastaveniach prehliadača; stránka funguje ďalej, košík len začne prázdny. Keďže sa tu nič nepoužíva na sledovanie ani marketing, nie je tu žiadny banner so súhlasom — ak by sa to niekedy zmenilo, táto stránka a výber súhlasu prídu ako prvé."]
+      ]}
+    }
+  };
+
+  /* Staff operating & training guide — the same content ships as
+     assets/orders-server/OPERATIONS.md for printing and handover. */
+  var GUIDE = {
+    en:[
+      ["Opening the shift","Open #/orders on the shop screen and sign in with your own role key (staff for the team, admin for the manager, owner read-only). Check the pill says Live and sound is on. In Menu, switch on everything that is available today and switch off anything that ran out — guests see it immediately. Check the table QR cards are on the tables and the printer has 80 mm paper."],
+      ["Orders board","New orders arrive by themselves with a chime, longest waiting first. Move each order forward: Start preparing → Ready → Served / Picked up. Table, counter and pickup orders are labelled by source; filter by status or source when it gets busy. Only the admin key can cancel, move an order back, reopen or delete it — ask the manager instead of working around it."],
+      ["Order point (counter & tables)","Take counter and table orders in Order point: tap items, open Options for milk, sugar, extra shot or grind, choose Counter or the table number, cash or card at the terminal, then Place order. A table order prints its 80 mm VAT invoice straight away. For cash, type what the guest gave you and the change is calculated."],
+      ["Menu, prices & availability","When something runs out, switch it off in Menu at once — the shop, table menus and order point stop selling it and the server refuses it too. Price changes are admin-only: change, Save & publish, then place a quick test look at the shop page to see the new price. Never edit prices anywhere else."],
+      ["Money, invoices & eKasa","Cash at pickup/table and card at the terminal are recorded on the order. The fiscal receipt must come from the eKasa register with its QR code and UID; the printed invoice from this system is the order document, not a substitute fiscal receipt. For a full invoice, open Invoice details and fill in the customer IČO/DIČ before printing."],
+      ["Allergens & guests","Every item lists its allergens in Details. If a guest names an allergy, check the item, confirm with the kitchen, and never guess — flavour notes (hazelnut, almond) are tasting notes, not ingredients. Arabic coffee sweetness is asked before simmering, never after."],
+      ["Reports & closing","At closing, check Reports for today: completed sales, average ticket, cancelled. Export the CSV for accounting when asked. Clear finished orders only with the admin key and only after the day's backup is downloaded (System → Download full backup). Switch off anything that will not be available tomorrow morning."],
+      ["When something breaks","If the board says Offline, orders already received stay visible and the board retries by itself — keep serving, take new orders at the order point, they are saved on the screen and can be resent from Orders. If a guest order cannot be sent, the site offers WhatsApp/email fallback so nothing is lost. Check System → Check now; if the server stays unreachable, call the manager and write orders on paper with table number and time."],
+      ["Keys & security","Your key is your signature: never share it, never type it into another website, and lock the board (Key → Lock board) when you leave the screen. Staff, admin and owner keys are different on purpose. If a key leaks, tell the manager immediately — it is rotated on the server and the old one stops working at once."]
+    ],
+    sk:[
+      ["Otvorenie zmeny","Otvorte #/orders na obrazovke v obchode a prihláste sa kľúčom svojej roly (personál pre tím, admin pre manažéra, majiteľ len na čítanie). Skontrolujte, že štítok hovorí Naživo a zvuk je zapnutý. V Menu zapnite všetko, čo je dnes dostupné, a vypnite, čo sa minulo — hostia to vidia okamžite. Skontrolujte QR karty na stoloch a papier 80 mm v tlačiarni."],
+      ["Nástenka objednávok","Nové objednávky prichádzajú samy so zvukom, najdlhšie čakajúce prvé. Každú posúvajte dopredu: Začať pripravovať → Hotové → Podané / Vyzdvihnuté. Objednávky od stola, z pultu a na odber sú označené zdrojom; keď je rušno, filtrujte podľa stavu alebo zdroja. Zrušiť, vrátiť, znovu otvoriť alebo vymazať môže len admin kľúč — radšej zavolajte manažéra."],
+      ["Pokladňa (pult a stoly)","Objednávky z pultu a od stolov berte v Pokladni: ťukajte položky, v Možnostiach nastavte mlieko, cukor, extra dávku alebo mletie, vyberte Pult alebo číslo stola, hotovosť alebo kartu na termináli a potom Zadajte objednávku. Objednávka od stola okamžite vytlačí 80 mm faktúru s DPH. Pri hotovosti zadajte, koľko hosť dal, a výdavok sa vypočíta."],
+      ["Menu, ceny a dostupnosť","Keď sa niečo minie, hneď to vypnite v Menu — obchod, menu pri stoloch aj pokladňa to prestanú predávať a server to tiež odmietne. Ceny mení len admin: zmeniť, Uložiť a zverejniť a potom rýchlo skontrolovať novú cenu v obchode. Ceny nikdy nemeňte nikde inde."],
+      ["Peniaze, faktúry a eKasa","Hotovosť pri odbere/stole a karta na termináli sa zapisujú k objednávke. Pokladničný doklad musí vydať registračná pokladnica eKasa s QR kódom a UID; vytlačená faktúra z tohto systému je doklad k objednávke, nie náhrada pokladničného dokladu. Pre plnú faktúru otvorte Detaily faktúry a pred tlačou vyplňte IČO/DIČ zákazníka."],
+      ["Alergény a hostia","Každá položka má alergény v Detaile. Ak hosť povie alergiu, skontrolujte položku, potvrďte s kuchyňou a nikdy nehádajte — chuťové tóny (lieskový orech, mandľa) sú chuťové poznámky, nie suroviny. Sladkosť arabskej kávy sa pýta pred varením, nikdy po ňom."],
+      ["Reporty a zatvorenie","Pri zatvorení pozrite Reporty za dnešok: dokončený predaj, priemernú útratu, zrušené. CSV pre účtovníctvo exportujte, keď si ho vypýtajú. Hotové objednávky mažte len admin kľúčom a až po stiahnutí dennej zálohy (Systém → Stiahnuť celú zálohu). Vypnite všetko, čo zajtra ráno nebude dostupné."],
+      ["Keď niečo nefunguje","Ak nástenka hovorí Offline, už prijaté objednávky zostávajú viditeľné a nástenka to skúša sama znova — obsluhujte ďalej, nové objednávky berte na pokladni, uložia sa na obrazovke a z Objednávok sa dajú poslať znova. Ak sa objednávka hosťa nedá odoslať, stránka ponúkne WhatsApp/e-mail, takže sa nič nestratí. Skontrolujte Systém → Skontrolovať teraz; ak server zostáva nedostupný, zavolajte manažéra a objednávky píšte na papier s číslom stola a časom."],
+      ["Kľúče a bezpečnosť","Váš kľúč je váš podpis: nikdy ho nezdieľajte, nikdy ho nepíšte na inú stránku a pri odchode od obrazovky nástenku zamknite (Kľúč → Zamknúť nástenku). Kľúče personálu, admina a majiteľa sú zámerne rôzne. Ak kľúč unikne, hneď to povedzte manažérovi — na serveri sa vymení a starý okamžite prestane fungovať."]
+    ]
+  };
+
   var FREE_SHIP = 35, SHIP_COST = 3.90;
 
   var lang = "en", route = "home", activeCat = "all", sortBy = "featured";
@@ -2310,7 +2655,9 @@ a.bar-btn{text-decoration:none}
   }
   function productCard(p, idx){
     var s = STR[lang];
-    var badge = p.badge ? '<span class="p-badge">' + esc(p.badge[lang]) + "</span>" : "";
+    var badge = p.available === false
+      ? '<span class="p-badge soldout">' + esc(s.soldOut) + "</span>"
+      : p.badge ? '<span class="p-badge">' + esc(p.badge[lang]) + "</span>" : "";
     var unit = p.kind === "bag" ? "250 g" : (typeof p.unit === "object" ? p.unit[lang] : p.unit);
     var meta = p.kind === "bag"
       ? '<div class="p-meta"><span>' + esc(s.roastLabel) + "</span>" + roastDots(p.roast) + "<span>250 g</span></div>"
@@ -2326,8 +2673,10 @@ a.bar-btn{text-decoration:none}
       ? '<div class="p-foot"><span class="p-price">' + esc(s.soonPrice) + "<small>" + esc(unit) + "</small></span>" +
         '<a class="soon-btn" href="mailto:hello@azzam.coffee?subject=' + encodeURIComponent("Notify me — AZZAM Cold Brew Concentrate") + '">' + esc(s.notifyMe) + "</a></div>"
       : '<div class="p-foot"><span class="p-price">' + money(p.price) + "<small>" + esc(unit) + "</small></span>" +
-        '<button type="button" class="add-btn" data-add="' + p.id + '"><svg aria-hidden="true"><use href="#bag-icon"/></svg><span>' + esc(s.addToCart) + "</span></button></div>";
-    return '<article class="product' + (p.kind === "soon" ? " soon" : "") + '" style="--d:' + (idx*0.07) + 's">' +
+        (p.available === false
+          ? '<button type="button" class="add-btn" disabled><span>' + esc(s.soldOut) + "</span></button>"
+          : '<button type="button" class="add-btn" data-add="' + p.id + '"><svg aria-hidden="true"><use href="#bag-icon"/></svg><span>' + esc(s.addToCart) + "</span></button>") + "</div>";
+    return '<article class="product' + (p.kind === "soon" ? " soon" : "") + (p.available === false ? " soldout" : "") + '" style="--d:' + (idx*0.07) + 's">' +
       '<div class="p-photo"><button type="button" class="p-photo-btn" data-details="' + p.id + '" aria-label="' + esc(s.details + " — " + p.name[lang]) + '"><img class="p-main" src="' + p.img + '" alt="' + esc(p.name[lang]) + '" loading="lazy"' + (p.pos ? ' style="object-position:' + p.pos + '"' : "") + ">" + badge + "</button></div>" +
       '<div class="p-body"><span class="p-cat">' + esc(catLabelOf(p)) + "</span>" +
       '<h3 class="p-name"><button type="button" class="p-name-btn" data-details="' + p.id + '">' + esc(p.name[lang]) + "</button></h3>" +
@@ -2454,6 +2803,7 @@ a.bar-btn{text-decoration:none}
     setTimeout(function(){ clone.remove(); updateCartBadge(true); }, 980);
   }
   function addToCart(id, grind, btn, opts, qty){
+    if (BY_ID[id] && BY_ID[id].available === false){ toast(STR[lang].soldOut); return; }
     var key = encodeKey(id, grind, opts || {});
     cart[key] = Math.min(99, (cart[key] || 0) + (qty || 1));
     saveCart();
@@ -2504,7 +2854,8 @@ a.bar-btn{text-decoration:none}
         return '<div class="cart-item" style="animation-delay:' + (i*0.07) + 's">' +
           '<img src="' + p.img + '" alt="">' +
           "<div><div class=\"ci-name\">" + esc(p.name[lang]) + "</div>" +
-          '<div class="ci-meta">' + esc(variantLabels(p, line.grind, line.opts).join(", ")) + " — " + money(up) + "</div>" +
+          '<div class="ci-meta">' + esc(variantLabels(p, line.grind, line.opts).join(", ")) + " — " + money(up) +
+          (p.available === false ? " · " + esc(s.soldOut) : "")  + "</div>" +
           '<span class="qty"><button type="button" data-dec="' + k + '" aria-label="−">−</button>' +
           '<span class="q-num">' + cart[k] + '</span>' +
           '<button type="button" data-inc="' + k + '" aria-label="+">+</button></span></div>' +
@@ -2635,6 +2986,8 @@ a.bar-btn{text-decoration:none}
     }).join("");
     var foot = p.kind === "soon"
       ? '<div class="pm-foot"><a class="btn" href="mailto:hello@azzam.coffee?subject=' + encodeURIComponent("Notify me — AZZAM Cold Brew Concentrate") + '">' + esc(s.notifyMe) + "</a></div>"
+      : p.available === false
+      ? '<div class="pm-foot"><button type="button" class="btn" disabled style="opacity:.55"><span>' + esc(s.soldOut) + " — " + esc(p.name[lang]) + "</span></button></div>"
       : '<div class="pm-foot"><span class="qty" aria-label="' + esc(s.quantity) + '">' +
         '<button type="button" id="pmDec" aria-label="−">−</button><span class="q-num" id="pmQty">' + modalQty + "</span>" +
         '<button type="button" id="pmInc" aria-label="+">+</button></span>' +
@@ -3398,8 +3751,16 @@ a.bar-btn{text-decoration:none}
     renderStaffPanel();
     $("#boardView").hidden = !unlocked || staffView !== "board";
     $("#posView").hidden = !unlocked || staffView !== "pos";
+    $("#menuView").hidden = !unlocked || staffView !== "menu";
+    $("#reportsView").hidden = !unlocked || staffView !== "reports";
+    $("#guideView").hidden = !unlocked || staffView !== "guide";
+    $("#systemView").hidden = !unlocked || staffView !== "system";
     $("#staffTabBoard").setAttribute("aria-selected", staffView === "board");
     $("#staffTabPos").setAttribute("aria-selected", staffView === "pos");
+    $("#staffTabMenu").setAttribute("aria-selected", staffView === "menu");
+    $("#staffTabReports").setAttribute("aria-selected", staffView === "reports");
+    $("#staffTabGuide").setAttribute("aria-selected", staffView === "guide");
+    $("#staffTabSystem").setAttribute("aria-selected", staffView === "system");
     $("#staffShell").classList.toggle("view-pos", staffView === "pos");
     var soundBtn = $("#ordersSound");
     soundBtn.textContent = soundOn ? "♪ " + s.soundOn : s.soundOff;
@@ -3629,6 +3990,10 @@ a.bar-btn{text-decoration:none}
     staffView = view;
     renderOrders();
     if (view === "pos") renderPos();
+    if (view === "menu"){ renderMenuAdmin(); fetchMenuOverrides(); }
+    if (view === "reports"){ renderReports(); fetchServerReport(); }
+    if (view === "guide") renderGuide();
+    if (view === "system"){ renderSystem(); checkHealth(); fetchSystem(); }
     window.scrollTo({top:0, behavior:"auto"});
   }
   function renderPos(){
@@ -3656,11 +4021,13 @@ a.bar-btn{text-decoration:none}
       var n = posLines.reduce(function(sum, l){ return sum + (l.id === p.id ? l.qty : 0); }, 0);
       var unit = typeof p.unit === "object" ? p.unit[lang] : (p.unit || "250 g");
       return '<button type="button" class="pos-tile' + (n ? " in-ticket" : "") +
-        '" data-pos-add="' + p.id + '">' +
+        (p.available === false ? " soldout" : "") +
+        '" data-pos-add="' + p.id + '"' + (p.available === false ? " disabled" : "") + ">" +
         (n ? '<span class="t-count">' + n + "</span>" : "") +
         '<span class="t-name">' + esc(p.name[lang]) + "</span>" +
         '<span class="t-unit">' + esc(unit) + "</span>" +
-        '<span class="t-price">' + money(p.price) + '</span><span class="t-plus" aria-hidden="true">+</span></button>';
+        '<span class="t-price">' + (p.available === false ? esc(STR[lang].soldOut) : money(p.price)) +
+        '</span><span class="t-plus" aria-hidden="true">+</span></button>';
     }).join("") : '<div class="pos-none">' + esc(STR[lang].posEmpty) + "</div>";
     $$("[data-pos-add]").forEach(function(b){
       b.addEventListener("click", function(){ addPosItem(b.getAttribute("data-pos-add")); });
@@ -3668,7 +4035,7 @@ a.bar-btn{text-decoration:none}
   }
   function addPosItem(id){
     var p = BY_ID[id];
-    if (!p || posBusy) return;
+    if (!p || posBusy || p.available === false) return;
     var grind = p.kind === "bag" ? "whole" : "std", opts = defaultOpts(p);
     var key = encodeKey(id, grind, opts), line = null;
     posLines.forEach(function(l){ if (l.key === key) line = l; });
@@ -3918,6 +4285,10 @@ a.bar-btn{text-decoration:none}
   }
   $("#staffTabBoard").addEventListener("click", function(){ setStaffView("board"); });
   $("#staffTabPos").addEventListener("click", function(){ setStaffView("pos"); });
+  $("#staffTabMenu").addEventListener("click", function(){ setStaffView("menu"); });
+  $("#staffTabReports").addEventListener("click", function(){ setStaffView("reports"); });
+  $("#staffTabGuide").addEventListener("click", function(){ setStaffView("guide"); });
+  $("#staffTabSystem").addEventListener("click", function(){ setStaffView("system"); });
   $("#staffKeyToggle").addEventListener("click", function(){
     keyPanelOpen = !keyPanelOpen;
     renderStaffPanel();
@@ -4415,6 +4786,535 @@ a.bar-btn{text-decoration:none}
     tableQrData = null; tablesState = "locked";
     renderOrders(); renderTables();
   });
+  /* ---------- menu dashboard / reports / guide / system ----------
+     One workspace, four more tools. Menu prices & availability are
+     published through the orders Worker (GET /menu for guests,
+     POST /admin/menu for admin/staff) so the shop, table menus, order
+     point and the server's own price check always agree. Until the
+     updated Worker is deployed, /menu answers 404: the dashboard then
+     previews on this screen only and says so — it never fakes a save.
+     Reports compute from the orders on this screen and upgrade to the
+     server's full-history aggregate for admin/owner keys. */
+  var menuServer = "unknown"; /* unknown | live | pending | offline */
+  var menuPublished = {};     /* id -> {price, available} as the server has it */
+  var menuDraft = {};         /* id -> {price, available} being edited */
+  var menuSearchQ = "", menuBusy = false, menuPreview = false;
+  PRODUCTS.forEach(function(p){
+    p.basePrice = p.price; p.available = true;
+    menuPublished[p.id] = {price:p.price, available:true};
+    menuDraft[p.id] = {price:p.price, available:true};
+  });
+  function apiFetch(path, options){
+    options = options || {};
+    options.headers = {"Authorization":"Bearer " + staffKey()};
+    if (options.body) options.headers["Content-Type"] = "application/json";
+    return fetchWithTimeout(ordersBase() + path, options, 15000);
+  }
+  function applyMenuMap(map){
+    PRODUCTS.forEach(function(p){
+      var o = map[p.id];
+      p.price = o && typeof o.price === "number" ? o.price : p.basePrice;
+      p.available = !(o && o.available === false);
+    });
+    renderBest(); renderDesserts(); renderShop(); renderCart(); renderPos();
+    if (modalId) renderModal();
+  }
+  function fetchMenuOverrides(){
+    if (!ORDERS.endpoint || menuPreview) return;
+    fetchWithTimeout(ordersBase() + "/menu", {method:"GET"}, 10000).then(function(r){
+      if (r.status === 404){ menuServer = "pending"; if (staffView === "menu") renderMenuAdmin(); return null; }
+      if (!r.ok) throw new Error("menu " + r.status);
+      return r.json();
+    }).then(function(data){
+      if (!data) return;
+      menuServer = "live";
+      var map = {};
+      (data.overrides || []).forEach(function(o){
+        if (BY_ID[o.id]) map[o.id] = {price:(typeof o.price === "number" ? o.price : BY_ID[o.id].basePrice),
+                                      available:o.available !== false};
+      });
+      PRODUCTS.forEach(function(p){
+        var o = map[p.id] || {price:p.basePrice, available:true};
+        menuPublished[p.id] = {price:o.price, available:o.available};
+        menuDraft[p.id] = {price:o.price, available:o.available};
+      });
+      applyMenuMap(map);
+      if (staffView === "menu") renderMenuAdmin();
+    }).catch(function(){
+      if (menuServer === "unknown") menuServer = "offline";
+      if (staffView === "menu") renderMenuAdmin();
+    });
+  }
+  function menuDirtyIds(){
+    return PRODUCTS.filter(function(p){
+      var d = menuDraft[p.id], pub = menuPublished[p.id];
+      return Math.abs(d.price - pub.price) > 0.0001 || d.available !== pub.available;
+    }).map(function(p){ return p.id; });
+  }
+  function downloadFile(name, text, type){
+    var blob = new Blob([text], {type:type || "application/json"});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+  }
+  function renderMenuAdmin(){
+    var box = $("#menuAdmin"); if (!box) return;
+    var s = STR[lang], dirty = menuDirtyIds();
+    var canPrice = canAdmin(), canAvail = canAct();
+    var banner = menuServer === "live"
+      ? '<div class="admin-banner ok"><b>' + esc(s.menuLiveB) + "</b> " + esc(s.menuLiveP) + "</div>"
+      : '<div class="admin-banner"><b>' + esc(s.menuPendingB) + "</b> " + esc(s.menuPendingP) + "</div>";
+    var roleNote = isOwner() ? s.menuOwnerNote : (accessRole === "staff" ? s.menuStaffNote : "");
+    var q = menuSearchQ.trim().toLowerCase();
+    var rows = PRODUCTS.filter(function(p){
+      return !q || p.name.en.toLowerCase().indexOf(q) >= 0 || p.name.sk.toLowerCase().indexOf(q) >= 0;
+    }).map(function(p){
+      var d = menuDraft[p.id];
+      var changed = dirty.indexOf(p.id) >= 0;
+      return '<tr class="' + (changed ? "changed" : "") + (d.available ? "" : " off") + '">' +
+        '<td><span class="m-name">' + esc(p.name[lang]) + '</span><br><span class="m-cat">' + esc(catLabelOf(p)) + "</span></td>" +
+        '<td class="m-base">' + (p.kind === "soon" ? "—" : money(p.basePrice)) + "</td>" +
+        '<td><input class="price-input" type="number" min="0" step="0.10" inputmode="decimal" data-menu-price="' + p.id +
+          '" value="' + d.price.toFixed(2) + '" aria-label="' + esc(s.menuPrice + " — " + p.name[lang]) + '"' +
+          (canPrice && p.kind !== "soon" ? "" : " disabled") + "></td>" +
+        '<td><button type="button" class="switch" role="switch" data-menu-avail="' + p.id +
+          '" aria-checked="' + d.available + '" aria-label="' + esc(s.menuAvail + " — " + p.name[lang]) + '"' +
+          (canAvail ? "" : " disabled") + '><span class="track"></span>' +
+          esc(d.available ? s.menuAvail : s.soldOut) + "</button></td></tr>";
+    }).join("");
+    box.innerHTML =
+      '<div class="admin-head"><div><h2>' + esc(s.menuAdminT) + "</h2><p>" + esc(s.menuAdminP) +
+      (roleNote ? " " + esc(roleNote) : "") + "</p></div>" +
+      '<div class="admin-actions"><input class="menu-search" id="menuSearch" type="search" placeholder="' +
+      esc(s.menuSearch) + '" value="' + esc(menuSearchQ) + '"></div></div>' + banner +
+      '<div class="admin-card"><table class="menu-table"><thead><tr><th>' + esc(s.menuItem) +
+      '</th><th class="m-base-h">' + esc(s.menuBase) + "</th><th>" + esc(s.menuPrice) + "</th><th>" +
+      esc(s.menuAvail) + "</th></tr></thead><tbody>" + rows + "</tbody></table></div>" +
+      '<div class="admin-actions">' +
+      '<button type="button" class="admin-btn primary" id="menuSave"' + (menuBusy || !dirty.length || isOwner() ? " disabled" : "") + ">" +
+      esc(menuBusy ? s.menuSaving : s.menuSave) + "</button>" +
+      '<span style="color:var(--muted);font-size:14px">' +
+      esc(dirty.length ? s.menuChanged.replace("{n}", dirty.length) : s.menuNoChanges) + "</span>" +
+      '<button type="button" class="admin-btn" id="menuExport">' + esc(s.menuExport) + "</button>" +
+      '<label class="admin-btn" for="menuImportFile" style="cursor:pointer">' + esc(s.menuImport) + "</label>" +
+      '<input type="file" id="menuImportFile" accept="application/json,.json" hidden>' +
+      '<button type="button" class="admin-btn" id="menuReset">' + esc(s.menuReset) + "</button></div>";
+    $("#menuSearch").addEventListener("input", function(e){
+      menuSearchQ = e.target.value;
+      var pos = e.target.selectionStart;
+      renderMenuAdmin();
+      var input = $("#menuSearch"); input.focus();
+      try { input.setSelectionRange(pos, pos); } catch (err) {}
+    });
+    $$("[data-menu-price]", box).forEach(function(input){
+      input.addEventListener("change", function(){
+        var v = parseFloat(String(input.value).replace(",", "."));
+        if (isFinite(v) && v >= 0) menuDraft[input.getAttribute("data-menu-price")].price = Math.round(v * 100) / 100;
+        renderMenuAdmin();
+      });
+    });
+    $$("[data-menu-avail]", box).forEach(function(b){
+      b.addEventListener("click", function(){
+        var id = b.getAttribute("data-menu-avail");
+        menuDraft[id].available = !menuDraft[id].available;
+        renderMenuAdmin();
+      });
+    });
+    $("#menuSave").addEventListener("click", saveMenu);
+    $("#menuExport").addEventListener("click", function(){
+      downloadFile("azzam-menu.json", JSON.stringify({
+        type:"azzam-menu", version:1, exportedAt:new Date().toISOString(),
+        items:PRODUCTS.map(function(p){
+          return {id:p.id, price:menuDraft[p.id].price, available:menuDraft[p.id].available};
+        })
+      }, null, 2));
+    });
+    $("#menuImportFile").addEventListener("change", function(e){
+      var file = e.target.files && e.target.files[0];
+      if (!file) return;
+      file.text().then(function(text){
+        var data = JSON.parse(text), items = data && data.items;
+        if (!Array.isArray(items)) throw new Error("bad menu file");
+        items.forEach(function(o){
+          if (o && BY_ID[o.id]){
+            if (typeof o.price === "number" && o.price >= 0) menuDraft[o.id].price = Math.round(o.price * 100) / 100;
+            if (typeof o.available === "boolean") menuDraft[o.id].available = o.available;
+          }
+        });
+        toast(s.menuImported); renderMenuAdmin();
+      }).catch(function(){ toast(s.menuImportFail); });
+    });
+    $("#menuReset").addEventListener("click", function(){
+      PRODUCTS.forEach(function(p){ menuDraft[p.id] = {price:p.basePrice, available:true}; });
+      renderMenuAdmin();
+    });
+  }
+  function saveMenu(){
+    var s = STR[lang], dirty = menuDirtyIds();
+    if (!dirty.length || menuBusy) return;
+    /* Staff publish availability only; prices in their payload are
+       refused by the server, so they are never sent. */
+    var items = dirty.map(function(id){
+      var item = {id:id, available:menuDraft[id].available};
+      if (canAdmin() && BY_ID[id].kind !== "soon") item.price = menuDraft[id].price;
+      return item;
+    });
+    if (menuServer !== "live"){
+      menuPreview = true;
+      applyMenuMap(menuDraft);
+      toast(s.menuPreview);
+      renderMenuAdmin();
+      return;
+    }
+    menuBusy = true; renderMenuAdmin();
+    apiFetch("/admin/menu", {method:"POST", body:JSON.stringify({items:items})}).then(function(r){
+      if (!r.ok) return readStaffError(r).then(function(e){ throw e; });
+      return r.json();
+    }).then(function(data){
+      menuPreview = false;
+      var map = {};
+      (data.overrides || []).forEach(function(o){
+        if (BY_ID[o.id]) map[o.id] = {price:(typeof o.price === "number" ? o.price : BY_ID[o.id].basePrice),
+                                      available:o.available !== false};
+      });
+      PRODUCTS.forEach(function(p){
+        var o = map[p.id] || {price:p.basePrice, available:true};
+        menuPublished[p.id] = {price:o.price, available:o.available};
+        menuDraft[p.id] = {price:o.price, available:o.available};
+      });
+      applyMenuMap(map);
+      toast(s.menuSaved);
+    }).catch(function(e){
+      if (e && e.status === 404){ menuServer = "pending"; menuPreview = true; applyMenuMap(menuDraft); toast(s.menuPreview); }
+      else toast(noteStaffError(e) || s.menuSaveFail);
+    }).then(function(){ menuBusy = false; renderMenuAdmin(); });
+  }
+
+  /* ----- reports ----- */
+  var reportPeriod = "today", reportCache = {}, reportSource = "device";
+  function reportRange(period){
+    var now = new Date(), start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    if (period === "7d") return {from:start.getTime() - 6 * 864e5, to:start.getTime() + 864e5};
+    if (period === "month") return {from:new Date(now.getFullYear(), now.getMonth(), 1).getTime(),
+                                    to:new Date(now.getFullYear(), now.getMonth() + 1, 1).getTime()};
+    if (period === "lastmonth") return {from:new Date(now.getFullYear(), now.getMonth() - 1, 1).getTime(),
+                                        to:new Date(now.getFullYear(), now.getMonth(), 1).getTime()};
+    return {from:start.getTime(), to:start.getTime() + 864e5};
+  }
+  function dayKey(ts){
+    var d = new Date(ts);
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" +
+      String(d.getDate()).padStart(2, "0");
+  }
+  function computeReport(orders, range){
+    var dailyMap = {}, topMap = {}, bySource = {}, byPay = {};
+    var totals = {revenue:0, orders:0, placed:0, placedOrders:0, cancelled:0, cancelledValue:0};
+    for (var t = range.from; t < range.to; t += 864e5) dailyMap[dayKey(t)] = {date:dayKey(t), revenue:0, orders:0};
+    orders.forEach(function(o){
+      if (!o || o.ts < range.from || o.ts >= range.to) return;
+      if (o.status === "cancelled"){ totals.cancelled++; totals.cancelledValue += o.total || 0; return; }
+      totals.placed += o.total || 0; totals.placedOrders++;
+      if (o.status !== "done") return;
+      totals.revenue += o.total || 0; totals.orders++;
+      var dk = dayKey(o.ts);
+      if (!dailyMap[dk]) dailyMap[dk] = {date:dk, revenue:0, orders:0};
+      dailyMap[dk].revenue += o.total || 0; dailyMap[dk].orders++;
+      var src = orderSource(o);
+      bySource[src] = bySource[src] || {orders:0, revenue:0};
+      bySource[src].orders++; bySource[src].revenue += o.total || 0;
+      var pay = o.payMethod || "cod";
+      byPay[pay] = byPay[pay] || {orders:0, revenue:0};
+      byPay[pay].orders++; byPay[pay].revenue += o.total || 0;
+      (o.items || []).forEach(function(it){
+        var key = it.id || it.name;
+        topMap[key] = topMap[key] || {id:it.id, name:(BY_ID[it.id] ? BY_ID[it.id].name[lang] : it.name), qty:0, amount:0};
+        topMap[key].qty += it.qty || 0;
+        topMap[key].amount += (it.price || 0) * (it.qty || 0);
+      });
+    });
+    var round = function(n){ return Math.round(n * 100) / 100; };
+    Object.keys(totals).forEach(function(k){ if (typeof totals[k] === "number") totals[k] = round(totals[k]); });
+    totals.avg = totals.orders ? round(totals.revenue / totals.orders) : 0;
+    return {
+      daily:Object.keys(dailyMap).sort().map(function(k){
+        var d = dailyMap[k]; d.revenue = round(d.revenue); return d;
+      }),
+      totals:totals,
+      top:Object.keys(topMap).map(function(k){ var x = topMap[k]; x.amount = round(x.amount); return x; })
+        .sort(function(a, b){ return b.amount - a.amount; }).slice(0, 12),
+      bySource:bySource, byPay:byPay
+    };
+  }
+  function renderReports(){
+    var box = $("#reportsAdmin"); if (!box) return;
+    var s = STR[lang], range = reportRange(reportPeriod);
+    var cached = reportCache[reportPeriod];
+    var rep = cached && cached.range.from === range.from ? cached.rep
+      : computeReport(loadOrders(), range);
+    if (!cached || cached.range.from !== range.from) reportSource = "device";
+    var t = rep.totals;
+    var periods = [["today", s.repToday], ["7d", s.rep7], ["month", s.repMonth], ["lastmonth", s.repLastMonth]];
+    var maxDaily = Math.max.apply(null, rep.daily.map(function(d){ return d.revenue; }).concat([0]));
+    var dailyRows = rep.daily.map(function(d){
+      var label = new Date(d.date + "T12:00:00").toLocaleDateString(lang === "sk" ? "sk-SK" : "en-GB",
+        {weekday:"short", day:"numeric", month:"short"});
+      return '<div class="bar-row"><span>' + esc(label) + '</span><span class="bar"><i style="width:' +
+        (maxDaily ? Math.round(d.revenue / maxDaily * 100) : 0) + '%"></i></span><span class="bv">' +
+        money(d.revenue) + "</span></div>";
+    }).join("");
+    var topRows = rep.top.length ? rep.top.map(function(x){
+      return "<tr><td>" + esc(x.name) + '</td><td class="num">' + x.qty + '</td><td class="num">' + money(x.amount) + "</td></tr>";
+    }).join("") : '<tr><td colspan="3">' + esc(s.repNoData) + "</td></tr>";
+    var srcLabel = {table:s.srcTables, counter:s.srcCounter, pickup:s.srcPickup};
+    var payLabel = {cod:s.payCashWord, card:s.payCardWord, comgate:"Comgate"};
+    function breakdown(map, labels){
+      var keys = Object.keys(map);
+      if (!keys.length) return "<p style=\"color:var(--muted)\">" + esc(s.repNoData) + "</p>";
+      return '<table class="mini-table">' + keys.map(function(k){
+        return "<tr><td>" + esc(labels[k] || k) + " · " + esc(s.repDayOrders.replace("{n}", map[k].orders)) +
+          '</td><td class="num">' + money(map[k].revenue) + "</td></tr>";
+      }).join("") + "</table>";
+    }
+    box.innerHTML =
+      '<div class="admin-head"><div><h2>' + esc(s.reportsT) + "</h2><p>" + esc(s.reportsP) + "</p>" +
+      '<p style="margin-top:4px;font-weight:700;color:var(--brass)">' +
+      esc(reportSource === "server" ? s.repSourceServer : s.repSourceDevice) + "</p></div>" +
+      '<div class="admin-actions"><button type="button" class="admin-btn" id="repCsv">' + esc(s.repCsv) + "</button></div></div>" +
+      '<div class="period-tabs" role="tablist" style="margin-bottom:16px">' + periods.map(function(p){
+        return '<button type="button" role="tab" data-period="' + p[0] + '" aria-selected="' +
+          (p[0] === reportPeriod) + '">' + esc(p[1]) + "</button>";
+      }).join("") + "</div>" +
+      '<div class="kpi-grid">' +
+      '<div class="kpi"><span>' + esc(s.repRevenue) + "</span><b>" + money(t.revenue) + "</b><small>" +
+        esc(s.repPlaced) + ": " + money(t.placed) + "</small></div>" +
+      '<div class="kpi"><span>' + esc(s.repOrders) + "</span><b>" + t.orders + "</b><small>" +
+        esc(s.repDayOrders.replace("{n}", t.placedOrders)) + " · " + esc(s.repPlaced) + "</small></div>" +
+      '<div class="kpi"><span>' + esc(s.repAvg) + "</span><b>" + money(t.avg) + "</b></div>" +
+      '<div class="kpi"><span>' + esc(s.repCancelled) + "</span><b>" + t.cancelled + "</b><small>" +
+        money(t.cancelledValue) + "</small></div></div>" +
+      '<div class="report-cols"><div class="admin-card"><h3>' + esc(s.repDaily) + "</h3>" + dailyRows + "</div>" +
+      '<div><div class="admin-card"><h3>' + esc(s.repTop) + '</h3><table class="mini-table"><thead><tr><th>' +
+      esc(s.repProduct) + "</th><th class=\"num\">" + esc(s.repQty) + "</th><th class=\"num\">" + esc(s.repAmount) +
+      "</th></tr></thead><tbody>" + topRows + "</tbody></table></div>" +
+      '<div class="admin-card"><h3>' + esc(s.repSource) + "</h3>" + breakdown(rep.bySource, srcLabel) + "</div>" +
+      '<div class="admin-card"><h3>' + esc(s.repPay) + "</h3>" + breakdown(rep.byPay, payLabel) + "</div></div></div>";
+    $$("[data-period]", box).forEach(function(b){
+      b.addEventListener("click", function(){
+        reportPeriod = b.getAttribute("data-period");
+        renderReports(); fetchServerReport();
+      });
+    });
+    $("#repCsv").addEventListener("click", function(){
+      var escCsv = function(v){ return '"' + String(v).replace(/"/g, '""') + '"'; };
+      var lines = ["date,revenue_eur,completed_orders"];
+      rep.daily.forEach(function(d){ lines.push([d.date, d.revenue.toFixed(2), d.orders].join(",")); });
+      lines.push("", "product,qty,amount_eur");
+      rep.top.forEach(function(x){ lines.push([escCsv(x.name), x.qty, x.amount.toFixed(2)].join(",")); });
+      lines.push("", "completed_revenue_eur," + t.revenue.toFixed(2),
+        "completed_orders," + t.orders, "average_ticket_eur," + t.avg.toFixed(2),
+        "cancelled_orders," + t.cancelled);
+      downloadFile("azzam-sales-" + reportPeriod + "-" + dayKey(Date.now()) + ".csv",
+        "﻿" + lines.join("\n"), "text/csv;charset=utf-8");
+    });
+  }
+  function fetchServerReport(){
+    if (!ORDERS.endpoint || !(accessRole === "admin" || accessRole === "owner")) return;
+    var period = reportPeriod, range = reportRange(period);
+    apiFetch("/admin/reports?from=" + range.from + "&to=" + range.to, {method:"GET"})
+      .then(function(r){ if (!r.ok) throw new Error("reports " + r.status); return r.json(); })
+      .then(function(data){
+        if (!data || !data.totals) return;
+        /* Server top-product names arrive in both languages. */
+        (data.top || []).forEach(function(x){
+          if (x.name && typeof x.name === "object") x.name = x.name[lang] || x.name.en;
+        });
+        reportCache[period] = {range:range, rep:data};
+        if (staffView === "reports" && reportPeriod === period){
+          reportSource = "server"; renderReports();
+        }
+      }).catch(function(){ /* device report stays, labelled as such */ });
+  }
+
+  /* ----- guide ----- */
+  function renderGuide(){
+    var box = $("#guideAdmin"); if (!box) return;
+    var s = STR[lang];
+    box.innerHTML =
+      '<div class="admin-head"><div><h2>' + esc(s.guideT) + "</h2><p>" + esc(s.guideP) + "</p></div></div>" +
+      GUIDE[lang].map(function(sec, i){
+        return '<div class="admin-card guide-sec"><h3><span class="g-no">' + (i + 1) + "</span>" +
+          esc(sec[0]) + "</h3><p style=\"color:var(--ink);font-size:15.5px\">" + esc(sec[1]) + "</p></div>";
+      }).join("");
+  }
+
+  /* ----- system: health, backup, domains ----- */
+  var healthState = {status:"unknown", latency:null, data:null, at:null};
+  var healthHistory = [], systemData = null, systemPending = false, systemBusy = false;
+  function checkHealth(){
+    if (!ORDERS.endpoint) return Promise.resolve();
+    var started = Date.now();
+    return fetchWithTimeout(ordersBase() + "/health", {method:"GET"}, 10000).then(function(r){
+      if (!r.ok) throw new Error("health " + r.status);
+      return r.json();
+    }).then(function(data){
+      healthState = {status:"online", latency:Date.now() - started, data:data, at:Date.now()};
+    }).catch(function(){
+      healthState = {status:"offline", latency:null, data:null, at:Date.now()};
+    }).then(function(){
+      healthHistory.unshift({at:healthState.at, status:healthState.status, latency:healthState.latency});
+      healthHistory = healthHistory.slice(0, 12);
+      if (staffView === "system") renderSystem();
+    });
+  }
+  function fetchSystem(){
+    if (!ORDERS.endpoint || !(accessRole === "admin" || accessRole === "owner")) return;
+    apiFetch("/admin/system", {method:"GET"}).then(function(r){
+      if (r.status === 404){ systemPending = true; if (staffView === "system") renderSystem(); return null; }
+      if (!r.ok) throw new Error("system " + r.status);
+      return r.json();
+    }).then(function(data){
+      if (!data) return;
+      systemPending = false; systemData = data;
+      if (staffView === "system") renderSystem();
+    }).catch(function(){});
+  }
+  function localBackupJson(){
+    return JSON.stringify({
+      type:"azzam-backup-device", exportedAt:new Date().toISOString(),
+      orders:loadOrders(),
+      menu:PRODUCTS.map(function(p){
+        return {id:p.id, price:menuDraft[p.id].price, available:menuDraft[p.id].available};
+      })
+    }, null, 2);
+  }
+  function renderSystem(){
+    var box = $("#systemAdmin"); if (!box) return;
+    var s = STR[lang], h = healthState, d = h.data || {};
+    var keys = d.keysConfigured || {};
+    var keyNames = [["staff", s.roleStaff], ["admin", s.roleAdmin], ["owner", s.roleOwner]]
+      .filter(function(k){ return keys[k[0]]; }).map(function(k){ return k[1]; }).join(" · ");
+    var statusHtml = h.status === "online"
+      ? '<span class="status-dot ok"></span>' + esc(s.sysOnline)
+      : h.status === "offline" ? '<span class="status-dot bad"></span>' + esc(s.sysOffline)
+      : '<span class="status-dot"></span>' + esc(s.sysUnknown);
+    var sysRows = "";
+    if (systemData){
+      sysRows =
+        '<div class="sys-row"><span>' + esc(s.sysOrdersTotal) + "</span><b>" + (systemData.ordersTotal != null ? systemData.ordersTotal : "—") + "</b></div>" +
+        '<div class="sys-row"><span>' + esc(s.sysLastOrder) + "</span><b>" +
+          (systemData.lastOrderAt ? new Date(systemData.lastOrderAt).toLocaleString(lang === "sk" ? "sk-SK" : "en-GB") : "—") + "</b></div>" +
+        '<div class="sys-row"><span>' + esc(s.sysOverrides) + "</span><b>" + (systemData.menuOverrides != null ? systemData.menuOverrides : "—") + "</b></div>";
+    }
+    var snapshots = systemData && systemData.backups && systemData.backups.length
+      ? systemData.backups.map(function(b){
+          return '<div class="sys-row"><span>' +
+            esc(new Date(b.createdAt).toLocaleString(lang === "sk" ? "sk-SK" : "en-GB")) +
+            "</span><b>" + esc(s.repDayOrders.replace("{n}", b.orders)) + "</b></div>";
+        }).join("")
+      : '<p style="color:var(--muted);font-size:14.5px">' + esc(s.sysNoSnapshots) + "</p>";
+    var history = healthHistory.length
+      ? healthHistory.map(function(x){
+          return '<div class="sys-row"><span>' + esc(new Date(x.at).toLocaleTimeString(lang === "sk" ? "sk-SK" : "en-GB")) +
+            '</span><b><span class="status-dot ' + (x.status === "online" ? "ok" : "bad") + '"></span>' +
+            esc(x.status === "online" ? s.sysOnline : s.sysOffline) +
+            (x.latency != null ? " · " + x.latency + " ms" : "") + "</b></div>";
+        }).join("")
+      : '<p style="color:var(--muted);font-size:14.5px">' + esc(s.sysUnknown) + "</p>";
+    var domains = [
+      ["azzam.coffee", lang === "sk" ? "1. voľba — e-mail značky už beží na tejto doméne; dostupnosť potvrďte u registrátora" : "1st choice — the brand email already uses this domain; confirm availability at a registrar"],
+      ["azzamcaffe.sk", lang === "sk" ? "Voľná podľa SK-NIC (2. 1. 2027) — slovenská doména, názov značky" : "Unregistered at SK-NIC (checked 2 Jan 2027) — Slovak domain, brand name"],
+      ["azzam.sk", lang === "sk" ? "Voľná podľa SK-NIC (2. 1. 2027) — najkratšia, len značka" : "Unregistered at SK-NIC (checked 2 Jan 2027) — shortest, brand only"],
+      ["azzam.cafe", lang === "sk" ? "Krátka, medzinárodná; dostupnosť potvrďte u registrátora" : "Short, international; confirm availability at a registrar"],
+      ["azzamcoffee.sk", lang === "sk" ? "Voľná podľa SK-NIC (2. 1. 2027) — popisná, ľahko sa hľadá" : "Unregistered at SK-NIC (checked 2 Jan 2027) — descriptive, easy to search"],
+      ["azzam-caffe.sk", lang === "sk" ? "Voľná podľa SK-NIC (2. 1. 2027) — záloha s pomlčkou" : "Unregistered at SK-NIC (checked 2 Jan 2027) — hyphen fallback"],
+      ["drinkazzam.com", lang === "sk" ? "Ak sú krátke domény obsadené; dostupnosť potvrďte u registrátora" : "If the short ones are taken; confirm availability at a registrar"]
+    ];
+    box.innerHTML =
+      '<div class="admin-head"><div><h2>' + esc(s.systemT) + "</h2><p>" + esc(s.systemP) + "</p></div>" +
+      '<div class="admin-actions"><button type="button" class="admin-btn" id="sysCheck">' + esc(s.sysCheck) + "</button></div></div>" +
+      (systemPending ? '<div class="admin-banner"><b>' + esc(s.menuPendingB) + "</b> " + esc(s.sysPending) + "</div>" : "") +
+      '<div class="sys-grid"><div>' +
+      '<div class="admin-card"><h3>' + esc(s.sysHealth) + "</h3>" +
+      '<div class="sys-row"><span>' + esc(s.sysHealth) + "</span><b>" + statusHtml + "</b></div>" +
+      '<div class="sys-row"><span>' + esc(s.sysLatency) + "</span><b>" + (h.latency != null ? h.latency + " ms" : "—") + "</b></div>" +
+      '<div class="sys-row"><span>' + esc(s.sysVersion) + "</span><b>" + esc(d.version || "—") + "</b></div>" +
+      '<div class="sys-row"><span>' + esc(s.sysKeys) + "</span><b>" + esc(keyNames || "—") + "</b></div>" +
+      sysRows + "</div>" +
+      '<div class="admin-card"><h3>' + esc(s.sysHistory) + "</h3>" + history + "</div></div>" +
+      "<div>" +
+      '<div class="admin-card"><h3>' + esc(s.sysBackup) + "</h3>" +
+      '<p style="color:var(--muted);font-size:14.5px;margin-bottom:14px">' + esc(s.sysBackupNote) + "</p>" +
+      '<div class="admin-actions">' +
+      (accessRole === "admin" || accessRole === "owner"
+        ? '<button type="button" class="admin-btn primary" id="sysBackupFull"' + (systemBusy ? " disabled" : "") + ">" + esc(s.sysBackupDownload) + "</button>"
+        : '<span style="color:var(--muted);font-size:14px">' + esc(s.sysAdminOnly) + "</span>") +
+      '<button type="button" class="admin-btn" id="sysBackupLocal">' + esc(s.sysBackupLocal) + "</button>" +
+      (accessRole === "admin"
+        ? '<button type="button" class="admin-btn" id="sysSnapshot"' + (systemBusy ? " disabled" : "") + ">" + esc(s.sysSnapshot) + "</button>" : "") +
+      "</div>" +
+      '<h3 style="margin-top:20px">' + esc(s.sysSnapshots) + "</h3>" + snapshots + "</div>" +
+      '<div class="admin-card"><h3>' + esc(s.sysDomains) + "</h3>" +
+      '<p style="color:var(--muted);font-size:14.5px;margin-bottom:14px">' + esc(s.sysDomainsP) + "</p>" +
+      '<ul class="domain-list">' + domains.map(function(dm){
+        return "<li><b>" + esc(dm[0]) + "</b><span>" + esc(dm[1]) + "</span></li>";
+      }).join("") + "</ul></div>" +
+      "</div></div>";
+    $("#sysCheck").addEventListener("click", function(){ checkHealth(); fetchSystem(); });
+    $("#sysBackupLocal").addEventListener("click", function(){
+      downloadFile("azzam-backup-device-" + dayKey(Date.now()) + ".json", localBackupJson());
+    });
+    var fullBtn = $("#sysBackupFull");
+    if (fullBtn) fullBtn.addEventListener("click", function(){
+      systemBusy = true; renderSystem();
+      apiFetch("/admin/backup", {method:"GET"}).then(function(r){
+        if (r.status === 404){ systemPending = true; throw {pending:true}; }
+        if (!r.ok) return readStaffError(r).then(function(e){ throw e; });
+        return r.text();
+      }).then(function(text){
+        downloadFile("azzam-backup-" + dayKey(Date.now()) + ".json", text);
+      }).catch(function(e){
+        if (e && e.pending) toast(s.sysPending);
+        else toast(noteStaffError(e) || s.menuSaveFail);
+      }).then(function(){ systemBusy = false; renderSystem(); });
+    });
+    var snapBtn = $("#sysSnapshot");
+    if (snapBtn) snapBtn.addEventListener("click", function(){
+      systemBusy = true; renderSystem();
+      apiFetch("/admin/backup/run", {method:"POST", body:"{}"}).then(function(r){
+        if (r.status === 404){ systemPending = true; throw {pending:true}; }
+        if (!r.ok) return readStaffError(r).then(function(e){ throw e; });
+        return r.json();
+      }).then(function(){
+        toast(s.sysSnapshotDone); fetchSystem();
+      }).catch(function(e){
+        if (e && e.pending) toast(s.sysPending);
+        else toast(noteStaffError(e) || s.menuSaveFail);
+      }).then(function(){ systemBusy = false; renderSystem(); });
+    });
+  }
+
+  /* ----- legal pages ----- */
+  function renderLegal(){
+    var box = $("#legalContent"); if (!box) return;
+    var s = STR[lang], doc = LEGAL[lang][route] || LEGAL[lang].terms;
+    $("#legalTitle").textContent = doc.title;
+    $("#legalIntro").textContent = doc.intro;
+    $("#legalTabs").innerHTML = [["terms", s.footTerms], ["privacy", s.footPrivacy], ["cookies", s.footCookies]]
+      .map(function(t){
+        return '<a href="#/' + t[0] + '" class="' + (route === t[0] ? "on" : "") + '">' + esc(t[1]) + "</a>";
+      }).join("");
+    var fill = function(text){
+      return esc(text).replace(/\[\[([^\]]+)\]\]/g, '<span class="fill">[$1]</span>');
+    };
+    box.innerHTML = '<div class="legal-draft"><b>' + esc(s.legalDraft) + "</b></div>" +
+      doc.sections.map(function(sec){
+        return '<div class="legal-sec"><h2>' + esc(sec[0]) + "</h2><p>" + fill(sec[1]) + "</p></div>";
+      }).join("");
+  }
+
+
   /* ---------- hero / marquee / calc ---------- */
   function renderHeroTitle(){
     var s = STR[lang];
@@ -4468,6 +5368,11 @@ a.bar-btn{text-decoration:none}
     renderHeroTitle(); renderMarquee(); renderBest(); renderDesserts(); renderFilters(); renderShop();
     renderCalc(); renderCart(); renderSuccess(); renderPayPanel(); renderPickup();
     renderTableMode(); renderTables(); renderOrders(); renderPos();
+    if (route === "terms" || route === "privacy" || route === "cookies") renderLegal();
+    if (staffView === "menu") renderMenuAdmin();
+    if (staffView === "reports") renderReports();
+    if (staffView === "guide") renderGuide();
+    if (staffView === "system") renderSystem();
     if (modalId) renderModal();
     syncSticky();
     bindStaticAdd();
@@ -4494,7 +5399,7 @@ a.bar-btn{text-decoration:none}
   });
 
   /* ---------- routing with smooth page transition ---------- */
-  var ROUTES = ["home","shop","brew","story","orders","tables"];
+  var ROUTES = ["home","shop","brew","story","orders","tables","terms","privacy","cookies"];
   var firstRoute = true;
   function parseRoute(){
     var h = location.hash.replace(/^#\/?/, "").split("/")[0].split("?")[0];
@@ -4503,10 +5408,13 @@ a.bar-btn{text-decoration:none}
   function activate(r){
     route = r;
     ROUTES.forEach(function(x){
-      var el = $("#page-" + x);
-      el.classList.toggle("active", x === r);
+      var el = $("#page-" + ((x === "terms" || x === "privacy" || x === "cookies") ? "legal" : x));
+      var on = (x === "terms" || x === "privacy" || x === "cookies")
+        ? (r === "terms" || r === "privacy" || r === "cookies") : x === r;
+      el.classList.toggle("active", on);
       el.classList.remove("leaving");
     });
+    if (r === "terms" || r === "privacy" || r === "cookies") renderLegal();
     $$("[data-nav]").forEach(function(a){ a.classList.toggle("active", a.getAttribute("data-nav") === r); });
     document.title = STR[lang].titles[r];
     document.body.classList.toggle("staff-mode", r === "orders");
@@ -4520,7 +5428,7 @@ a.bar-btn{text-decoration:none}
     var next = parseRoute();
     if (firstRoute){ firstRoute = false; activate(next); return; }
     if (next === route){ window.scrollTo({top:0, behavior: reduced ? "auto" : "smooth"}); return; }
-    var current = $("#page-" + route);
+    var current = $("#page-" + ((route === "terms" || route === "privacy" || route === "cookies") ? "legal" : route));
     if (reduced){ activate(next); return; }
     current.classList.add("leaving");
     setTimeout(function(){ activate(next); }, 270);
@@ -4562,6 +5470,7 @@ a.bar-btn{text-decoration:none}
   var restoredCount = loadCart();
   applyLang();
   showRoute();
+  fetchMenuOverrides();
   updateCartBadge(false);
   onScroll();
   if (restoredCount > 0) setTimeout(function(){ toast(STR[lang].cartRestored); }, 700);
@@ -4570,6 +5479,12 @@ a.bar-btn{text-decoration:none}
   setInterval(function(){
     if (route === "orders"){ fetchRemoteOrders(); renderOrders(); }
   }, 10000);
+  /* published menu changes reach open guest tabs within a few minutes;
+     an unpublished preview on the manager's screen is never overwritten */
+  setInterval(fetchMenuOverrides, 300000);
+  setInterval(function(){
+    if (route === "orders" && staffView === "system" && !document.hidden) checkHealth();
+  }, 60000);
   document.addEventListener("visibilitychange", function(){
     if (!document.hidden && route === "orders"){ fetchRemoteOrders(true); renderOrders(); requestWakeLock(); }
   });

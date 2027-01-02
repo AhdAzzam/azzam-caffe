@@ -47,11 +47,23 @@ European café classics with an Arabic touch, shown on the home page ("Something
 
 ## Orders server — live (deployed 2027-01-01)
 
-Chosen option: a small Cloudflare Worker + D1 database instead of WhatsApp, so orders arrive on the shop screen automatically and the same server can later create Comgate payments. The complete package — Worker API, database schema, Wrangler config, offline tests (74 checks, `node test.mjs`), and the deploy/redeploy guide — lives in [`assets/orders-server/`](assets/orders-server/README.md).
+Chosen option: a small Cloudflare Worker + D1 database instead of WhatsApp, so orders arrive on the shop screen automatically and the same server can later create Comgate payments. The complete package — Worker API, database schema, Wrangler config, offline tests (99 checks, `node test.mjs`), and the deploy/redeploy guide — lives in [`assets/orders-server/`](assets/orders-server/README.md).
 
 - **Live address:** `https://azzam-orders.ahdazzam01.workers.dev` (health check: [`/health`](https://azzam-orders.ahdazzam01.workers.dev/health)); the site posts orders to `https://azzam-orders.ahdazzam01.workers.dev/orders` via `ORDERS.endpoint` in `index.html`.
 - **Access keys — staff, admin, owner (2027-01-01):** three Worker secrets on Cloudflare (`STAFF_KEY`, `ADMIN_KEY`, `OWNER_KEY`); none is in this repository or the website. **Staff** have limited responsibilities: see orders, take orders at the order point, move them forward, print invoices — nothing else. **Admin** has full access to everything, including cancelling, moving back / reopening, clearing finished, deleting outright and the table QR sheet. **Owner** is read-only: sees everything (board, order point, invoices, table QR sheet) but cannot change anything, and the Worker refuses every write from the owner key. On the shop screen, open `#/orders` and type the key into **Orders access** once per tab — the board recognises the role from the key, names it in the panel, and shows only that role's controls (the Worker enforces the same rules on the API). The admin key (full access) and the owner key (view-only) also unlock the table QR sheet at `#/tables`; the staff key does not. `STAFF_KEY` has been set since the first deployment; to activate admin/owner, set the two secrets (`npx wrangler secret put ADMIN_KEY` / `OWNER_KEY` from `assets/orders-server/`) and redeploy the Worker, then check [`/health`](https://azzam-orders.ahdazzam01.workers.dev/health) — `keysConfigured` reports which are set, never their values. Give staff only the staff key; rotate any leaked key with the same `secret put` command.
 - **Redeploying from this package:** `wrangler.toml` already carries the live D1 `database_id`, so `npx wrangler deploy` from `assets/orders-server/` redeploys against the same database (the access keys stay Worker secrets, untouched by deploys). Browser calls are accepted only from `https://ahdazzam.github.io` (`ALLOWED_ORIGINS`); add a custom domain there if the site moves.
+
+## Menu dashboard, reports, legal pages, backup (2027-01-02)
+
+The staff workspace (`#/orders`) is now six tools in one: **Orders · Order point · Menu · Reports · Guide · System**.
+
+- **Menu:** prices and availability editable without code — staff can switch an item off (sold out), admin publishes price changes, owner is read-only. Published overrides are served by the Worker (`GET /menu`) and enforced on every order, so guests always pay the published price.
+- **Reports:** daily/monthly sales from the full order history (admin/owner; no guest names in the report).
+- **Legal drafts:** `#/terms` and `#/privacy` (terms, privacy, GDPR) in EN/SK — drafts until the café's legal details are filled in and reviewed.
+- **Guide:** staff operating guide inside the workspace. **System:** server health/version, snapshot list, downloadable full backup (admin/owner — contains guest contacts, keep it private, never commit it).
+- **Backup/monitoring:** nightly server snapshots (last 14), downloadable backup, D1 Time Travel; see [`assets/orders-server/OPERATIONS.md`](assets/orders-server/OPERATIONS.md) for the layers, the domain shortlist (availability not verified) and what still needs the owner.
+- **SEO/security:** canonical/hreflang/Open Graph/Twitter meta, `CafeOrCoffeeShop` JSON-LD, root `robots.txt` + `sitemap.xml`, Content-Security-Policy meta, hero preload.
+- **Activation:** publishing this repository updates the website only. Menu publishing, full-history reports, server snapshots and system info need the updated Worker deployed once (`npx wrangler deploy` from `assets/orders-server/`, owner's Cloudflare login); until then the Menu tab says so honestly and previews changes on that screen only. Offline tests: 99 checks (`node test.mjs`).
 
 ## Visual identity
 

@@ -29,3 +29,21 @@ CREATE TABLE IF NOT EXISTS orders (
 
 CREATE INDEX IF NOT EXISTS idx_orders_ts ON orders (ts DESC);
 CREATE INDEX IF NOT EXISTS idx_orders_status_ts ON orders (status, ts DESC);
+
+-- Menu price/availability overrides published from the staff Menu
+-- dashboard. A missing row means standard price, available.
+CREATE TABLE IF NOT EXISTS menu_overrides (
+  product_id TEXT PRIMARY KEY,
+  price      REAL,
+  available  INTEGER NOT NULL DEFAULT 1,
+  updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_by TEXT NOT NULL DEFAULT ''
+);
+
+-- Nightly snapshots (orders + menu as JSON), last 14 kept by the Worker.
+CREATE TABLE IF NOT EXISTS backups (
+  id           INTEGER PRIMARY KEY AUTOINCREMENT,
+  created_at   INTEGER NOT NULL,
+  orders_count INTEGER NOT NULL DEFAULT 0,
+  payload_json TEXT NOT NULL
+);

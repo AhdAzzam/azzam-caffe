@@ -22,16 +22,34 @@ const ORIGIN = "https://ahdazzam.github.io";
 /* Minimal D1 stand-in covering exactly the statements worker.js prepares. */
 function fakeDb() {
   const rows = new Map();
+  const menuRows = new Map();
+  const backupRows = [];
   function prepare(sql) {
     let args = [];
     const stmt = {
       bind(...a) { args = a; return stmt; },
       async first() {
         if (sql.startsWith("SELECT 1")) return { ok: 1 };
+        if (sql.startsWith("SELECT COUNT(*)")) {
+          const list = [...rows.values()];
+          return { n: list.length, last: list.length ? Math.max(...list.map((o) => o.ts)) : null };
+        }
         if (sql.startsWith("SELECT * FROM orders WHERE id")) return rows.get(args[0]) || null;
         throw new Error("fakeDb: unexpected first(): " + sql);
       },
       async all() {
+        if (sql.startsWith("SELECT product_id, price, available")) {
+          return { results: [...menuRows.values()] };
+        }
+        if (sql.startsWith("SELECT created_at, orders_count FROM backups")) {
+          return { results: backupRows.slice().sort((a, b) => b.created_at - a.created_at).slice(0, 14) };
+        }
+        if (sql.startsWith("SELECT ts, status")) {
+          const list = [...rows.values()]
+            .filter((o) => o.ts >= args[0] && o.ts < args[1])
+            .sort((a, b) => a.ts - b.ts);
+          return { results: list };
+        }
         if (sql.startsWith("SELECT * FROM orders ORDER BY ts DESC")) {
           const list = [...rows.values()].sort((a, b) => b.ts - a.ts).slice(0, args[0]);
           return { results: list };
@@ -39,6 +57,26 @@ function fakeDb() {
         throw new Error("fakeDb: unexpected all(): " + sql);
       },
       async run() {
+        if (sql.startsWith("CREATE TABLE")) return { meta: { changes: 0 } };
+        if (sql.startsWith("INSERT INTO menu_overrides")) {
+          const [product_id, price, available, updated_by] = args;
+          menuRows.set(product_id, { product_id, price, available, updated_by,
+            updated_at: new Date().toISOString() });
+          return { meta: { changes: 1 } };
+        }
+        if (sql.startsWith("DELETE FROM menu_overrides")) {
+          return { meta: { changes: menuRows.delete(args[0]) ? 1 : 0 } };
+        }
+        if (sql.startsWith("INSERT INTO backups")) {
+          backupRows.push({ id: backupRows.length + 1, created_at: args[0],
+            orders_count: args[1], payload_json: args[2] });
+          return { meta: { changes: 1 } };
+        }
+        if (sql.startsWith("DELETE FROM backups")) {
+          backupRows.sort((a, b) => b.created_at - a.created_at);
+          backupRows.length = Math.min(backupRows.length, 14);
+          return { meta: { changes: 0 } };
+        }
         if (sql.startsWith("INSERT INTO orders")) {
           const [id, no, ts, status, lang, table_no, name, email, phone, note,
             pickup, pickup_mode, items_json, subtotal, delivery, total,
@@ -368,6 +406,60 @@ r = await call(limitedEnv, "POST", "/orders", { body: { ...tableOrder, id: "otes
 check("rate limit 429", r.status === 429 && r.data.error === "rate_limited");
 r = await call(env, "POST", "/orders", { body: { ...tableOrder, id: "otest000000002003", note: "x".repeat(40000) } });
 check("oversized body 413", r.status === 413);
+
+console.log("menu dashboard (prices + availability)");
+r = await call(env, "GET", "/menu");
+check("public menu starts with no overrides", r.status === 200 && r.data.overrides.length === 0);
+r = await call(env, "POST", "/admin/menu", { body: { items: [{ id: "d-espresso", price: 2.50 }] }, key: STAFF_KEY });
+check("staff cannot change prices (403)", r.status === 403 && r.data.error === "insufficient_role");
+r = await call(env, "POST", "/admin/menu", { body: { items: [{ id: "d-espresso", available: false }] }, key: OWNER_KEY });
+check("owner cannot change the menu (403 read-only)", r.status === 403);
+r = await call(env, "POST", "/admin/menu", { body: { items: [{ id: "d-espresso", price: 2.50 }] }, key: ADMIN_KEY });
+check("admin publishes a new price", r.status === 200 &&
+  r.data.overrides.some((o) => o.id === "d-espresso" && o.price === 2.50), JSON.stringify(r.data));
+r = await call(env, "GET", "/menu");
+check("guests see the published price", r.data.overrides.some((o) => o.id === "d-espresso" && o.price === 2.50));
+const espressoOrder = (id, price) => ({
+  id, lang: "en", table: null, name: "Guest", email: "g@example.com", phone: "+421900000000",
+  note: "", pickup: null, pickupMode: "asap",
+  items: [{ id: "d-espresso", name: "Espresso", variant: "60 ml", grind: "std", options: {}, qty: 1, price }],
+  subtotal: price, delivery: 0, total: price, deliveryMethod: "pickup", payMethod: "cod",
+});
+r = await call(env, "POST", "/orders", { body: espressoOrder("otest000000005001", 2.20) });
+check("old price rejected after publish", r.status === 400 && r.data.error === "price_mismatch");
+r = await call(env, "POST", "/orders", { body: espressoOrder("otest000000005002", 2.50) });
+check("new price accepted and charged", r.status === 201 && r.data.order.total === 2.50);
+r = await call(env, "POST", "/admin/menu", { body: { items: [{ id: "d-espresso", available: false }] }, key: STAFF_KEY });
+check("staff switches an item off", r.status === 200 &&
+  r.data.overrides.some((o) => o.id === "d-espresso" && o.available === false && o.price === 2.50));
+r = await call(env, "POST", "/orders", { body: espressoOrder("otest000000005003", 2.50) });
+check("sold-out item refused by the server (409)", r.status === 409 && r.data.error === "item_unavailable");
+r = await call(env, "POST", "/admin/menu", { body: { items: [{ id: "d-espresso", price: 2.20, available: true }] }, key: ADMIN_KEY });
+check("back to standard removes the override", r.status === 200 && r.data.overrides.length === 0);
+r = await call(env, "POST", "/admin/menu", { body: { items: [{ id: "nope", available: false }] }, key: ADMIN_KEY });
+check("unknown menu item rejected", r.status === 400 && r.data.error === "unknown_item");
+
+console.log("reports + backup + system");
+r = await call(env, "GET", "/admin/reports?from=0&to=" + (Date.now() + 864e5), { key: STAFF_KEY });
+check("staff cannot read sales reports (403)", r.status === 403);
+r = await call(env, "GET", "/admin/reports?from=0&to=" + (Date.now() + 864e5), { key: OWNER_KEY });
+check("owner reads the sales report", r.status === 200 && r.data.totals &&
+  Array.isArray(r.data.daily) && Array.isArray(r.data.top), JSON.stringify(r.data).slice(0, 200));
+check("report carries no guest names", !JSON.stringify(r.data).includes("Martin"));
+r = await call(env, "GET", "/admin/backup", { key: STAFF_KEY });
+check("staff cannot download the backup (403)", r.status === 403);
+r = await call(env, "GET", "/admin/backup", { key: ADMIN_KEY });
+check("admin downloads the full backup", r.status === 200 && r.data.type === "azzam-backup" &&
+  Array.isArray(r.data.orders) && r.data.ordersCount === r.data.orders.length);
+r = await call(env, "POST", "/admin/backup/run", { body: {}, key: OWNER_KEY });
+check("owner cannot create a snapshot (403 read-only)", r.status === 403);
+r = await call(env, "POST", "/admin/backup/run", { body: {}, key: ADMIN_KEY });
+check("admin creates a snapshot", r.status === 201 && typeof r.data.orders === "number");
+r = await call(env, "GET", "/admin/system", { key: OWNER_KEY });
+check("system info lists the snapshot", r.status === 200 && r.data.backups.length >= 1 &&
+  typeof r.data.ordersTotal === "number" && !!r.data.version);
+r = await call(env, "GET", "/health");
+check("health reports the server version", r.status === 200 && !!r.data.version);
 
 console.log("\n" + passed + " passed, " + failed + " failed");
 process.exit(failed ? 1 : 0);

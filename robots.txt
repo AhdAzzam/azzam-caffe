@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /assets/orders-server/
+
+Sitemap: https://ahdazzam.github.io/azzam-caffe/sitemap.xml

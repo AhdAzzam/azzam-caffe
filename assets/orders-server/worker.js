@@ -21,7 +21,18 @@
  *                             — never shipped in the page.
  *   GET    /table/verify      Check a table link's signed token before
  *                             the site enters table mode.
- *   GET    /health            Liveness + database check.
+ *   GET    /menu              Public menu overrides (price / availability)
+ *                             published from the staff Menu dashboard.
+ *   POST   /admin/menu        Publish menu overrides. Admin: price +
+ *                             availability. Staff: availability only.
+ *                             Owner is read-only and refused.
+ *   GET    /admin/reports     Sales aggregate for a period (admin/owner):
+ *                             daily revenue, totals, top products,
+ *                             by source and payment. No guest names.
+ *   GET    /admin/backup      Full JSON backup: orders + menu (admin/owner).
+ *   POST   /admin/backup/run  Create a server snapshot now (admin).
+ *   GET    /admin/system      Counts, last order, snapshots (admin/owner).
+ *   GET    /health            Liveness + database check + version.
  *   POST   /payments/comgate  Stub for now: answers 501 until the Comgate
  *                             merchant account exists. See README.md.
  *
@@ -48,16 +59,23 @@
  *   ALLOWED_ORIGINS  Comma-separated site origins allowed to call this API,
  *                    e.g. "https://ahdazzam.github.io".
  *
- * IMPORTANT — menu prices live in two places: PRODUCTS in ../../index.html
- * and MENU below. When a price or product changes on the site, change it
- * here too and redeploy, otherwise orders with the new price are rejected
- * (the site then offers the WhatsApp/email fallback, so no order is lost).
+ * Menu prices: MENU below is the standard catalogue. Day-to-day price
+ * and availability changes are published from the staff Menu dashboard
+ * into the menu_overrides table and override MENU here and on the site
+ * (GET /menu) — no redeploy needed. Adding a brand-new product still
+ * means editing PRODUCTS in ../../index.html and MENU below together.
+ * The nightly cron also snapshots orders + menu into the backups table
+ * (last 14 kept) next to the retention tidy-up.
  */
 
 const MAX_BODY_BYTES = 32 * 1024;
 const MAX_ITEMS = 50;
 const MAX_TOTAL_QTY = 200;
 const TABLES = 20;
+const VERSION = "2027-01-02-menu-reports-backup";
+/* The coming-soon item can be switched on/off from the dashboard but has
+   no price until it launches and joins MENU. */
+const SOON_IDS = ["soon-coldbrew"];
 const STATUSES = ["new", "preparing", "ready", "done", "cancelled"];
 /* Forward = the normal flow (staff or admin). Cancelling, back =
    undoing a tap / reopening a finished order: admin only. The owner
@@ -366,14 +384,15 @@ function corsOrigin(request, env) {
   return allowed.includes(origin) ? origin : false;
 }
 
-function json(data, status, origin) {
-  const headers = {
+function json(data, status, origin, extraHeaders) {
+  const headers = Object.assign({
     "Content-Type": "application/json; charset=utf-8",
     "Cache-Control": "no-store",
     "X-Content-Type-Options": "nosniff",
     "Referrer-Policy": "no-referrer",
+    "X-Frame-Options": "DENY",
     "Vary": "Origin",
-  };
+  }, extraHeaders || {});
   if (origin) headers["Access-Control-Allow-Origin"] = origin;
   return new Response(JSON.stringify(data), { status: status || 200, headers });
 }
@@ -473,7 +492,109 @@ function cleanString(value, max, field) {
   return v;
 }
 
-function validateItem(raw, lang) {
+/* Menu overrides published from the staff dashboard. Tables are created
+   lazily so deploying this Worker is enough — no separate schema step
+   to forget (schema.sql carries them too for fresh installs). */
+let tablesReady = false;
+async function ensureTables(db) {
+  if (tablesReady) return;
+  await db.prepare(
+    "CREATE TABLE IF NOT EXISTS menu_overrides (" +
+    "product_id TEXT PRIMARY KEY, price REAL, available INTEGER NOT NULL DEFAULT 1, " +
+    "updated_at TEXT NOT NULL DEFAULT (datetime('now')), updated_by TEXT NOT NULL DEFAULT '')"
+  ).run();
+  await db.prepare(
+    "CREATE TABLE IF NOT EXISTS backups (" +
+    "id INTEGER PRIMARY KEY AUTOINCREMENT, created_at INTEGER NOT NULL, " +
+    "orders_count INTEGER NOT NULL DEFAULT 0, payload_json TEXT NOT NULL)"
+  ).run();
+  tablesReady = true;
+}
+async function getMenuOverrides(env) {
+  const db = requireDb(env);
+  await ensureTables(db);
+  const { results } = await db.prepare(
+    "SELECT product_id, price, available, updated_at FROM menu_overrides"
+  ).all();
+  const map = {};
+  for (const row of results || []) {
+    map[row.product_id] = {
+      price: row.price == null ? null : row.price,
+      available: row.available !== 0,
+      updatedAt: row.updated_at,
+    };
+  }
+  return map;
+}
+function publicOverrides(map) {
+  return Object.keys(map).map((id) => ({
+    id,
+    price: map[id].price,
+    available: map[id].available,
+    updatedAt: map[id].updatedAt,
+  }));
+}
+async function publicMenu(env, origin) {
+  return json({ ok: true, overrides: publicOverrides(await getMenuOverrides(env)) }, 200, origin);
+}
+/* Publish price/availability changes. Admin may change both; staff only
+   availability (a price in a staff payload is refused, never silently
+   applied); owner is read-only. A row back at the standard price and
+   available is deleted, so overrides only ever list real changes. */
+async function updateMenu(request, env, origin) {
+  const role = await requireRole(request, env, ACT_ROLES, "staff");
+  const db = requireDb(env);
+  await ensureTables(db);
+  const body = await readJson(request);
+  const items = body && body.items;
+  if (!Array.isArray(items) || items.length < 1 || items.length > 100) {
+    throw new HttpError(400, "invalid_menu", "Body must be {\"items\":[{id, price?, available?}, …]}.");
+  }
+  const current = await getMenuOverrides(env);
+  for (const raw of items) {
+    if (!raw || typeof raw !== "object") throw new HttpError(400, "invalid_menu", "Each item must be an object.");
+    const id = raw.id;
+    const product = MENU[id];
+    if (!product && !SOON_IDS.includes(id)) {
+      throw new HttpError(400, "unknown_item", "Unknown item: " + String(id || ""));
+    }
+    const existing = current[id] || { price: null, available: true };
+    let price = existing.price;
+    let available = existing.available;
+    if (raw.price !== undefined) {
+      if (role !== "admin") {
+        throw new HttpError(403, "insufficient_role", "Price changes need the admin key.", "admin");
+      }
+      if (!product) throw new HttpError(400, "invalid_menu", id + " has no price until it launches.");
+      if (typeof raw.price !== "number" || !isFinite(raw.price) || raw.price < 0 || raw.price > 999) {
+        throw new HttpError(400, "invalid_menu", "Price for " + id + " must be between 0 and 999.");
+      }
+      price = round2(raw.price);
+      if (price === product.price) price = null;
+    }
+    if (raw.available !== undefined) {
+      if (typeof raw.available !== "boolean") {
+        throw new HttpError(400, "invalid_menu", "available for " + id + " must be true or false.");
+      }
+      available = raw.available;
+    }
+    if (price == null && available) {
+      await db.prepare("DELETE FROM menu_overrides WHERE product_id = ?").bind(id).run();
+      delete current[id];
+    } else {
+      await db.prepare(
+        "INSERT INTO menu_overrides (product_id, price, available, updated_at, updated_by) " +
+        "VALUES (?, ?, ?, datetime('now'), ?) " +
+        "ON CONFLICT(product_id) DO UPDATE SET price = excluded.price, " +
+        "available = excluded.available, updated_at = excluded.updated_at, updated_by = excluded.updated_by"
+      ).bind(id, price, available ? 1 : 0, role).run();
+      current[id] = { price, available, updatedAt: new Date().toISOString() };
+    }
+  }
+  return json({ ok: true, role, overrides: publicOverrides(current) }, 200, origin);
+}
+
+function validateItem(raw, lang, overrides) {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
     throw new HttpError(400, "invalid_order", "Each item must be an object.");
   }
@@ -500,7 +621,13 @@ function validateItem(raw, lang) {
     grind = raw.grind || "whole";
     if (!GRINDS.includes(grind)) throw new HttpError(400, "invalid_option", "Unknown grind: " + String(grind));
   }
-  const price = round2(product.price + optionDelta(product, cleanOptions));
+  const override = (overrides || {})[raw.id];
+  if (override && override.available === false) {
+    throw new HttpError(409, "item_unavailable",
+      (product.name[lang] || product.name.en) + " is sold out right now.");
+  }
+  const basePrice = override && override.price != null ? override.price : product.price;
+  const price = round2(basePrice + optionDelta(product, cleanOptions));
   if (raw.price != null && (typeof raw.price !== "number" || Math.abs(raw.price - price) > 0.02)) {
     throw new HttpError(400, "price_mismatch",
       "Price for " + raw.id + " does not match the menu. The site and server catalogues may be out of sync.");
@@ -522,7 +649,7 @@ function validateItem(raw, lang) {
    the customer is standing at the counter or already seated, so contact
    details stay optional and payment may be card at the terminal. A guest
    order keeps every public check. */
-function validateOrder(input, staff) {
+function validateOrder(input, staff, overrides) {
   if (!input || typeof input !== "object" || Array.isArray(input)) {
     throw new HttpError(400, "invalid_order", "Order must be a JSON object.");
   }
@@ -581,7 +708,7 @@ function validateOrder(input, staff) {
   if (!Array.isArray(input.items) || input.items.length < 1 || input.items.length > MAX_ITEMS) {
     throw new HttpError(400, "invalid_order", "Order must contain between 1 and " + MAX_ITEMS + " items.");
   }
-  const items = input.items.map((raw) => validateItem(raw, lang));
+  const items = input.items.map((raw) => validateItem(raw, lang, overrides));
   const totalQty = items.reduce((sum, it) => sum + it.qty, 0);
   if (totalQty > MAX_TOTAL_QTY) throw new HttpError(400, "invalid_order", "Order quantity is too large.");
 
@@ -657,7 +784,7 @@ async function createOrder(request, env, origin) {
     throw new HttpError(401, "access_key_required",
       "Orders from the order point need a valid staff or admin key.");
   }
-  const order = validateOrder(input, !!role);
+  const order = validateOrder(input, !!role, await getMenuOverrides(env));
   /* Staff taking a table order at the counter need no QR token — the key
      is the proof. Guest table orders still need the signed token. */
   if (order.table && !role) await requireTableToken(env, order.table, input.tableToken);
@@ -770,6 +897,139 @@ async function verifyTable(request, env, origin) {
   return json({ ok: true, table: n }, 200, origin);
 }
 
+/* Sales aggregate for the Reports tab. Completed sales = done orders;
+   cancelled never counts as revenue. Admin/owner only, and the answer
+   carries no guest names or contacts — accounting does not need them. */
+async function salesReport(request, env, origin) {
+  const role = await requireRole(request, env, ["admin", "owner"], "admin");
+  const db = requireDb(env);
+  const url = new URL(request.url);
+  const now = Date.now();
+  let from = Number(url.searchParams.get("from"));
+  let to = Number(url.searchParams.get("to"));
+  if (!isFinite(from) || from <= 0) from = now - 30 * 864e5;
+  if (!isFinite(to) || to <= from) to = now;
+  if (to - from > 400 * 864e5) {
+    throw new HttpError(400, "invalid_range", "Report range is limited to 400 days.");
+  }
+  const { results } = await db.prepare(
+    "SELECT ts, status, table_no, pickup_mode, pay_method, total, items_json " +
+    "FROM orders WHERE ts >= ? AND ts < ? ORDER BY ts ASC LIMIT 20000"
+  ).bind(from, to).all();
+  const dayKey = (ts) => new Date(ts).toISOString().slice(0, 10);
+  const dailyMap = {};
+  for (let t = from; t < to; t += 864e5) {
+    const k = dayKey(t);
+    if (!dailyMap[k]) dailyMap[k] = { date: k, revenue: 0, orders: 0 };
+  }
+  const totals = { revenue: 0, orders: 0, placed: 0, placedOrders: 0, cancelled: 0, cancelledValue: 0 };
+  const topMap = {}, bySource = {}, byPay = {};
+  for (const row of results || []) {
+    if (row.status === "cancelled") {
+      totals.cancelled++; totals.cancelledValue += row.total || 0; continue;
+    }
+    totals.placed += row.total || 0; totals.placedOrders++;
+    if (row.status !== "done") continue;
+    totals.revenue += row.total || 0; totals.orders++;
+    const dk = dayKey(row.ts);
+    if (!dailyMap[dk]) dailyMap[dk] = { date: dk, revenue: 0, orders: 0 };
+    dailyMap[dk].revenue += row.total || 0; dailyMap[dk].orders++;
+    const src = row.table_no ? "table" : row.pickup_mode === "counter" ? "counter" : "pickup";
+    bySource[src] = bySource[src] || { orders: 0, revenue: 0 };
+    bySource[src].orders++; bySource[src].revenue += row.total || 0;
+    const pay = row.pay_method || "cod";
+    byPay[pay] = byPay[pay] || { orders: 0, revenue: 0 };
+    byPay[pay].orders++; byPay[pay].revenue += row.total || 0;
+    let items = [];
+    try { items = JSON.parse(row.items_json || "[]"); } catch { items = []; }
+    for (const it of items) {
+      const key = it.id || it.name;
+      if (!topMap[key]) {
+        topMap[key] = {
+          id: it.id || null,
+          name: MENU[it.id] ? MENU[it.id].name : { en: it.name, sk: it.name },
+          qty: 0, amount: 0,
+        };
+      }
+      topMap[key].qty += it.qty || 0;
+      topMap[key].amount += (it.price || 0) * (it.qty || 0);
+    }
+  }
+  for (const k of Object.keys(totals)) totals[k] = round2(totals[k]);
+  totals.avg = totals.orders ? round2(totals.revenue / totals.orders) : 0;
+  const daily = Object.keys(dailyMap).sort().map((k) => {
+    dailyMap[k].revenue = round2(dailyMap[k].revenue);
+    return dailyMap[k];
+  });
+  const top = Object.values(topMap)
+    .map((x) => { x.amount = round2(x.amount); return x; })
+    .sort((a, b) => b.amount - a.amount).slice(0, 12);
+  for (const map of [bySource, byPay]) {
+    for (const k of Object.keys(map)) map[k].revenue = round2(map[k].revenue);
+  }
+  return json({ ok: true, role, from, to, daily, totals, top, bySource, byPay }, 200, origin);
+}
+
+async function backupPayload(env) {
+  const db = requireDb(env);
+  await ensureTables(db);
+  const { results } = await db.prepare(
+    "SELECT * FROM orders ORDER BY ts DESC LIMIT 5000"
+  ).all();
+  const orders = (results || []).map(rowToOrder);
+  return {
+    type: "azzam-backup",
+    version: VERSION,
+    exportedAt: new Date().toISOString(),
+    ordersCount: orders.length,
+    orders,
+    menuOverrides: publicOverrides(await getMenuOverrides(env)),
+  };
+}
+async function downloadBackup(request, env, origin) {
+  await requireRole(request, env, ["admin", "owner"], "admin");
+  const payload = await backupPayload(env);
+  return json(payload, 200, origin, {
+    "Content-Disposition": "attachment; filename=\"azzam-backup.json\"",
+  });
+}
+async function createSnapshot(env) {
+  const db = requireDb(env);
+  await ensureTables(db);
+  const payload = await backupPayload(env);
+  await db.prepare(
+    "INSERT INTO backups (created_at, orders_count, payload_json) VALUES (?, ?, ?)"
+  ).bind(Date.now(), payload.ordersCount, JSON.stringify(payload)).run();
+  /* Keep the last 14 snapshots — a fortnight of nightly cover. */
+  await db.prepare(
+    "DELETE FROM backups WHERE id NOT IN (SELECT id FROM backups ORDER BY created_at DESC LIMIT 14)"
+  ).run();
+  return payload.ordersCount;
+}
+async function runBackup(request, env, origin) {
+  const role = await requireRole(request, env, ["admin"], "admin");
+  const orders = await createSnapshot(env);
+  return json({ ok: true, role, orders }, 201, origin);
+}
+async function systemInfo(request, env, origin) {
+  const role = await requireRole(request, env, ["admin", "owner"], "admin");
+  const db = requireDb(env);
+  await ensureTables(db);
+  const count = await db.prepare("SELECT COUNT(*) AS n, MAX(ts) AS last FROM orders").first();
+  const overrides = await getMenuOverrides(env);
+  const { results } = await db.prepare(
+    "SELECT created_at, orders_count FROM backups ORDER BY created_at DESC LIMIT 14"
+  ).all();
+  return json({
+    ok: true, role, version: VERSION,
+    ordersTotal: count ? count.n : 0,
+    lastOrderAt: count && count.last ? count.last : null,
+    menuOverrides: Object.keys(overrides).length,
+    keysConfigured: keysConfigured(env),
+    backups: (results || []).map((b) => ({ createdAt: b.created_at, orders: b.orders_count })),
+  }, 200, origin);
+}
+
 async function health(env, origin) {
   const db = requireDb(env);
   await db.prepare("SELECT 1 AS ok").first();
@@ -777,6 +1037,7 @@ async function health(env, origin) {
   return json({
     ok: true,
     service: "azzam-orders",
+    version: VERSION,
     staffKeyConfigured: configured.staff,
     keysConfigured: configured,
     time: new Date().toISOString(),
@@ -799,9 +1060,15 @@ export default {
         return preflight(origin);
       }
       if (path === "/" && method === "GET") {
-        return json({ ok: true, service: "azzam-orders", endpoints: ["/health", "/orders", "/orders/status", "/orders/finished", "/orders/delete", "/admin/table-qr", "/table/verify", "/payments/comgate"] }, 200, origin);
+        return json({ ok: true, service: "azzam-orders", version: VERSION, endpoints: ["/health", "/menu", "/orders", "/orders/status", "/orders/finished", "/orders/delete", "/admin/menu", "/admin/reports", "/admin/backup", "/admin/backup/run", "/admin/system", "/admin/table-qr", "/table/verify", "/payments/comgate"] }, 200, origin);
       }
       if (path === "/health" && method === "GET") return await health(env, origin);
+      if (path === "/menu" && method === "GET") return await publicMenu(env, origin);
+      if (path === "/admin/menu" && method === "POST") return await updateMenu(request, env, origin);
+      if (path === "/admin/reports" && method === "GET") return await salesReport(request, env, origin);
+      if (path === "/admin/backup" && method === "GET") return await downloadBackup(request, env, origin);
+      if (path === "/admin/backup/run" && method === "POST") return await runBackup(request, env, origin);
+      if (path === "/admin/system" && method === "GET") return await systemInfo(request, env, origin);
       if (path === "/orders" && method === "POST") return await createOrder(request, env, origin);
       if (path === "/orders" && method === "GET") return await listOrders(request, env, origin);
       if (path === "/orders/status" && method === "POST") return await updateStatus(request, env, origin);
@@ -818,7 +1085,7 @@ export default {
            keeps PAYMENT.createPaymentEndpoint empty. */
         return json({ ok: false, error: "comgate_not_configured", message: "Card payment via Comgate is being activated." }, 501, origin);
       }
-      const known = ["/", "/health", "/orders", "/orders/status", "/orders/finished", "/orders/delete", "/admin/table-qr", "/table/verify", "/payments/comgate", "/payments/comgate/webhook"];
+      const known = ["/", "/health", "/menu", "/orders", "/orders/status", "/orders/finished", "/orders/delete", "/admin/menu", "/admin/reports", "/admin/backup", "/admin/backup/run", "/admin/system", "/admin/table-qr", "/table/verify", "/payments/comgate", "/payments/comgate/webhook"];
       if (known.includes(path)) throw new HttpError(405, "method_not_allowed", method + " is not allowed here.");
       throw new HttpError(404, "not_found", "No such endpoint.");
     } catch (err) {
@@ -832,14 +1099,19 @@ export default {
     }
   },
 
-  /* Nightly tidy-up (cron in wrangler.toml): finished orders are kept
-     30 days, anything at all 90 days — names/phones/emails included. */
+  /* Nightly (cron in wrangler.toml): snapshot orders + menu into the
+     backups table (last 14 kept), then tidy up — finished orders are
+     kept 30 days, anything at all 90 days, names/phones/emails included.
+     The snapshot lives in the same database, so it covers accidental
+     deletion, not loss of the database itself: download a full backup
+     from System regularly and keep it somewhere private and separate. */
   async scheduled(event, env, ctx) {
     if (!env.DB) return;
     const now = Date.now();
     const finishedBefore = now - 30 * 24 * 60 * 60 * 1000;
     const anythingBefore = now - 90 * 24 * 60 * 60 * 1000;
     ctx.waitUntil((async () => {
+      try { await createSnapshot(env); } catch (err) { console.error("azzam backup snapshot failed", err); }
       await env.DB.prepare("DELETE FROM orders WHERE status IN ('done', 'cancelled') AND ts < ?")
         .bind(finishedBefore).run();
       await env.DB.prepare("DELETE FROM orders WHERE ts < ?").bind(anythingBefore).run();
