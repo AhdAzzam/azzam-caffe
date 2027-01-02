@@ -1366,6 +1366,91 @@ body.pos-mode .toast,body.staff-mode .toast{background:#2c241c;color:var(--ink);
   .announce{font-size:10.5px;letter-spacing:.16em}
   .calc{padding:32px 22px}
 }
+/* ----- phone scaling: the same site, sized for the hand -----
+   Not a different personality — the desktop composition scaled down with
+   intent: type and cards a step smaller so more of the story fits the
+   screen, spacing tightened, tap targets kept generous, and motion a
+   touch shorter so it settles quickly under the thumb. The background
+   stains keep their middle setting (see .bg-motion). */
+@media (max-width:900px){
+  .hero-grid,.split,.calc{gap:48px}
+}
+@media (max-width:600px){
+  body{font-size:16px}
+  .announce{font-size:10px;letter-spacing:.13em;line-height:1.55;padding:8px 14px}
+  .bar{height:60px;gap:12px}
+  .brand{gap:10px}
+  .brand .mark{width:36px;height:36px}
+  .brand .b-name{font-size:22px;letter-spacing:.18em}
+  .lang-btn{padding:8px 5px;font-size:12px}
+  .cart-btn{height:42px;padding:0 14px}
+  .hero{padding-top:34px}
+  .hero-grid{gap:42px}
+  .hero h1{font-size:clamp(42px,12.5vw,52px);margin-bottom:18px}
+  .hero .lede{font-size:17px;line-height:1.6}
+  .hero-actions{margin-top:30px;gap:10px}
+  .hero-actions .btn{padding:14px 24px;font-size:12.5px;letter-spacing:.12em;min-height:50px}
+  .hero-visual{width:min(400px,100%)}
+  .arch-ring{inset:-10px;border-radius:999px 999px 28px 28px}
+  .hero-chip{bottom:18px;left:6px;gap:11px;padding:9px 15px 9px 9px;border-radius:17px}
+  .hero-chip img{width:50px;height:50px}
+  .hero-chip b{font-size:17px}
+  .hero-chip span{font-size:12.5px}
+  .marquee{margin-top:54px;padding:14px 0}
+  .marquee-track span{font-size:18px;gap:26px;padding-right:26px}
+  section{padding:58px 0 4px}
+  .sec-head{margin-bottom:34px}
+  .sec-head h2{font-size:clamp(34px,9.5vw,42px);margin-bottom:10px}
+  .sec-head p{font-size:16px}
+  .page-head{padding-top:46px}
+  .page-head h1{font-size:clamp(40px,11vw,52px);margin-bottom:12px}
+  .page-head p{font-size:16.5px}
+  .grid{gap:22px}
+  .product{padding:16px 16px 20px;border-radius:24px}
+  .p-photo{width:min(80%,290px)}
+  .p-body{padding:20px 4px 0}
+  .p-name{font-size:26px}
+  .p-notes{font-size:14.5px}
+  .grinds{margin:15px 0 18px}
+  .grinds button{min-height:40px;padding:8px 14px}
+  .add-btn{min-height:48px;padding:13px 22px}
+  .p-price{font-size:26px}
+  .shop-tools{gap:14px;margin-bottom:32px}
+  .filters button{min-height:44px;padding:10px 18px}
+  .sort-wrap{width:100%;justify-content:space-between}
+  .sort-wrap select{min-height:44px}
+  .cat-head-row{margin:46px 0 22px;gap:14px}
+  .cat-head-row h3{font-size:clamp(28px,8vw,34px)}
+  .tiles{gap:30px 16px}
+  .tile-label{padding-top:16px}
+  .tile-label b{font-size:22px}
+  .feature{border-radius:26px}
+  .feature-media{min-height:260px}
+  .feature-copy{padding:34px 24px 38px}
+  .feature-copy h2{font-size:clamp(34px,9.5vw,42px)}
+  .feature-copy p{font-size:16.5px}
+  .banner{margin-top:62px;border-radius:26px;padding:44px 24px}
+  .banner h2{font-size:clamp(34px,9.5vw,44px)}
+  .calc{border-radius:26px;gap:32px;margin-top:46px;padding:30px 20px}
+  .calc-panel{padding:26px 22px;border-radius:22px}
+  .split{gap:42px}
+  .split-copy h2{font-size:clamp(36px,10vw,46px);margin-bottom:14px}
+  .split-copy p{font-size:16.5px}
+  .values{margin-top:52px}
+  .value .v-ar{font-size:30px}
+  .value h3{font-size:26px}
+  .brew-row{gap:20px;padding:32px 0}
+  .brew-row h3{font-size:30px}
+  .brew-row p{font-size:16px}
+  .legal-sec h2{font-size:26px}
+  .foot-giant{font-size:clamp(48px,14vw,64px)}
+  .bottom-nav{left:10px;right:10px;border-radius:24px;padding:7px}
+  .bottom-nav a{padding:8px 2px;border-radius:18px}
+  .bottom-nav a svg{width:19px;height:19px}
+  .drawer{width:100vw}
+  .reveal{transform:translateY(20px);transition-duration:.7s,.7s}
+  .page.active{animation-duration:.5s}
+}
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}

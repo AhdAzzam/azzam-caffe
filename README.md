@@ -72,4 +72,15 @@ packaging photography, the printed table cards. Its written details
 (colours, typography, asset inventory) are kept with the owner's own
 files, not in this public repository.
 
+- **Background decoration (2027-01-02):** the coffee-ring stains sit at a
+  middle setting — clearly visible and gently moving (larger rings and
+  droplets drifting and turning, dashed orbit rings with a brass bead, a
+  soft ease as the page scrolls), calmer than a first over-strong pass and
+  clearer than the original faint one, without disturbing reading.
+- **Phone version:** the same site scaled down with intent, not a
+  different personality — type, cards and spacing a step smaller so more
+  fits the screen, tap targets kept generous (bottom navigation, sticky
+  cart pill, full-width cart drawer, bottom-sheet product details), and
+  motion a touch shorter so it settles quickly under the thumb.
+
 **Before publishing:** menu items, prices and opening hours are a first draft — confirm them with the café's real details. No street address is shown yet, and card payment goes live only once the Comgate merchant account is approved and the payment endpoint above is set.
