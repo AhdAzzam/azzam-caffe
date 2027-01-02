@@ -1451,6 +1451,84 @@ body.pos-mode .toast,body.staff-mode .toast{background:#2c241c;color:var(--ink);
   .reveal{transform:translateY(20px);transition-duration:.7s,.7s}
   .page.active{animation-duration:.5s}
 }
+/* ----- phone declutter (2027-01-02): one thing at a time -----
+   The phone screen was carrying every bar at once: announcement,
+   translucent header with text ghosting half-cut underneath it,
+   two stacked hero buttons, a full-width View Cart bar and a
+   full-width bottom nav. On phones only (desktop untouched):
+   the announcement steps aside (it repeats the hero line; table
+   mode still shows it), the header is solid so copy slides cleanly
+   behind it instead of clipping through, the hero actions share
+   one row, the arch and cards sit smaller with air around them,
+   and View Cart becomes a compact centred pill that tucks away
+   while scrolling down and returns on scroll up — so the bottom
+   chrome never sits on the content being read. Bottom padding
+   always reserves room for nav + pill, so the last line of every
+   page can scroll fully clear of both. */
+@media (max-width:900px){
+  html{scroll-padding-top:84px}
+  header{background:var(--ground);backdrop-filter:none;border-bottom:1px solid var(--line)}
+  .sticky-cart{bottom:calc(84px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));padding:12px 20px;transition:transform .45s var(--ease),opacity .35s,visibility .45s}
+  .sticky-cart.show{animation:stickyIn .55s var(--spring) backwards}
+  .sticky-cart.tucked{transform:translateY(180%);opacity:0;visibility:hidden;pointer-events:none}
+  body{padding-bottom:calc(88px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  body.has-sticky-cart{padding-bottom:calc(152px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  body.has-sticky-cart .toast{bottom:calc(144px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+}
+@media (max-width:600px){
+  .announce{display:none}
+  body.table-mode .announce{display:flex}
+  .bar{height:56px;gap:10px}
+  .brand{gap:9px}
+  .brand .mark{width:32px;height:32px}
+  .brand .b-name{font-size:20px}
+  .head-actions{gap:8px}
+  .lang-btn{padding:6px 4px;font-size:11.5px}
+  .cart-btn{height:38px;padding:0 12px;gap:7px}
+  .cart-count{min-width:19px;height:19px;font-size:11px}
+  .hero{padding-top:38px}
+  .hero-grid{gap:34px}
+  .hero h1{font-size:clamp(40px,11.5vw,48px);margin-bottom:16px}
+  .hero .lede{font-size:16.5px;line-height:1.62}
+  .hero-actions{flex-wrap:nowrap;margin-top:26px;gap:10px}
+  .hero-actions .btn{flex:1 1 0;padding:14px 8px;font-size:11px;letter-spacing:.06em;gap:6px;white-space:nowrap;min-height:48px}
+  .hero-actions .btn:first-child{flex-grow:1.45}
+  .hero-visual{width:min(330px,86%)}
+  .arch-ring{inset:-8px;opacity:.6}
+  .hero-chip{bottom:14px;left:10px;gap:10px;padding:8px 13px 8px 8px;border-radius:16px}
+  .hero-chip img{width:42px;height:42px}
+  .hero-chip b{font-size:15.5px}
+  .hero-chip span{font-size:12px}
+  .hero-chip button{width:34px;height:34px;font-size:18px}
+  .marquee{margin-top:42px;padding:12px 0}
+  .marquee-track span{font-size:17px}
+  section{padding:62px 0 4px}
+  .sec-head{margin-bottom:30px}
+  .sec-head h2{font-size:clamp(32px,9vw,40px)}
+  .page-head{padding-top:38px}
+  .grid{gap:24px}
+  .product{padding:18px 18px 22px}
+  .p-photo{width:min(74%,260px)}
+  .p-name{font-size:25px}
+  .tiles{gap:34px 16px}
+  .tile-photo{width:min(100%,240px)}
+  .feature-copy{padding:30px 22px 34px}
+  .banner{padding:40px 22px}
+  .calc{padding:28px 18px}
+  .bottom-nav{left:12px;right:12px;padding:6px;border-radius:22px}
+  .bottom-nav a{padding:7px 2px;gap:2px;font-size:9.5px;border-radius:17px}
+  .bottom-nav a svg{width:18px;height:18px}
+  .sticky-cart{left:50%;right:auto;width:max-content;max-width:calc(100vw - 32px);transform:translateX(-50%);bottom:calc(74px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));padding:11px 20px;font-size:12px;gap:10px}
+  .sticky-cart svg{width:16px;height:16px}
+  .sticky-total{margin-left:2px;font-size:19px}
+  .sticky-cart:active{transform:translateX(-50%) scale(.98)}
+  .sticky-cart.tucked{transform:translate(-50%,180%)}
+  @keyframes stickyIn{from{opacity:0;transform:translate(-50%,18px)}to{opacity:1;transform:translate(-50%,0)}}
+  body{padding-bottom:calc(80px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  body.has-sticky-cart{padding-bottom:calc(140px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .toast{bottom:calc(78px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));padding:11px 20px;font-size:14px;border-radius:24px;max-width:calc(100vw - 48px)}
+  body.has-sticky-cart .toast{bottom:calc(134px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+}
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
@@ -2979,6 +3057,8 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
   function renderTableMode(){
     var s = STR[lang];
     var clear = $("#tableClear");
+    /* phones hide the announcement bar unless it carries the table */
+    document.body.classList.toggle("table-mode", !!tableNo);
     if (tableNo){
       $("#announceText").innerHTML = s.announceTable.replace("{n}", tableNo);
       clear.hidden = false;
@@ -3289,6 +3369,7 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
     var overlayOpen = drawer.classList.contains("open") || $("#productModal").classList.contains("open");
     var show = t.count > 0 && !overlayOpen;
     el.classList.toggle("show", show);
+    if (show) el.classList.remove("tucked");
     document.body.classList.toggle("has-sticky-cart", show && window.innerWidth <= 900);
     $("#stickyCount").textContent = t.count;
     $("#stickyTotal").textContent = money(t.total);
@@ -5929,8 +6010,21 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
   }
   var ticking = false;
   var bgMotion = $(".bg-motion");
+  var lastScrollY = window.scrollY;
   function onScroll(){
     $("#header").classList.toggle("scrolled", window.scrollY > 12);
+    /* phones: the View Cart pill tucks away while scrolling down so
+       it never sits on the content being read, and returns the
+       moment the scroll turns back up (or near the top) */
+    var syNow = window.scrollY;
+    if (!reduced && window.innerWidth <= 900){
+      var pill = $("#stickyCart");
+      if (pill && pill.classList.contains("show")){
+        if (syNow > 160 && syNow - lastScrollY > 8) pill.classList.add("tucked");
+        else if (lastScrollY - syNow > 8 || syNow <= 160) pill.classList.remove("tucked");
+      }
+    }
+    lastScrollY = syNow;
     if (!reduced){
       /* the ring-stain layer eases against the scroll, so the decoration
          is visibly alive while moving down the page, not only at rest */

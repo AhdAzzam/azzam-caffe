@@ -82,5 +82,12 @@ files, not in this public repository.
   fits the screen, tap targets kept generous (bottom navigation, sticky
   cart pill, full-width cart drawer, bottom-sheet product details), and
   motion a touch shorter so it settles quickly under the thumb.
+  Decluttered 2027-01-02 (phones only, desktop unchanged): the
+  announcement bar steps aside on phones (table mode still shows it),
+  the header is solid so copy never clips half-visible underneath it,
+  hero actions share one row, the arch and cards sit smaller with air
+  around them, and View Cart is a compact centred pill above a slimmer
+  bottom nav that tucks away while scrolling down and returns on
+  scroll up, with bottom padding always reserving room for both.
 
 **Before publishing:** menu items, prices and opening hours are a first draft — confirm them with the café's real details. No street address is shown yet, and card payment goes live only once the Comgate merchant account is approved and the payment endpoint above is set.
