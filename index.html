@@ -668,8 +668,7 @@ a.bar-btn{text-decoration:none}
 /* key panel: a login card when locked, a slim drawer when open on purpose */
 .staff-shell .staff-panel{margin-top:16px;border-radius:18px;background:var(--st-card);
   border-color:var(--st-line);padding:22px 24px}
-.staff-shell.locked .staff-tabs,.staff-shell.locked #boardView,
-.staff-shell.locked #posView,.staff-shell.locked #menuView,.staff-shell.locked #reportsView,
+.staff-shell.locked .staff-tabs,.staff-shell.locked #boardView,.staff-shell.locked #menuView,.staff-shell.locked #reportsView,
 .staff-shell.locked #guideView,.staff-shell.locked #systemView,.staff-shell.locked .live-pill{display:none}
 .staff-shell.locked .staff-panel{max-width:560px;margin:9vh auto 0;padding:36px 34px;
   flex-direction:column;align-items:stretch;text-align:center;box-shadow:var(--shadow)}
@@ -900,15 +899,262 @@ a.bar-btn{text-decoration:none}
 .src-counter .oc-where{color:#7d5a1e}
 .src-pickup .oc-where{color:var(--src-pickup)}
 
+
+/* ================================================================
+   OPERATIONS IDENTITY — dark, professional, its own world.
+   The staff workspace (orders, menu, reports, guide, system) and
+   the standalone order point page (#/pos) share a dark cashier /
+   kitchen-display identity, deliberately unlike the cream guest
+   site: near-black espresso ground, raised dark panels, amber for
+   the primary action, status colours readable across the counter.
+   The invoice sheet stays white paper — it is a document.
+   ================================================================ */
+body.staff-mode,body.pos-mode{background:#12100e;color-scheme:dark;padding-bottom:0}
+body.pos-mode .bg-motion,body.pos-mode .announce,body.pos-mode header,
+body.pos-mode footer,body.pos-mode .bottom-nav,body.pos-mode .sticky-cart{display:none !important}
+body.pos-mode .toast{bottom:calc(24px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.staff-shell,.pos-shell{
+  --st-new:#e4572e;--st-prep:#e8a13a;--st-ready:#35b26f;
+  --st-card:#1e1915;--st-line:#3d3229;
+  --src-table:#e4572e;--src-counter:#d9a441;--src-pickup:#6fa8c9;
+  --ink:#f4ead9;--muted:#c4b198;--faint:#a08c71;--line:#3d3229;
+  --card:#1e1915;--brown-soft:#2c241c;--mist:#3d3229;
+  --brass:#d9a441;--wine:#ef8a6b;--ground:#171310;
+  color:var(--ink)}
+.staff-shell h2,.staff-shell h3,.pos-shell h2,.pos-shell h3{color:var(--ink)}
+.staff-shell>section,.pos-shell>section{padding:0}
+.staff-shell ::placeholder,.pos-shell ::placeholder{color:#8a7960}
+.staff-shell input,.pos-shell input{color-scheme:dark}
+
+/* top bars: black steel with an amber rule */
+.staff-bar,.pos-bar{background:#0c0a08;border-bottom:2px solid var(--brass);
+  box-shadow:0 16px 34px -22px rgba(0,0,0,.9)}
+.pos-bar{position:sticky;top:0;z-index:60;display:flex;flex-wrap:wrap;align-items:center;
+  gap:10px 14px;margin:0 -18px;padding:12px 18px;color:var(--paper)}
+.pos-shell{max-width:1680px;margin:0 auto;padding:0 18px calc(40px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  font-variant-numeric:tabular-nums}
+.pos-title{font-size:19px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--brass)}
+.pos-bar .live-pill,.staff-bar .live-pill{color:#cdb894;margin-left:auto}
+.pos-bar .live-pill i{background:#35b26f}
+.pos-bar .live-pill.off i{background:#e4572e;animation:none}
+.staff-brand b{font-family:var(--sans);font-weight:800}
+.staff-tabs{background:#1c1712;border:1px solid #332a21}
+.staff-tabs button{color:#c4b198}
+.staff-tabs button:hover{color:var(--ink)}
+.staff-tabs button[aria-selected="true"]{background:var(--brass);color:#171310}
+.bar-btn{border-color:#453829;color:#e8dcc4;background:#1c1712}
+.bar-btn:hover{background:#2c241c}
+.bar-btn.on{background:var(--brass);border-color:var(--brass);color:#171310}
+.pos-launch{background:var(--brass);border-color:var(--brass);color:#171310;font-size:14px;
+  text-transform:none;letter-spacing:.02em;padding:12px 20px}
+.pos-launch:hover{background:#e8b558;color:#171310}
+.staff-lang .lang-btn{color:#a08c71}
+.staff-lang .lang-btn.on{color:var(--brass)}
+
+/* key panels (locked = login card) */
+.staff-shell .staff-panel,.pos-shell .pos-panel{background:var(--st-card);border:1px solid var(--st-line);
+  border-radius:16px;margin-top:16px;padding:22px 24px}
+.staff-panel b{font-family:var(--sans);font-weight:800;color:var(--ink)}
+.pos-shell.locked #posView,.pos-shell.locked .live-pill{display:none}
+.pos-shell.locked .pos-panel{max-width:560px;margin:9vh auto 0;padding:36px 34px;
+  flex-direction:column;align-items:stretch;text-align:center;box-shadow:0 30px 60px -30px rgba(0,0,0,.9)}
+.pos-shell.locked .pos-panel b{font-size:30px}
+.pos-shell.locked .pos-panel p{margin:8px auto 0;max-width:42ch}
+.pos-shell.locked .staff-key-form{flex-direction:column;align-items:stretch;margin-top:10px}
+.pos-shell.locked .staff-key-form input{width:100%;padding:16px 20px;font-size:17px;border-radius:12px}
+.pos-shell.locked .staff-key-form .small-btn{padding:16px;font-size:14px;border-radius:12px;
+  background:var(--brass);border-color:var(--brass);color:#171310}
+.staff-shell.locked .staff-panel{box-shadow:0 30px 60px -30px rgba(0,0,0,.9)}
+.staff-shell.locked .staff-key-form .small-btn{background:var(--brass);border-color:var(--brass);color:#171310}
+.staff-key-form input{background:#12100e;border:1.5px solid var(--st-line);color:var(--ink)}
+.staff-key-form input:focus{border-color:var(--brass);box-shadow:0 0 0 4px rgba(217,164,65,.22)}
+.small-btn{border-color:var(--st-line);background:#241d17;color:#e8dcc4}
+.small-btn:hover{border-color:var(--brass);color:var(--brass)}
+.small-btn.on{background:var(--brass);border-color:var(--brass);color:#171310}
+
+/* board tools + order cards */
+.status-tabs button,.source-tabs button{background:#1c1712;border-color:var(--st-line);color:var(--muted)}
+.status-tabs button:hover,.source-tabs button:hover{color:var(--ink);border-color:var(--brass)}
+.status-tabs button .n{background:#2c241c;color:#e8dcc4}
+.status-tabs button[data-ofilter="new"] .n{background:rgba(228,87,46,.2);color:#ff9a76}
+.status-tabs button[data-ofilter="preparing"] .n{background:rgba(232,161,58,.18);color:#f2c078}
+.status-tabs button[data-ofilter="ready"] .n{background:rgba(53,178,111,.18);color:#7fd6a8}
+.status-tabs button[aria-selected="true"],.source-tabs button[aria-selected="true"]{
+  background:var(--brass);border-color:var(--brass);color:#171310}
+.status-tabs button[aria-selected="true"] .n{background:rgba(23,19,16,.22);color:#171310}
+.board-clear{border-color:var(--st-line);color:var(--muted);background:#1c1712}
+.board-clear:hover{border-color:var(--st-new);color:#ff9a76}
+.oc-col-head{border-radius:10px}
+.c-new .oc-col-head{background:#8f3418}
+.c-preparing .oc-col-head{background:#8a5c14}
+.c-ready .oc-col-head{background:#1e6b41}
+.oc-col-empty{border-color:var(--st-line);color:var(--faint);background:#171310}
+.order-card{background:linear-gradient(180deg,#221b15,#1b1611);border:1px solid var(--st-line);
+  border-top:6px solid var(--mist);border-radius:14px;box-shadow:0 18px 34px -24px rgba(0,0,0,.85)}
+.order-card.is-new{border-top-color:var(--st-new)}
+.order-card.is-preparing{border-top-color:var(--st-prep)}
+.order-card.is-ready{border-top-color:var(--st-ready)}
+@keyframes freshPulse{50%{box-shadow:0 0 0 5px rgba(228,87,46,.45)}}
+.oc-where{color:var(--ink)}
+.src-table .oc-where{color:#ff9a76}
+.src-counter .oc-where{color:#eec27a}
+.src-pickup .oc-where{color:#9cc6e2}
+.src-table .src-chip{background:#a63d1c}
+.src-counter .src-chip{background:#8a651f}
+.src-pickup .src-chip{background:#38617f}
+.oc-elapsed{background:#2c241c;color:#eec27a}
+.oc-elapsed.late{background:var(--st-new);color:#fff}
+.oi-qty{background:var(--brass);color:#171310}
+.oi-name{color:var(--ink)}
+.oc-note{background:rgba(232,161,58,.14);border-color:#8a5c14;color:#f2c078}
+.oc-local{background:rgba(228,87,46,.13);border-color:var(--st-new);color:#ff9a76}
+.oc-meta a{color:#eec27a}
+.oc-total-row b{color:var(--ink)}
+.oc-main.send{background:var(--brass);color:#171310}
+.oc-actions button{border-color:var(--st-line);color:var(--muted);background:#171310}
+.oc-actions button:hover{border-color:var(--st-new);color:#ff9a76}
+.orders-empty{background:#171310;border-color:var(--st-line)}
+.orders-empty h3{color:var(--ink)}
+.orders-hint{color:#ff9a76}
+
+/* admin: menu / reports / guide / system */
+.admin-head h2{color:var(--ink);font-size:26px}
+.admin-card,.kpi{background:var(--st-card);border:1px solid var(--st-line);border-radius:14px}
+.admin-card h3{color:var(--ink)}
+.admin-btn{background:#241d17;border-color:var(--st-line);color:#e8dcc4}
+.admin-btn:hover{border-color:var(--brass);color:var(--brass)}
+.admin-btn.primary{background:var(--brass);border-color:var(--brass);color:#171310}
+.admin-btn.primary:hover{background:#e8b558;color:#171310}
+.admin-banner{border-color:#8a5c14;background:rgba(232,161,58,.12);color:#f2c078}
+.admin-banner.ok{border-color:#1e6b41;background:rgba(53,178,111,.12);color:#7fd6a8}
+.menu-search{background:#12100e;border-color:var(--st-line);color:var(--ink)}
+.menu-table td{border-bottom-color:var(--st-line)}
+.menu-table tr.changed td{background:rgba(232,161,58,.12)}
+.m-name{color:var(--ink)}
+.price-input{background:#12100e;border-color:var(--st-line);color:#eec27a}
+.price-input:focus{border-color:var(--brass);box-shadow:0 0 0 3px rgba(217,164,65,.25)}
+.price-input[disabled]{background:#1c1712;color:var(--faint)}
+.switch{color:#e8dcc4}
+.switch .track{background:#453829}
+.switch .track::after{background:#e8dcc4}
+.switch[aria-checked="true"] .track{background:var(--st-ready)}
+.kpi b{color:var(--ink)}
+.period-tabs button{background:#1c1712;border-color:var(--st-line);color:var(--muted)}
+.period-tabs button[aria-selected="true"]{background:var(--brass);border-color:var(--brass);color:#171310}
+.mini-table td,.mini-table th{border-bottom-color:var(--st-line)}
+.mini-table .num{color:#eec27a}
+.bar-row .bar{background:#2c241c}
+.bar-row .bar i{background:var(--brass)}
+.bar-row .bv{color:#eec27a}
+.guide-sec h3 .g-no{color:var(--brass);font-family:var(--sans);font-weight:800}
+.sys-row{border-bottom-color:var(--st-line)}
+.sys-row b{color:var(--ink)}
+.status-dot{background:#5a4a38}
+.status-dot.ok{background:var(--st-ready)}
+.status-dot.bad{background:var(--st-new)}
+.domain-list li{border-bottom-color:var(--st-line)}
+.domain-list b{color:#eec27a}
+
+/* order point: the cashier screen */
+.pos-layout{grid-template-columns:1fr 424px;gap:18px;margin-top:16px}
+.pos-tools{background:#12100e;top:78px}
+.pos-search{background:#1c1712;border-color:var(--st-line);color:var(--ink);border-radius:12px}
+.pos-search:focus{border-color:var(--brass);box-shadow:0 0 0 4px rgba(217,164,65,.22)}
+.pos-cats button{background:#1c1712;border-color:var(--st-line);color:var(--muted);border-radius:12px}
+.pos-cats button:hover{color:var(--ink);border-color:var(--brass)}
+.pos-cats button[aria-selected="true"]{background:var(--brass);border-color:var(--brass);color:#171310}
+.pos-grid{gap:12px}
+.pos-tile{background:linear-gradient(180deg,#261e16,#1d1712);border:1px solid var(--st-line);
+  border-radius:14px;min-height:112px;padding:16px}
+.pos-tile:hover{border-color:var(--brass)}
+.pos-tile .t-name{color:var(--ink);font-size:17px}
+.pos-tile .t-price{color:#eec27a;font-size:18px}
+.pos-tile .t-plus{background:var(--brass);color:#171310}
+.pos-tile .t-count{background:var(--st-new);box-shadow:0 8px 16px -8px rgba(228,87,46,.8)}
+.pos-tile.in-ticket{border-color:var(--brass);box-shadow:inset 0 0 0 1px var(--brass),0 14px 28px -20px rgba(0,0,0,.9)}
+.pos-tile.soldout{opacity:.38}
+.pos-none{border-color:var(--st-line);color:var(--faint);background:#171310}
+.pos-ticket{background:#1a1510;border:1.5px solid #4a3a28;border-radius:16px;top:94px;
+  box-shadow:0 30px 54px -32px rgba(0,0,0,.95)}
+.pos-ticket h3{color:var(--brass)}
+.seg{background:#12100e;border:1px solid var(--st-line)}
+.seg button{color:var(--muted)}
+.seg button[aria-selected="true"]{background:var(--brass);color:#171310}
+.table-pad button{background:#241d17;border-color:var(--st-line);color:#e8dcc4}
+.table-pad button:hover{border-color:var(--st-new)}
+.table-pad button[aria-selected="true"]{background:var(--st-new);border-color:var(--st-new);color:#fff}
+.pl-name{color:var(--ink)}
+.pl-price{color:#eec27a}
+.pl-qty{border-color:var(--st-line);background:#12100e}
+.pl-qty button{color:#eec27a}
+.pl-qty button:hover{background:var(--brass);color:#171310}
+.pl-qty b{color:var(--ink)}
+.pl-options{background:#241d17}
+.pl-options .opt-pills button{background:#171310;border-color:var(--st-line);color:var(--muted)}
+.pl-options .opt-pills button:hover{color:var(--ink);border-color:var(--brass)}
+.pl-options .opt-pills button.on{background:rgba(217,164,65,.16);border-color:var(--brass);color:#eec27a;box-shadow:inset 0 0 0 1px var(--brass)}
+.pos-field input{background:#12100e;border-color:var(--st-line);color:var(--ink)}
+.pos-field input:focus{border-color:var(--brass);box-shadow:0 0 0 4px rgba(217,164,65,.22)}
+.pos-total{border-top-color:#4a3a28}
+.pos-total b{color:#eec27a;font-size:40px}
+.tender-row button{background:#241d17;border-color:var(--st-line);color:#e8dcc4}
+.tender-row button[aria-pressed="true"]{background:var(--brass);border-color:var(--brass);color:#171310}
+.tender-row input{background:#12100e;border-color:var(--st-line);color:var(--ink)}
+.change-row b{color:#7fd6a8}
+.pos-place{background:linear-gradient(180deg,#3cb874,#2a9457);min-height:68px;font-size:19px;border-radius:14px}
+.pos-place[disabled]{background:#2c241c;color:#8a7960}
+.pos-readonly{border-color:var(--st-line);color:var(--muted)}
+.pos-clear{color:var(--faint)}
+.pos-clear:hover{color:#ff9a76}
+.pos-mobile-bar{background:#0c0a08;border:1px solid #4a3a28}
+.pos-mobile-bar .mb-total{color:var(--muted)}
+.pos-mobile-bar .mb-total b{color:#eec27a}
+.pos-mobile-bar button{background:linear-gradient(180deg,#3cb874,#2a9457)}
+.pos-mobile-bar button[disabled]{background:#2c241c;color:#8a7960}
+body.pos-mode .toast,body.staff-mode .toast{background:#2c241c;color:var(--ink);border:1px solid #4a3a28}
+@media (max-width:1099px){
+  .pos-tools{top:150px}
+  .pos-shell{padding-bottom:calc(118px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  body.pos-mode .toast{bottom:calc(112px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+}
+@media (max-width:720px){
+  .pos-shell{padding-left:14px;padding-right:14px}
+  .pos-bar{margin:0 -14px;padding:10px 14px;gap:7px 8px}
+  .pos-title{font-size:15px;letter-spacing:.1em}
+  .pos-tools{top:142px}
+  .staff-bar{gap:7px 8px}
+  .staff-bar .bar-btn,.pos-bar .bar-btn{padding:8px 11px;min-height:40px;font-size:12px}
+  .staff-bar .pos-launch{padding:10px 14px;font-size:13.5px}
+  .staff-tabs{flex-wrap:nowrap}
+  .staff-tabs button{flex:1 1 0;padding:10px 2px;font-size:13px;gap:5px;min-height:44px;line-height:1.1;justify-content:center}
+  .staff-tabs .tab-badge{min-width:20px;height:20px;font-size:12px;padding:0 5px}
+  .staff-bar #ordersSound{font-size:0;padding:8px 12px}
+  .staff-bar #ordersSound::after{content:"♪";font-size:16px;line-height:1}
+  .oc-col-head{position:static}
+}
+@media (min-width:721px){
+  .staff-bar{gap:10px}
+  .staff-tabs button{padding:12px 16px;font-size:14.5px}
+  .staff-bar .bar-btn{padding:10px 13px}
+  .staff-bar .pos-launch{padding:12px 17px}
+}
+@media print{
+  /* guide / board print on paper, not on the dark screen identity */
+  body.staff-mode,body.pos-mode{background:#fff}
+  .staff-shell,.pos-shell{--ink:#2b1a10;--muted:#6f5847;--faint:#8a6f5a;--st-card:#fff;--st-line:#ccc;--line:#ccc;color:#2b1a10}
+  .admin-card,.kpi,.order-card{background:#fff;box-shadow:none}
+  .pos-bar{display:none !important}
+}
+
 /* ----- invoice print preview ----- */
-.invoice-overlay{--st-ready:#2f5d3a;--st-card:#fffdf8;--st-line:#e0d0b4;
+.invoice-overlay{--st-ready:#35b26f;--st-card:#1e1915;--st-line:#3d3229;--ink:#f4ead9;--muted:#c4b198;--faint:#a08c71;--brass:#d9a441;--brown-soft:#2c241c;
   position:fixed;inset:0;z-index:260;background:rgba(38,21,11,.62);
   backdrop-filter:blur(5px);overflow-y:auto;padding:22px 14px calc(30px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
-.invoice-box{max-width:1080px;margin:0 auto;background:#f0e7d6;border-radius:22px;padding:22px;
+.invoice-box{max-width:1080px;margin:0 auto;background:#171310;border:1px solid #3d3229;border-radius:22px;padding:22px;
   box-shadow:var(--shadow)}
 .invoice-head{display:flex;align-items:center;flex-wrap:wrap;gap:10px 14px;margin-bottom:18px}
-.invoice-head h3{font-family:var(--sans);font-size:22px;font-weight:800;color:var(--brown)}
-.invoice-head .bar-btn{border-color:var(--st-line);color:var(--brown)}
+.invoice-head h3{font-family:var(--sans);font-size:22px;font-weight:800;color:#f4ead9}
+.invoice-head .bar-btn{border-color:var(--st-line);color:#e8dcc4}
 .invoice-head .inv-download-btn{margin-left:auto}
 .invoice-head .inv-print-btn{background:var(--st-ready);border-color:var(--st-ready);color:#fff;
   padding:13px 26px;font-size:15px}
@@ -917,15 +1163,15 @@ a.bar-btn{text-decoration:none}
 .invoice-form h4{font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;
   color:var(--faint);margin:18px 0 10px}
 .invoice-form h4:first-child{margin-top:0}
-.invoice-form input{width:100%;appearance:none;border:1.5px solid var(--st-line);background:#fff;
+.invoice-form input{width:100%;appearance:none;border:1.5px solid var(--st-line);background:#12100e;color:#f4ead9;
   border-radius:11px;padding:12px 14px;font-family:var(--sans);font-size:15px;color:var(--ink);margin-bottom:9px}
 .invoice-form input:focus{outline:none;border-color:var(--brass);box-shadow:0 0 0 4px rgba(201,164,92,.2)}
 .invoice-form .seg{margin-top:0}
 .invoice-form .seg button{min-height:46px;font-size:13.5px;padding:10px 6px}
 .invoice-form .seg button:disabled{opacity:.5;cursor:not-allowed}
 .invoice-form .seg button[aria-selected="true"]:disabled{opacity:1}
-.inv-warn{background:#f7e3c8;border:1.5px solid #e3b96e;border-radius:12px;padding:12px 14px;
-  font-size:13.5px;font-weight:600;color:#5d3a08;margin-top:16px;line-height:1.5}
+.inv-warn{background:rgba(232,161,58,.12);border:1.5px solid #8a5c14;border-radius:12px;padding:12px 14px;
+  font-size:13.5px;font-weight:600;color:#f2c078;margin-top:16px;line-height:1.5}
 .inv-note{font-size:13px;color:var(--muted);margin-top:12px;line-height:1.55}
 .invoice-sheet{background:#fff;color:#1c1c1c;border-radius:6px;padding:42px 46px;
   box-shadow:0 18px 40px -24px rgba(59,35,20,.5);font-size:14.5px;line-height:1.55}
@@ -1019,7 +1265,6 @@ a.bar-btn{text-decoration:none}
   .oc-col.is-empty-col{display:none}
   .pos-layout{grid-template-columns:1fr}
   .pos-ticket{position:static}
-  .staff-shell.view-pos{padding-bottom:calc(118px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
   .pos-mobile-bar{display:flex;align-items:center;gap:14px;position:fixed;left:12px;right:12px;
     bottom:calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:70;
     background:var(--brown);color:var(--paper);border-radius:18px;padding:12px 12px 12px 20px;
@@ -1455,10 +1700,6 @@ a.bar-btn{text-decoration:none}
           <span data-i18n="staffBoard">Orders</span>
           <span class="tab-badge" id="boardBadge" hidden>0</span>
         </button>
-        <button type="button" role="tab" id="staffTabPos" aria-selected="false">
-          <span data-i18n="staffPos">Order point</span>
-          <span class="tab-badge prep" id="posBadge" hidden>0</span>
-        </button>
         <button type="button" role="tab" id="staffTabMenu" aria-selected="false">
           <span data-i18n="staffMenu">Menu</span>
         </button>
@@ -1472,6 +1713,7 @@ a.bar-btn{text-decoration:none}
           <span data-i18n="staffSystem">System</span>
         </button>
       </nav>
+      <a class="bar-btn pos-launch" href="#/pos"><span data-i18n="staffPos">Order point</span><span aria-hidden="true">↗</span></a>
       <span class="live-pill" id="ordersLivePill"><i aria-hidden="true"></i><span id="ordersLiveLabel"></span></span>
       <button type="button" class="bar-btn" id="ordersSound"></button>
       <button type="button" class="bar-btn" id="staffKeyToggle" data-i18n="staffKeyBtn">Key</button>
@@ -1507,20 +1749,6 @@ a.bar-btn{text-decoration:none}
       <p class="orders-hint" id="ordersHint" hidden></p>
     </section>
 
-    <section id="posView" hidden>
-      <div class="pos-layout">
-        <div class="pos-menu">
-          <div class="pos-tools">
-            <input class="pos-search" id="posSearch" type="search" autocomplete="off">
-            <div class="pos-cats" id="posCats" role="tablist" aria-label="Menu categories"></div>
-          </div>
-          <div class="pos-grid" id="posGrid"></div>
-        </div>
-        <aside class="pos-ticket" id="posTicket"></aside>
-      </div>
-      <div class="pos-mobile-bar" id="posMobileBar"></div>
-    </section>
-
     <section id="menuView" class="admin-wrap" hidden><div id="menuAdmin"></div></section>
     <section id="reportsView" class="admin-wrap" hidden><div id="reportsAdmin"></div></section>
     <section id="guideView" class="admin-wrap" hidden><div id="guideAdmin"></div></section>
@@ -1541,6 +1769,58 @@ a.bar-btn{text-decoration:none}
     </div>
   </div>
   <div id="invoicePrintArea" aria-hidden="true"></div>
+</div>
+
+<!-- ================= ORDER POINT (its own page, not a tab) =================
+     A standalone cashier screen: no orders board, no menu/prices admin,
+     no reports — just taking counter and table orders. Bookmark #/pos
+     on the counter screen. Same keys and roles as the staff workspace;
+     table orders print the fixed 80 mm VAT invoice directly. -->
+<div class="page" id="page-pos">
+  <div class="pos-shell locked" id="posShell">
+    <div class="pos-bar">
+      <div class="staff-brand pos-brand">
+        <svg class="mark" aria-hidden="true"><use href="#ring-mark"/></svg>
+        <span><b>AZZAM</b><span id="posRoleLabel"></span></span>
+      </div>
+      <span class="pos-title" data-i18n="staffPos">Order point</span>
+      <span class="tab-badge prep" id="posBadge" hidden>0</span>
+      <span class="live-pill" id="posLivePill"><i aria-hidden="true"></i><span id="posLiveLabel"></span></span>
+      <button type="button" class="bar-btn" id="posKeyToggle" data-i18n="staffKeyBtn">Key</button>
+      <span class="staff-lang" role="group" aria-label="Language / Jazyk">
+        <button type="button" class="lang-btn on" data-lang="en" aria-pressed="true">EN</button>
+        <button type="button" class="lang-btn" data-lang="sk" aria-pressed="false">SK</button>
+      </span>
+      <a class="bar-btn" href="#/" data-i18n="staffExit">Website</a>
+    </div>
+
+    <div class="staff-panel pos-panel" id="posPanel" hidden>
+      <div>
+        <b data-i18n="posAccess">Order point access</b>
+        <p id="posKeyStatus"></p>
+      </div>
+      <form class="staff-key-form" id="posKeyForm">
+        <label class="sr-only" for="posKeyInput" data-i18n="staffKeyLabel">Access key</label>
+        <input id="posKeyInput" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false">
+        <button type="submit" class="small-btn" id="posKeySave"></button>
+        <button type="button" class="small-btn" id="posKeyClear" hidden></button>
+      </form>
+    </div>
+
+    <section id="posView" hidden>
+      <div class="pos-layout">
+        <div class="pos-menu">
+          <div class="pos-tools">
+            <input class="pos-search" id="posSearch" type="search" autocomplete="off">
+            <div class="pos-cats" id="posCats" role="tablist" aria-label="Menu categories"></div>
+          </div>
+          <div class="pos-grid" id="posGrid"></div>
+        </div>
+        <aside class="pos-ticket" id="posTicket"></aside>
+      </div>
+      <div class="pos-mobile-bar" id="posMobileBar"></div>
+    </section>
+  </div>
 </div>
 
 <!-- ================= TABLE QR CODES (print) ================= -->
@@ -1949,6 +2229,8 @@ a.bar-btn{text-decoration:none}
       pickupWord:"Pickup", tableWord:"Table", justNow:"just now", minAgo:"{n} min ago", hourAgo:"{n} h ago",
       noteWord:"Note", payCashWord:"Cash", payCardWord:"Card",
       staffBoard:"Orders", staffPos:"Order point", staffKeyBtn:"Key", staffExit:"Website",
+      posAccess:"Order point access",
+      posKeyMissing:"Enter your staff, admin or owner key to take orders at this order point. It stays in this tab only.",
       boardActive:"Active", counterWord:"Counter",
       posSearch:"Search the menu…", posCounter:"Counter", posTable:"Table",
       posChooseTable:"Choose a table", posName:"Name for the order (optional)",
@@ -2019,7 +2301,7 @@ staffMenu:"Menu", staffReports:"Reports", staffGuide:"Guide", staffSystem:"Syste
       repSourceDevice:"From the orders loaded on this screen (latest 200). Sign in as admin or owner for the full server history.",
       repDayOrders:"{n} orders",
       guideT:"Staff guide & training",
-      guideP:"The whole shift on one screen: opening, orders, the order point, menu availability, closing, and what to do when something breaks. The layout is print-clean — print it from your browser for the counter.",
+      guideP:"The whole shift in one place: opening, orders, the separate order point page, menu availability, closing, and what to do when something breaks. The layout is print-clean — print it from your browser for the counter.",
       guidePrint:"Print guide",
       systemT:"Server, backup & monitoring",
       systemP:"Health of the orders server, one-click backup, and the domain shortlist. The server also snapshots itself nightly and keeps the last 14 snapshots.",
@@ -2038,7 +2320,7 @@ staffMenu:"Menu", staffReports:"Reports", staffGuide:"Guide", staffSystem:"Syste
       sysDomainsP:"Slovak (.sk) domains were checked against the SK-NIC register on 2 January 2027 and showed as unregistered; the others still need confirming at a registrar, and registration is your decision and payment. The site already prints hello@azzam.coffee, so securing azzam.coffee first protects the brand email.",
       sysHistory:"Checks this session",
       legalDraft:"Draft — ready to complete, not yet legal advice. Fill in the highlighted seller details and have the text reviewed before the café opens or card payment goes live.",
-      titles:{home:"AZZAM — Coffee Brand, Bratislava",shop:"Shop — AZZAM Coffee",brew:"Brew Guides — AZZAM Coffee",story:"Our Story — AZZAM Coffee",orders:"Orders — AZZAM Coffee",tables:"Table QR Codes — AZZAM Coffee",terms:"Terms & Conditions — AZZAM Coffee",privacy:"Privacy & GDPR — AZZAM Coffee",cookies:"Cookies & Storage — AZZAM Coffee"}
+      titles:{home:"AZZAM — Coffee Brand, Bratislava",shop:"Shop — AZZAM Coffee",brew:"Brew Guides — AZZAM Coffee",story:"Our Story — AZZAM Coffee",orders:"Orders — AZZAM Coffee",pos:"Order Point — AZZAM Coffee",tables:"Table QR Codes — AZZAM Coffee",terms:"Terms & Conditions — AZZAM Coffee",privacy:"Privacy & GDPR — AZZAM Coffee",cookies:"Cookies & Storage — AZZAM Coffee"}
     },
     sk:{
       announce:'Objednajte vopred na <b>osobný odber v obchode</b> v Bratislave, pražené v malých dávkach',
@@ -2191,6 +2473,8 @@ staffMenu:"Menu", staffReports:"Reports", staffGuide:"Guide", staffSystem:"Syste
       pickupWord:"Odber", tableWord:"Stôl", justNow:"práve teraz", minAgo:"pred {n} min", hourAgo:"pred {n} h",
       noteWord:"Poznámka", payCashWord:"Hotovosť", payCardWord:"Kartou",
       staffBoard:"Objednávky", staffPos:"Pokladňa", staffKeyBtn:"Kľúč", staffExit:"Web",
+      posAccess:"Prístup k pokladni",
+      posKeyMissing:"Zadajte kľúč personálu, admina alebo majiteľa, aby ste mohli prijímať objednávky na tejto pokladni. Zostane len v tejto karte.",
       boardActive:"Aktívne", counterWord:"Pult",
       posSearch:"Hľadať v menu…", posCounter:"Pult", posTable:"Stôl",
       posChooseTable:"Vyberte stôl", posName:"Meno na objednávku (nepovinné)",
@@ -2261,7 +2545,7 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
       repSourceDevice:"Z objednávok načítaných na tejto obrazovke (posledných 200). Pre celú históriu zo servera sa prihláste ako admin alebo majiteľ.",
       repDayOrders:"{n} objednávok",
       guideT:"Príručka a školenie personálu",
-      guideP:"Celá zmena na jednej obrazovke: otvorenie, objednávky, pokladňa, dostupnosť menu, zatvorenie a čo robiť, keď niečo nefunguje. Rozloženie je pripravené na tlač — vytlačte si ju z prehliadača k pultu.",
+      guideP:"Celá zmena na jednom mieste: otvorenie, objednávky, samostatná stránka pokladne, dostupnosť menu, zatvorenie a čo robiť, keď niečo nefunguje. Rozloženie je pripravené na tlač — vytlačte si ju z prehliadača k pultu.",
       guidePrint:"Vytlačiť príručku",
       systemT:"Server, záloha a monitoring",
       systemP:"Zdravie servera objednávok, záloha na jedno kliknutie a zoznam domén. Server sa tiež sám zálohuje každú noc a drží posledných 14 snímok.",
@@ -2280,7 +2564,7 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
       sysDomainsP:"Slovenské (.sk) domény boli 2. januára 2027 overené v registri SK-NIC a ukázali sa ako neregistrované; ostatné treba ešte potvrdiť u registrátora a registrácia je vaše rozhodnutie a platba. Stránka už tlačí hello@azzam.coffee, takže zabezpečenie azzam.coffee ako prvé chráni e-mail značky.",
       sysHistory:"Kontroly v tejto relácii",
       legalDraft:"Návrh — pripravený na doplnenie, ešte nie je to právna rada. Vyplňte zvýraznené údaje predávajúceho a nechajte text skontrolovať pred otvorením kaviarne alebo spustením platby kartou.",
-      titles:{home:"AZZAM — Značka kávy, Bratislava",shop:"Obchod — AZZAM Coffee",brew:"Príprava — AZZAM Coffee",story:"Náš príbeh — AZZAM Coffee",orders:"Objednávky — AZZAM Coffee",tables:"QR kódy na stoly — AZZAM Coffee",terms:"Obchodné podmienky — AZZAM Coffee",privacy:"Ochrana údajov a GDPR — AZZAM Coffee",cookies:"Cookies a úložisko — AZZAM Coffee"}
+      titles:{home:"AZZAM — Značka kávy, Bratislava",shop:"Obchod — AZZAM Coffee",brew:"Príprava — AZZAM Coffee",story:"Náš príbeh — AZZAM Coffee",orders:"Objednávky — AZZAM Coffee",pos:"Pokladňa — AZZAM Coffee",tables:"QR kódy na stoly — AZZAM Coffee",terms:"Obchodné podmienky — AZZAM Coffee",privacy:"Ochrana údajov a GDPR — AZZAM Coffee",cookies:"Cookies a úložisko — AZZAM Coffee"}
     }
   };
 
@@ -2543,7 +2827,7 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
     en:[
       ["Opening the shift","Open #/orders on the shop screen and sign in with your own role key (staff for the team, admin for the manager, owner read-only). Check the pill says Live and sound is on. In Menu, switch on everything that is available today and switch off anything that ran out — guests see it immediately. Check the table QR cards are on the tables and the printer has 80 mm paper."],
       ["Orders board","New orders arrive by themselves with a chime, longest waiting first. Move each order forward: Start preparing → Ready → Served / Picked up. Table, counter and pickup orders are labelled by source; filter by status or source when it gets busy. Only the admin key can cancel, move an order back, reopen or delete it — ask the manager instead of working around it."],
-      ["Order point (counter & tables)","Take counter and table orders in Order point: tap items, open Options for milk, sugar, extra shot or grind, choose Counter or the table number, cash or card at the terminal, then Place order. A table order prints its 80 mm VAT invoice straight away. For cash, type what the guest gave you and the change is calculated."],
+      ["Order point (counter & tables)","The order point is its own page (Order point button above, or bookmark #/pos on the counter screen) — separate from Orders and Menu. Tap items, open Options for milk, sugar, extra shot or grind, choose Counter or the table number, cash or card at the terminal, then Place order. A table order prints its 80 mm VAT invoice straight away. For cash, type what the guest gave you and the change is calculated."],
       ["Menu, prices & availability","When something runs out, switch it off in Menu at once — the shop, table menus and order point stop selling it and the server refuses it too. Price changes are admin-only: change, Save & publish, then place a quick test look at the shop page to see the new price. Never edit prices anywhere else."],
       ["Money, invoices & eKasa","Cash at pickup/table and card at the terminal are recorded on the order. The fiscal receipt must come from the eKasa register with its QR code and UID; the printed invoice from this system is the order document, not a substitute fiscal receipt. For a full invoice, open Invoice details and fill in the customer IČO/DIČ before printing."],
       ["Allergens & guests","Every item lists its allergens in Details. If a guest names an allergy, check the item, confirm with the kitchen, and never guess — flavour notes (hazelnut, almond) are tasting notes, not ingredients. Arabic coffee sweetness is asked before simmering, never after."],
@@ -2554,7 +2838,7 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
     sk:[
       ["Otvorenie zmeny","Otvorte #/orders na obrazovke v obchode a prihláste sa kľúčom svojej roly (personál pre tím, admin pre manažéra, majiteľ len na čítanie). Skontrolujte, že štítok hovorí Naživo a zvuk je zapnutý. V Menu zapnite všetko, čo je dnes dostupné, a vypnite, čo sa minulo — hostia to vidia okamžite. Skontrolujte QR karty na stoloch a papier 80 mm v tlačiarni."],
       ["Nástenka objednávok","Nové objednávky prichádzajú samy so zvukom, najdlhšie čakajúce prvé. Každú posúvajte dopredu: Začať pripravovať → Hotové → Podané / Vyzdvihnuté. Objednávky od stola, z pultu a na odber sú označené zdrojom; keď je rušno, filtrujte podľa stavu alebo zdroja. Zrušiť, vrátiť, znovu otvoriť alebo vymazať môže len admin kľúč — radšej zavolajte manažéra."],
-      ["Pokladňa (pult a stoly)","Objednávky z pultu a od stolov berte v Pokladni: ťukajte položky, v Možnostiach nastavte mlieko, cukor, extra dávku alebo mletie, vyberte Pult alebo číslo stola, hotovosť alebo kartu na termináli a potom Zadajte objednávku. Objednávka od stola okamžite vytlačí 80 mm faktúru s DPH. Pri hotovosti zadajte, koľko hosť dal, a výdavok sa vypočíta."],
+      ["Pokladňa (pult a stoly)","Pokladňa je samostatná stránka (tlačidlo Pokladňa vyššie, alebo záložka #/pos na obrazovke pri pulte) — oddelená od Objednávok a Menu. Ťukajte položky, v Možnostiach nastavte mlieko, cukor, extra dávku alebo mletie, vyberte Pult alebo číslo stola, hotovosť alebo kartu na termináli a potom Zadajte objednávku. Objednávka od stola okamžite vytlačí 80 mm faktúru s DPH. Pri hotovosti zadajte, koľko hosť dal, a výdavok sa vypočíta."],
       ["Menu, ceny a dostupnosť","Keď sa niečo minie, hneď to vypnite v Menu — obchod, menu pri stoloch aj pokladňa to prestanú predávať a server to tiež odmietne. Ceny mení len admin: zmeniť, Uložiť a zverejniť a potom rýchlo skontrolovať novú cenu v obchode. Ceny nikdy nemeňte nikde inde."],
       ["Peniaze, faktúry a eKasa","Hotovosť pri odbere/stole a karta na termináli sa zapisujú k objednávke. Pokladničný doklad musí vydať registračná pokladnica eKasa s QR kódom a UID; vytlačená faktúra z tohto systému je doklad k objednávke, nie náhrada pokladničného dokladu. Pre plnú faktúru otvorte Detaily faktúry a pred tlačou vyplňte IČO/DIČ zákazníka."],
       ["Alergény a hostia","Každá položka má alergény v Detaile. Ak hosť povie alergiu, skontrolujte položku, potvrďte s kuchyňou a nikdy nehádajte — chuťové tóny (lieskový orech, mandľa) sú chuťové poznámky, nie suroviny. Sladkosť arabskej kávy sa pýta pred varením, nikdy po ňom."],
@@ -3651,6 +3935,31 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
     clear.textContent = s.staffKeyClear;
     clear.hidden = !hasKey;
   }
+  /* The order point is its own page (#/pos) with its own key panel;
+     the key, role and lock state are the same ones the workspace
+     uses, so unlocking either screen unlocks both in this tab. */
+  function renderPosPanel(){
+    var panel = $("#posPanel");
+    if (!panel) return;
+    var s = STR[lang], hasKey = !!staffKey(), unlocked = boardUnlocked();
+    $("#posShell").classList.toggle("locked", !unlocked);
+    panel.hidden = !ORDERS.endpoint || (unlocked && !keyPanelOpen);
+    var roleName = accessRole === "owner" ? s.roleOwner
+      : accessRole === "admin" ? s.roleAdmin
+      : accessRole === "staff" ? s.roleStaff : "";
+    $("#posRoleLabel").textContent = unlocked && roleName ? roleName : "";
+    $("#posKeyToggle").classList.toggle("on", keyPanelOpen);
+    if (!ORDERS.endpoint) return;
+    $("#posKeyStatus").textContent = staffKeyRejected ? s.staffKeyRejected
+      : hasKey && roleName ? s.staffKeyRoleSaved.replace("{role}", roleName)
+      : hasKey ? s.staffKeySaved : s.posKeyMissing;
+    var input = $("#posKeyInput");
+    input.placeholder = hasKey ? "••••••••••••" : s.staffKeyPlaceholder;
+    $("#posKeySave").textContent = s.staffKeySave;
+    var clear = $("#posKeyClear");
+    clear.textContent = s.staffKeyClear;
+    clear.hidden = !hasKey;
+  }
   function chime(){
     if (!soundOn) return;
     try {
@@ -3751,21 +4060,21 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
     if (!board) return;
     var s = STR[lang], list = loadOrders(), unlocked = boardUnlocked();
     renderStaffPanel();
+    renderPosPanel();
     $("#boardView").hidden = !unlocked || staffView !== "board";
-    $("#posView").hidden = !unlocked || staffView !== "pos";
+    $("#posView").hidden = !unlocked;
     $("#menuView").hidden = !unlocked || staffView !== "menu";
     $("#reportsView").hidden = !unlocked || staffView !== "reports";
     $("#guideView").hidden = !unlocked || staffView !== "guide";
     $("#systemView").hidden = !unlocked || staffView !== "system";
     $("#staffTabBoard").setAttribute("aria-selected", staffView === "board");
-    $("#staffTabPos").setAttribute("aria-selected", staffView === "pos");
     $("#staffTabMenu").setAttribute("aria-selected", staffView === "menu");
     $("#staffTabReports").setAttribute("aria-selected", staffView === "reports");
     $("#staffTabGuide").setAttribute("aria-selected", staffView === "guide");
     $("#staffTabSystem").setAttribute("aria-selected", staffView === "system");
-    $("#staffShell").classList.toggle("view-pos", staffView === "pos");
     var soundBtn = $("#ordersSound");
     soundBtn.textContent = soundOn ? "♪ " + s.soundOn : s.soundOff;
+    soundBtn.setAttribute("aria-label", soundOn ? s.soundOn : s.soundOff);
     soundBtn.classList.toggle("on", soundOn);
     if (!unlocked){
       knownOrderIds = null;
@@ -3789,10 +4098,13 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
     var badge = $("#boardBadge");
     badge.textContent = counts.new;
     badge.hidden = !counts.new;
-    $("#ordersLiveLabel").textContent = !ORDERS.endpoint ? s.ordersLiveDevice
+    var liveLabel = !ORDERS.endpoint ? s.ordersLiveDevice
       : ordersConnection === "live" ? s.ordersLiveConnected
       : (ordersConnection === "offline" || ordersConnection === "origin") ? s.ordersLiveOffline : s.ordersLiveKey;
+    $("#ordersLiveLabel").textContent = liveLabel;
     $("#ordersLivePill").classList.toggle("off", ordersConnection !== "live" && !!ORDERS.endpoint);
+    $("#posLiveLabel").textContent = liveLabel;
+    $("#posLivePill").classList.toggle("off", ordersConnection !== "live" && !!ORDERS.endpoint);
     $("#ordersFilters").innerHTML = [
       ["active", s.boardActive, activeCount],
       ["new", s.statNew, counts.new],
@@ -3985,17 +4297,17 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
   }
   function syncPosBadge(){
     var badge = $("#posBadge"), n = posQty();
+    if (!badge) return;
     badge.textContent = n;
     badge.hidden = !n;
   }
   function setStaffView(view){
+    /* The order point is not a workspace tab any more — it is its
+       own page. Anything still asking for it goes there. */
+    if (view === "pos"){ location.hash = "#/pos"; return; }
     var leavingMenu = staffView === "menu" && view !== "menu";
     staffView = view;
     renderOrders();
-    /* The order point always opens on the latest published menu, so a
-       price or sold-out switch published from another screen is already
-       on the tiles — not up to five minutes later. */
-    if (view === "pos"){ renderPos(); fetchMenuOverrides(); }
     if (view === "menu"){ renderMenuAdmin(); fetchMenuOverrides(); }
     if (view === "reports"){ renderReports(); fetchServerReport(); }
     if (view === "guide") renderGuide();
@@ -4274,8 +4586,8 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
       order.onServer = !!sent;
       recordOrder(order);
       resetPosTicket();
-      orderFilter = "active";
-      setStaffView("board");
+      /* The cashier stays on the order point, ready for the next
+         guest — the order lands on the board by itself. */
       renderPos();
       toast(sent || !ORDERS.endpoint
         ? s.posPlaced.replace("{no}", order.no).replace("{where}", whereLabel)
@@ -4291,7 +4603,6 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
     sendOrderToServer(order).then(done);
   }
   $("#staffTabBoard").addEventListener("click", function(){ setStaffView("board"); });
-  $("#staffTabPos").addEventListener("click", function(){ setStaffView("pos"); });
   $("#staffTabMenu").addEventListener("click", function(){ setStaffView("menu"); });
   $("#staffTabReports").addEventListener("click", function(){ setStaffView("reports"); });
   $("#staffTabGuide").addEventListener("click", function(){ setStaffView("guide"); });
@@ -4300,6 +4611,11 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
     keyPanelOpen = !keyPanelOpen;
     renderStaffPanel();
     if (keyPanelOpen && !boardUnlocked()) $("#staffKeyInput").focus();
+  });
+  $("#posKeyToggle").addEventListener("click", function(){
+    keyPanelOpen = !keyPanelOpen;
+    renderPosPanel();
+    if (keyPanelOpen && !boardUnlocked()) $("#posKeyInput").focus();
   });
   $("#posSearch").addEventListener("input", renderPosGrid);
 
@@ -4645,9 +4961,8 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
       toast(noteStaffError(e) || STR[lang].clearFailed);
     });
   });
-  $("#staffKeyForm").addEventListener("submit", function(e){
-    e.preventDefault();
-    var input = $("#staffKeyInput"), key = input.value.trim();
+  function saveAccessKey(input){
+    var key = input.value.trim();
     if (!key) return;
     setStaffKey(key);
     keyPanelOpen = false;
@@ -4655,19 +4970,30 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
     staffKeyRejected = false;
     ordersConnection = "offline"; /* until the first fetch proves otherwise */
     tableQrData = null; tablesState = "locked";
-    renderOrders(); renderTables();
+    renderOrders(); renderTables(); renderPos();
     fetchRemoteOrders(true);
-  });
-  $("#staffKeyClear").addEventListener("click", function(){
+    fetchMenuOverrides();
+  }
+  function clearAccessKey(){
     setStaffKey("");
     keyPanelOpen = false;
     staffKeyRejected = false;
     ordersConnection = "key";
     tableQrData = null; tablesState = "locked";
-    renderOrders(); renderTables();
+    renderOrders(); renderTables(); renderPos();
+  }
+  $("#staffKeyForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    saveAccessKey($("#staffKeyInput"));
   });
+  $("#staffKeyClear").addEventListener("click", clearAccessKey);
+  $("#posKeyForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    saveAccessKey($("#posKeyInput"));
+  });
+  $("#posKeyClear").addEventListener("click", clearAccessKey);
   window.addEventListener("storage", function(e){
-    if (e.key === ORDERS_KEY && route === "orders") renderOrders();
+    if (e.key === ORDERS_KEY && (route === "orders" || route === "pos")) renderOrders();
   });
 
   /* ---------- table QR sheet (admin / owner only) ---------- */
@@ -5460,7 +5786,7 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
   });
 
   /* ---------- routing with smooth page transition ---------- */
-  var ROUTES = ["home","shop","brew","story","orders","tables","terms","privacy","cookies"];
+  var ROUTES = ["home","shop","brew","story","orders","pos","tables","terms","privacy","cookies"];
   var firstRoute = true;
   function parseRoute(){
     var h = location.hash.replace(/^#\/?/, "").split("/")[0].split("?")[0];
@@ -5479,7 +5805,14 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
     $$("[data-nav]").forEach(function(a){ a.classList.toggle("active", a.getAttribute("data-nav") === r); });
     document.title = STR[lang].titles[r];
     document.body.classList.toggle("staff-mode", r === "orders");
-    if (r === "orders"){ renderOrders(); renderPos(); fetchRemoteOrders(true); fetchMenuOverrides(); requestWakeLock(); }
+    document.body.classList.toggle("pos-mode", r === "pos");
+    if (r === "orders"){ renderOrders(); fetchRemoteOrders(true); fetchMenuOverrides(); requestWakeLock(); }
+    else if (r === "pos"){
+      /* The order point always opens on the latest published menu, so
+         a price or sold-out switch published from the Menu dashboard
+         is already on the tiles — not up to five minutes later. */
+      renderOrders(); renderPos(); fetchRemoteOrders(true); fetchMenuOverrides(); requestWakeLock();
+    }
     else releaseWakeLock();
     if (r === "tables"){ renderTables(); fetchTableQr(); }
     window.scrollTo({top:0, behavior:"auto"});
@@ -5538,11 +5871,11 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
   setInterval(renderPickup, 60000);
   /* keep the staff board fresh: remote orders + "x min ago" labels */
   setInterval(function(){
-    if (route === "orders"){
+    if (route === "orders" || route === "pos"){
       fetchRemoteOrders(); renderOrders();
       /* Published menu changes land on the open order point within
          seconds; fetchMenuOverrides only re-renders on a real change. */
-      if (staffView === "pos" && !document.hidden) fetchMenuOverrides();
+      if (route === "pos" && !document.hidden) fetchMenuOverrides();
     }
   }, 10000);
   /* published menu changes reach open guest tabs within a few minutes;
@@ -5552,7 +5885,7 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
     if (route === "orders" && staffView === "system" && !document.hidden) checkHealth();
   }, 60000);
   document.addEventListener("visibilitychange", function(){
-    if (!document.hidden && route === "orders"){ fetchRemoteOrders(true); renderOrders(); fetchMenuOverrides(); requestWakeLock(); }
+    if (!document.hidden && (route === "orders" || route === "pos")){ fetchRemoteOrders(true); renderOrders(); fetchMenuOverrides(); requestWakeLock(); }
   });
 })();
 </script>
