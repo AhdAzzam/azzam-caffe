@@ -103,10 +103,12 @@ on the owner's **GitHub** and **Cloudflare** accounts. Card payment is
 not active yet; when Comgate goes live, its webhook signature, amount
 and idempotency checks are already specified in
 [`assets/orders-server/README.md`](assets/orders-server/README.md) and
-the stub refuses everything until then. The site half of the audit is
-live with this repository; the Worker half needs one
-`npx wrangler deploy` from `assets/orders-server/` (owner's Cloudflare
-login) — the site works with both Worker versions meanwhile.
+the stub refuses everything until then. Both halves are live: the site
+with this repository, and the Worker deployed 2027-01-02 (verified:
+minimal `/health`, security headers, 415 on non-JSON bodies, 401
+without a key). Future Worker changes deploy the same way —
+`npx wrangler deploy` from `assets/orders-server/` with the owner's
+Cloudflare login.
 
 ## Visual identity
 
