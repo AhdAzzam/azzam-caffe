@@ -12,7 +12,7 @@
      the orders Worker. Card details never touch this site (Comgate hosts them).
      frame-ancestors / HSTS need real HTTP headers — set them at the host or
      behind the custom domain (see assets/orders-server/OPERATIONS.md). -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' https://azzam-orders.ahdazzam01.workers.dev; base-uri 'self'; form-action 'self' mailto:; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self'; connect-src 'self' https://azzam-orders.ahdazzam01.workers.dev; frame-src 'none'; worker-src 'none'; manifest-src 'self'; base-uri 'self'; form-action 'self' mailto:; object-src 'none'; upgrade-insecure-requests">
 <link rel="canonical" href="https://ahdazzam.github.io/azzam-caffe/">
 <link rel="alternate" hreflang="en" href="https://ahdazzam.github.io/azzam-caffe/">
 <link rel="alternate" hreflang="sk" href="https://ahdazzam.github.io/azzam-caffe/">
@@ -2364,6 +2364,7 @@ body.pos-mode .toast,body.staff-mode .toast{background:#2c241c;color:var(--ink);
       staffKeyRoleSaved:"{role} key saved for this tab — orders arrive automatically.",
       roleStaff:"Staff", roleAdmin:"Admin", roleOwner:"Owner",
       staffKeyRejected:"That key was not accepted. Check it and save again.",
+      staffAutoLocked:"Locked after 30 minutes without activity. Enter your key to continue.",
       needsHigherKey:"That action needs the admin key — the owner key is read-only.",
       ownerReadOnly:"Owner view — read-only. You can see everything, but nothing can be changed with this key.",
       ordersTitle:"Orders",
@@ -2608,6 +2609,7 @@ staffMenu:"Menu", staffReports:"Reports", staffGuide:"Guide", staffSystem:"Syste
       staffKeyRoleSaved:"Kľúč ({role}) je uložený pre túto kartu — objednávky prichádzajú automaticky.",
       roleStaff:"Personál", roleAdmin:"Admin", roleOwner:"Majiteľ",
       staffKeyRejected:"Tento kľúč nebol prijatý. Skontrolujte ho a uložte znova.",
+      staffAutoLocked:"Zamknuté po 30 minútach bez aktivity. Zadajte kľúč a pokračujte.",
       needsHigherKey:"Táto akcia potrebuje kľúč admina — kľúč majiteľa je len na čítanie.",
       ownerReadOnly:"Pohľad majiteľa — len na čítanie. Vidíte všetko, ale s týmto kľúčom sa nedá nič zmeniť.",
       ordersTitle:"Objednávky",
@@ -3000,7 +3002,7 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
       ["Allergens & guests","Every item lists its allergens in Details. If a guest names an allergy, check the item, confirm with the kitchen, and never guess — flavour notes (hazelnut, almond) are tasting notes, not ingredients. Arabic coffee sweetness is asked before simmering, never after."],
       ["Reports & closing","At closing, check Reports for today: completed sales, average ticket, cancelled. Export the CSV for accounting when asked. Clear finished orders only with the admin key and only after the day's backup is downloaded (System → Download full backup). Switch off anything that will not be available tomorrow morning."],
       ["When something breaks","If the board says Offline, orders already received stay visible and the board retries by itself — keep serving, take new orders at the order point, they are saved on the screen and can be resent from Orders. If a guest order cannot be sent, the site offers WhatsApp/email fallback so nothing is lost. Check System → Check now; if the server stays unreachable, call the manager and write orders on paper with table number and time."],
-      ["Keys & security","Your key is your signature: never share it, never type it into another website, and lock the board (Key → Lock board) when you leave the screen. Staff, admin and owner keys are different on purpose. If a key leaks, tell the manager immediately — it is rotated on the server and the old one stops working at once."]
+      ["Keys & security","Your key is your signature: never share it, never type it into another website, and lock the board (Key → Lock board) when you leave the screen — it also locks itself after 30 minutes without activity. Staff, admin and owner keys are different on purpose. If a key leaks, tell the manager immediately — it is rotated on the server and the old one stops working at once."]
     ],
     sk:[
       ["Otvorenie zmeny","Otvorte #/orders na obrazovke v obchode a prihláste sa kľúčom svojej roly (personál pre tím, admin pre manažéra, majiteľ len na čítanie). Skontrolujte, že štítok hovorí Naživo a zvuk je zapnutý. V Menu zapnite všetko, čo je dnes dostupné, a vypnite, čo sa minulo — hostia to vidia okamžite. Skontrolujte QR karty na stoloch a papier 80 mm v tlačiarni."],
@@ -3011,7 +3013,7 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
       ["Alergény a hostia","Každá položka má alergény v Detaile. Ak hosť povie alergiu, skontrolujte položku, potvrďte s kuchyňou a nikdy nehádajte — chuťové tóny (lieskový orech, mandľa) sú chuťové poznámky, nie suroviny. Sladkosť arabskej kávy sa pýta pred varením, nikdy po ňom."],
       ["Reporty a zatvorenie","Pri zatvorení pozrite Reporty za dnešok: dokončený predaj, priemernú útratu, zrušené. CSV pre účtovníctvo exportujte, keď si ho vypýtajú. Hotové objednávky mažte len admin kľúčom a až po stiahnutí dennej zálohy (Systém → Stiahnuť celú zálohu). Vypnite všetko, čo zajtra ráno nebude dostupné."],
       ["Keď niečo nefunguje","Ak nástenka hovorí Offline, už prijaté objednávky zostávajú viditeľné a nástenka to skúša sama znova — obsluhujte ďalej, nové objednávky berte na pokladni, uložia sa na obrazovke a z Objednávok sa dajú poslať znova. Ak sa objednávka hosťa nedá odoslať, stránka ponúkne WhatsApp/e-mail, takže sa nič nestratí. Skontrolujte Systém → Skontrolovať teraz; ak server zostáva nedostupný, zavolajte manažéra a objednávky píšte na papier s číslom stola a časom."],
-      ["Kľúče a bezpečnosť","Váš kľúč je váš podpis: nikdy ho nezdieľajte, nikdy ho nepíšte na inú stránku a pri odchode od obrazovky nástenku zamknite (Kľúč → Zamknúť nástenku). Kľúče personálu, admina a majiteľa sú zámerne rôzne. Ak kľúč unikne, hneď to povedzte manažérovi — na serveri sa vymení a starý okamžite prestane fungovať."]
+      ["Kľúče a bezpečnosť","Váš kľúč je váš podpis: nikdy ho nezdieľajte, nikdy ho nepíšte na inú stránku a pri odchode od obrazovky nástenku zamknite (Kľúč → Zamknúť nástenku) — po 30 minútach bez aktivity sa zamkne aj sama. Kľúče personálu, admina a majiteľa sú zámerne rôzne. Ak kľúč unikne, hneď to povedzte manažérovi — na serveri sa vymení a starý okamžite prestane fungovať."]
     ]
   };
 
@@ -3886,14 +3888,20 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
       else sessionStorage.removeItem(ROLE_STORE);
     } catch (e) {}
   }
+  /* Orders carry guest names, phones and emails, so the on-device
+     copy lives in sessionStorage only — closing the tab erases it,
+     exactly like the access key. (The cart, which holds no personal
+     data, is the only thing kept in localStorage.) Any copy an older
+     version left in localStorage is deleted on sight. */
+  try { localStorage.removeItem(ORDERS_KEY); } catch (e) {}
   function loadOrders(){
     try {
-      var list = JSON.parse(localStorage.getItem(ORDERS_KEY) || "[]");
+      var list = JSON.parse(sessionStorage.getItem(ORDERS_KEY) || "[]");
       return Array.isArray(list) ? list : [];
     } catch (e) { return []; }
   }
   function saveOrders(list){
-    try { localStorage.setItem(ORDERS_KEY, JSON.stringify(list.slice(0, 200))); } catch (e) {}
+    try { sessionStorage.setItem(ORDERS_KEY, JSON.stringify(list.slice(0, 200))); } catch (e) {}
   }
   function recordOrder(order){
     var list = loadOrders().filter(function(o){ return o.id !== order.id; });
@@ -5152,6 +5160,22 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
     tableQrData = null; tablesState = "locked";
     renderOrders(); renderTables(); renderPos();
   }
+  /* Session expiry: the key already dies with the tab; it now also
+     dies after 30 minutes without activity, so a board left open on
+     the counter does not stay unlocked through a quiet afternoon.
+     Any tap, click or key press on this page counts as activity. */
+  var IDLE_LOCK_MS = 30 * 60 * 1000, lastActivityAt = Date.now();
+  function noteActivity(){ lastActivityAt = Date.now(); }
+  ["pointerdown", "keydown", "touchstart"].forEach(function(ev){
+    window.addEventListener(ev, noteActivity, {passive:true});
+  });
+  setInterval(function(){
+    if (!staffKey()) { lastActivityAt = Date.now(); return; }
+    if (Date.now() - lastActivityAt < IDLE_LOCK_MS) return;
+    clearAccessKey();
+    lastActivityAt = Date.now();
+    toast(STR[lang].staffAutoLocked);
+  }, 30000);
   $("#staffKeyForm").addEventListener("submit", function(e){
     e.preventDefault();
     saveAccessKey($("#staffKeyInput"));
@@ -5162,9 +5186,8 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
     saveAccessKey($("#posKeyInput"));
   });
   $("#posKeyClear").addEventListener("click", clearAccessKey);
-  window.addEventListener("storage", function(e){
-    if (e.key === ORDERS_KEY && (route === "orders" || route === "pos")) renderOrders();
-  });
+  /* No cross-tab order sync: each tab holds its own session copy and
+     the server is the shared truth both tabs poll. */
 
   /* ---------- table QR sheet (admin / owner only) ---------- */
   /* The codes are not in this page. They are fetched from the orders
@@ -5479,13 +5502,21 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
     });
     $("#menuImportFile").addEventListener("change", function(e){
       var file = e.target.files && e.target.files[0];
+      e.target.value = "";
       if (!file) return;
+      /* Only the small JSON file this dashboard exports: type, size
+         and shape are checked before a single price is touched, and
+         the server re-checks every price again on publish. */
+      var looksJson = /\.json$/i.test(file.name) ||
+        file.type === "application/json" || file.type === "";
+      if (!looksJson || file.size > 256 * 1024){ toast(s.menuImportFail); return; }
       file.text().then(function(text){
         var data = JSON.parse(text), items = data && data.items;
-        if (!Array.isArray(items)) throw new Error("bad menu file");
+        if (!Array.isArray(items) || items.length > 200) throw new Error("bad menu file");
         items.forEach(function(o){
           if (o && BY_ID[o.id]){
-            if (typeof o.price === "number" && o.price >= 0) menuDraft[o.id].price = Math.round(o.price * 100) / 100;
+            if (typeof o.price === "number" && isFinite(o.price) && o.price >= 0 && o.price <= 999)
+              menuDraft[o.id].price = Math.round(o.price * 100) / 100;
             if (typeof o.available === "boolean") menuDraft[o.id].available = o.available;
           }
         });
@@ -5749,7 +5780,11 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
   function renderSystem(){
     var box = $("#systemAdmin"); if (!box) return;
     var s = STR[lang], h = healthState, d = h.data || {};
-    var keys = d.keysConfigured || {};
+    /* Version + configured keys come from /admin/system (admin/owner).
+       The health fallback only covers the older Worker, whose public
+       /health still carried them. */
+    var keys = (systemData && systemData.keysConfigured) || d.keysConfigured || {};
+    var serverVersion = (systemData && systemData.version) || d.version || "";
     var keyNames = [["staff", s.roleStaff], ["admin", s.roleAdmin], ["owner", s.roleOwner]]
       .filter(function(k){ return keys[k[0]]; }).map(function(k){ return k[1]; }).join(" · ");
     var statusHtml = h.status === "online"
@@ -5796,7 +5831,7 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
       '<div class="admin-card"><h3>' + esc(s.sysHealth) + "</h3>" +
       '<div class="sys-row"><span>' + esc(s.sysHealth) + "</span><b>" + statusHtml + "</b></div>" +
       '<div class="sys-row"><span>' + esc(s.sysLatency) + "</span><b>" + (h.latency != null ? h.latency + " ms" : "—") + "</b></div>" +
-      '<div class="sys-row"><span>' + esc(s.sysVersion) + "</span><b>" + esc(d.version || "—") + "</b></div>" +
+      '<div class="sys-row"><span>' + esc(s.sysVersion) + "</span><b>" + esc(serverVersion || "—") + "</b></div>" +
       '<div class="sys-row"><span>' + esc(s.sysKeys) + "</span><b>" + esc(keyNames || "—") + "</b></div>" +
       sysRows + "</div>" +
       '<div class="admin-card"><h3>' + esc(s.sysHistory) + "</h3>" + history + "</div></div>" +

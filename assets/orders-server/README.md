@@ -39,10 +39,10 @@ Files: `worker.js` (the whole API), `schema.sql` (database), `wrangler.toml`
   Owner) and only shows the controls that role may use — the Worker
   enforces the same rules, so a staff key cannot cancel even by calling
   the API directly (`403 insufficient_role`). The key is kept in that
-  tab's `sessionStorage` only — closing the tab locks the board again.
-  Guests never see any of the keys. Check `/health`: `keysConfigured`
-  says which of the three secrets are set (booleans only, never values);
-  if admin/owner show `false`, set them (step 4 below) and redeploy.
+  tab's `sessionStorage` only — closing the tab locks the board again,
+  and so do 30 minutes without activity. Guests never see any of the
+  keys. Which secrets are set is admin/owner data: the site's System
+  tab shows it (never values); public `/health` is liveness only.
 - **Redeploying from this folder:** `wrangler.toml` already carries the
   live D1 `database_id`, so `npx wrangler deploy` binds to the same
   database. Secrets (the three access keys, later Comgate) live on
@@ -100,8 +100,8 @@ site as usual (push to GitHub).
 
 ```bash
 curl https://azzam-orders.ahdazzam01.workers.dev/health
-# {"ok":true,"service":"azzam-orders","staffKeyConfigured":true,
-#  "keysConfigured":{"staff":true,"admin":true,"owner":true},…}
+# {"ok":true,"service":"azzam-orders","time":"…"} — liveness only.
+# Version + configured keys: site System tab with admin/owner key.
 ```
 
 Place a test order from a signed table link (scan a card from the
@@ -128,7 +128,7 @@ with the admin (or owner) key.
 | `GET /admin/backup` | admin/owner | Full JSON backup download: all orders (latest 5000) + menu overrides. Contains guest contacts — keep private. |
 | `POST /admin/backup/run` | admin | Create a server snapshot now (the nightly cron also snapshots; last 14 kept). |
 | `GET /admin/system` | admin/owner | Orders stored, last order, active menu overrides, snapshot list, version, keys configured. |
-| `GET /health` | anyone | Liveness + database + version + which access keys are configured (`keysConfigured`, booleans only). |
+| `GET /health` | anyone | Liveness + database check only. Version and key configuration are admin/owner data (`GET /admin/system`), never public. |
 | `POST /payments/comgate` | — | **Stub:** `501 comgate_not_configured` until the merchant account exists. |
 
 Browser calls are accepted only from `ALLOWED_ORIGINS` in `wrangler.toml`
@@ -179,6 +179,19 @@ or wrong key `401 access_key_required`.
   value stops working immediately; no redeploy needed for a rotation).
 - **Costs.** Workers + D1 free tiers cover a café's order volume many
   times over.
+- **Security audit (2027-01-02).** Failed sign-ins are rate-limited
+  (`AUTH_RATE_LIMITER`, 30/min per connection — only failures count, so
+  board polling with a valid key is never throttled); public `/health`
+  and `/` disclose no version, key configuration or endpoint list;
+  every answer carries CSP (`default-src 'none'; sandbox`), HSTS,
+  `nosniff`, frame denial, `no-referrer`, `no-store` and a restrictive
+  Permissions-Policy; request bodies must be `application/json`
+  (415 otherwise — the future Comgate webhook is the one exception and
+  verifies Comgate's signature instead); control characters are
+  stripped from guest text; configuration errors name no secrets or
+  bindings. Enable two-factor authentication on the Cloudflare (and
+  GitHub) account that owns this Worker — that account, not the café
+  keys, is where 2FA belongs.
 
 ## Local development & tests
 

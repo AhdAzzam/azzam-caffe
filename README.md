@@ -47,10 +47,10 @@ European café classics with an Arabic touch, shown on the home page ("Something
 
 ## Orders server — live (deployed 2027-01-01)
 
-Chosen option: a small Cloudflare Worker + D1 database instead of WhatsApp, so orders arrive on the shop screen automatically and the same server can later create Comgate payments. The complete package — Worker API, database schema, Wrangler config, offline tests (99 checks, `node test.mjs`), and the deploy/redeploy guide — lives in [`assets/orders-server/`](assets/orders-server/README.md).
+Chosen option: a small Cloudflare Worker + D1 database instead of WhatsApp, so orders arrive on the shop screen automatically and the same server can later create Comgate payments. The complete package — Worker API, database schema, Wrangler config, offline tests (109 checks, `node test.mjs`), and the deploy/redeploy guide — lives in [`assets/orders-server/`](assets/orders-server/README.md).
 
 - **Live address:** `https://azzam-orders.ahdazzam01.workers.dev` (health check: [`/health`](https://azzam-orders.ahdazzam01.workers.dev/health)); the site posts orders to `https://azzam-orders.ahdazzam01.workers.dev/orders` via `ORDERS.endpoint` in `index.html`.
-- **Access keys — staff, admin, owner (2027-01-01):** three Worker secrets on Cloudflare (`STAFF_KEY`, `ADMIN_KEY`, `OWNER_KEY`); none is in this repository or the website. **Staff** have limited responsibilities: see orders, take orders at the order point, move them forward, print invoices — nothing else. **Admin** has full access to everything, including cancelling, moving back / reopening, clearing finished, deleting outright and the table QR sheet. **Owner** is read-only: sees everything (board, order point, invoices, table QR sheet) but cannot change anything, and the Worker refuses every write from the owner key. On the shop screen, open `#/orders` and type the key into **Orders access** once per tab — the board recognises the role from the key, names it in the panel, and shows only that role's controls (the Worker enforces the same rules on the API). The admin key (full access) and the owner key (view-only) also unlock the table QR sheet at `#/tables`; the staff key does not. `STAFF_KEY` has been set since the first deployment; to activate admin/owner, set the two secrets (`npx wrangler secret put ADMIN_KEY` / `OWNER_KEY` from `assets/orders-server/`) and redeploy the Worker, then check [`/health`](https://azzam-orders.ahdazzam01.workers.dev/health) — `keysConfigured` reports which are set, never their values. Give staff only the staff key; rotate any leaked key with the same `secret put` command.
+- **Access keys — staff, admin, owner (2027-01-01):** three Worker secrets on Cloudflare (`STAFF_KEY`, `ADMIN_KEY`, `OWNER_KEY`); none is in this repository or the website. **Staff** have limited responsibilities: see orders, take orders at the order point, move them forward, print invoices — nothing else. **Admin** has full access to everything, including cancelling, moving back / reopening, clearing finished, deleting outright and the table QR sheet. **Owner** is read-only: sees everything (board, order point, invoices, table QR sheet) but cannot change anything, and the Worker refuses every write from the owner key. On the shop screen, open `#/orders` and type the key into **Orders access** once per tab — the board recognises the role from the key, names it in the panel, and shows only that role's controls (the Worker enforces the same rules on the API). The admin key (full access) and the owner key (view-only) also unlock the table QR sheet at `#/tables`; the staff key does not. `STAFF_KEY` has been set since the first deployment; to activate admin/owner, set the two secrets (`npx wrangler secret put ADMIN_KEY` / `OWNER_KEY` from `assets/orders-server/`) and redeploy the Worker, then check the **System** tab (admin/owner) — it reports which keys are set, never their values; public `/health` is liveness only. Give staff only the staff key; rotate any leaked key with the same `secret put` command.
 - **Redeploying from this package:** `wrangler.toml` already carries the live D1 `database_id`, so `npx wrangler deploy` from `assets/orders-server/` redeploys against the same database (the access keys stay Worker secrets, untouched by deploys). Browser calls are accepted only from `https://ahdazzam.github.io` (`ALLOWED_ORIGINS`); add a custom domain there if the site moves.
 
 ## Menu dashboard, reports, legal pages, backup (2027-01-02)
@@ -63,7 +63,50 @@ The staff workspace (`#/orders`) is five tools in one: **Orders · Menu · Repor
 - **Guide:** staff operating guide inside the workspace. **System:** server health/version, snapshot list, downloadable full backup (admin/owner — contains guest contacts, keep it private, never commit it).
 - **Backup/monitoring:** nightly server snapshots (last 14), downloadable backup, D1 Time Travel; see [`assets/orders-server/OPERATIONS.md`](assets/orders-server/OPERATIONS.md) for the layers, the domain shortlist (availability not verified) and what still needs the owner.
 - **SEO/security:** canonical/hreflang/Open Graph/Twitter meta, `CafeOrCoffeeShop` JSON-LD, root `robots.txt` + `sitemap.xml`, Content-Security-Policy meta, hero preload.
-- **Activation:** publishing this repository updates the website only. Menu publishing, full-history reports, server snapshots and system info need the updated Worker deployed once (`npx wrangler deploy` from `assets/orders-server/`, owner's Cloudflare login); until then the Menu tab says so honestly and previews changes on that screen only. Offline tests: 99 checks (`node test.mjs`).
+- **Activation:** publishing this repository updates the website only. Menu publishing, full-history reports, server snapshots and system info need the updated Worker deployed once (`npx wrangler deploy` from `assets/orders-server/`, owner's Cloudflare login); until then the Menu tab says so honestly and previews changes on that screen only. Offline tests: 109 checks (`node test.mjs`).
+
+## Security audit (2027-01-02)
+
+A 25-point pre-launch checklist was run over the site and the orders
+server. Already in place: all secrets are Worker secrets (nothing
+secret in this public repository — no `.env`, no QR codes, no private
+files; a root `.gitignore` now also blocks them), prices/totals/roles
+are decided on the server, SQL is parameterised, guest text is escaped
+wherever it renders, CORS is the exact site origin, errors are generic,
+the API returns the minimum (guest receipts carry no personal data,
+reports carry no names), table links are HMAC-signed, nightly backups
+run (last 14) with a downloadable copy, and everything is HTTPS
+(GitHub Pages redirects and sends HSTS; the Worker answers HTTPS only).
+
+Fixed by the audit: failed sign-in attempts (access keys and table
+tokens) are now rate-limited per connection; the public `/health` and
+`/` answers no longer disclose the version, key configuration or the
+endpoint list (that moved behind admin/owner in System); API responses
+gained CSP/HSTS/Permissions-Policy headers; non-JSON request bodies are
+refused; control characters are stripped from guest text; the staff
+session locks itself after 30 minutes without activity; orders cached
+on a device (guest names/phones/emails) live in `sessionStorage` only
+and any older `localStorage` copy is deleted; menu-file import checks
+type, size and shape before applying; the page CSP also forbids frames
+and workers and upgrades subresources to HTTPS.
+
+Not applicable, by design: there are no customer accounts, so no user
+passwords to hash, no password-reset links, no per-customer data
+isolation (guests cannot read anything back; staff/admin/owner roles
+are the isolation), no file uploads to the server (menu import is a
+local JSON file, validated in the browser and again on publish), no
+user files or signed download links (the backup and QR sheet are
+key-gated), no AI API keys, and no third-party libraries to update
+(vanilla JS; Google Fonts is the only external resource). Two-factor
+authentication belongs to the accounts that hold the keys: enable it
+on the owner's **GitHub** and **Cloudflare** accounts. Card payment is
+not active yet; when Comgate goes live, its webhook signature, amount
+and idempotency checks are already specified in
+[`assets/orders-server/README.md`](assets/orders-server/README.md) and
+the stub refuses everything until then. The site half of the audit is
+live with this repository; the Worker half needs one
+`npx wrangler deploy` from `assets/orders-server/` (owner's Cloudflare
+login) — the site works with both Worker versions meanwhile.
 
 ## Visual identity
 

@@ -167,10 +167,18 @@ const env = makeEnv();
 
 console.log("health + routing");
 let r = await call(env, "GET", "/health");
-check("health ok", r.status === 200 && r.data.ok && r.data.staffKeyConfigured === true);
-check("health names configured keys, never values",
-  r.data.keysConfigured.staff === true && r.data.keysConfigured.admin === true &&
-  r.data.keysConfigured.owner === true && !JSON.stringify(r.data).includes(STAFF_KEY));
+check("health ok", r.status === 200 && r.data.ok === true);
+check("health is minimal: no version, no key configuration, no values",
+  !("version" in r.data) && !("keysConfigured" in r.data) &&
+  !("staffKeyConfigured" in r.data) && !JSON.stringify(r.data).includes(STAFF_KEY));
+check("security headers on API answers",
+  r.headers.get("Content-Security-Policy") === "default-src 'none'; sandbox" &&
+  (r.headers.get("Strict-Transport-Security") || "").includes("max-age=31536000") &&
+  r.headers.get("X-Content-Type-Options") === "nosniff" &&
+  r.headers.get("X-Frame-Options") === "DENY" &&
+  r.headers.get("Cache-Control") === "no-store");
+r = await call(env, "GET", "/");
+check("root lists no endpoints", r.status === 200 && !("endpoints" in r.data) && !("version" in r.data));
 r = await call(env, "GET", "/nope");
 check("unknown route 404", r.status === 404 && r.data.error === "not_found");
 r = await call(env, "PUT", "/orders");
@@ -458,8 +466,42 @@ check("admin creates a snapshot", r.status === 201 && typeof r.data.orders === "
 r = await call(env, "GET", "/admin/system", { key: OWNER_KEY });
 check("system info lists the snapshot", r.status === 200 && r.data.backups.length >= 1 &&
   typeof r.data.ordersTotal === "number" && !!r.data.version);
-r = await call(env, "GET", "/health");
-check("health reports the server version", r.status === 200 && !!r.data.version);
+r = await call(env, "GET", "/admin/system", { key: OWNER_KEY });
+check("system info (admin/owner) reports version + configured keys",
+  r.status === 200 && !!r.data.version &&
+  r.data.keysConfigured.staff === true && r.data.keysConfigured.admin === true &&
+  r.data.keysConfigured.owner === true && r.data.keysConfigured.tableToken === true);
+
+console.log("security audit (2027-01-02)");
+const authLimitedEnv = makeEnv({ AUTH_RATE_LIMITER: { limit: async () => ({ success: false }) } });
+r = await call(authLimitedEnv, "GET", "/orders", { key: "wrong-key" });
+check("failed sign-ins rate-limited 429 + Retry-After",
+  r.status === 429 && r.data.error === "rate_limited" && r.headers.get("Retry-After") === "60");
+r = await call(authLimitedEnv, "GET", "/orders", { key: STAFF_KEY });
+check("valid key never throttled by the failure limiter", r.status === 200);
+r = await call(authLimitedEnv, "GET", "/table/verify?table=7&t=guessed-token-0000");
+check("guessed table tokens rate-limited too", r.status === 429);
+r = await call(env, "POST", "/orders", { body: { ...tableOrder, id: "otest000000006001", total: "12.10" } });
+check("non-numeric total rejected, not waved through", r.status === 400 && r.data.error === "total_mismatch");
+r = await call(env, "POST", "/orders", { body: { ...tableOrder, id: "otest000000006002",
+  note: "bell\u0007and\u001b[31mred" } });
+check("control characters stripped from guest text", r.status === 201);
+r = await call(env, "GET", "/orders", { key: STAFF_KEY });
+check("stored note carries no control characters",
+  r.data.orders.some((o) => o.id === "otest000000006002" && o.note === "belland[31mred"));
+{
+  const res = await worker.fetch(new Request(
+    "https://azzam-orders.example.workers.dev/orders", {
+      method: "POST",
+      headers: { Origin: ORIGIN, "Content-Type": "text/plain" },
+      body: JSON.stringify(tableOrder),
+    }), env);
+  const data = await res.json();
+  check("non-JSON body refused 415", res.status === 415 && data.error === "unsupported_media_type");
+}
+r = await call(noKeyEnv, "GET", "/orders", { key: "whatever" });
+check("config errors name no secrets or bindings",
+  r.status === 503 && !/STAFF_KEY|ADMIN_KEY|OWNER_KEY|TABLE_TOKEN|D1/.test(r.data.message));
 
 console.log("\n" + passed + " passed, " + failed + " failed");
 process.exit(failed ? 1 : 0);

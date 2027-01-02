@@ -33,6 +33,17 @@ namespace_id = "1001"
 limit = 20
 period = 60
 
+# Failed sign-in limit: 30 failed access-key / table-token attempts
+# per minute per connection, then 429. Only failures count, so the
+# board polling with a valid key is never throttled.
+[[ratelimits]]
+name = "AUTH_RATE_LIMITER"
+namespace_id = "1002"
+
+[ratelimits.simple]
+limit = 30
+period = 60
+
 # Nightly tidy-up: finished orders kept 30 days, everything 90 days.
 [triggers]
 crons = ["17 3 * * *"]
@@ -40,7 +51,7 @@ crons = ["17 3 * * *"]
 # Secrets are NOT stored here. Set the three access keys once with:
 #   npx wrangler secret put STAFF_KEY    (see orders, move them forward)
 #   npx wrangler secret put ADMIN_KEY    (+ cancel, clear finished, QR sheet)
-#   npx wrangler secret put OWNER_KEY    (+ move back/reopen, delete)
+#   npx wrangler secret put OWNER_KEY    (read-only: sees everything, changes nothing)
 #   npx wrangler secret put TABLE_TOKEN_SECRET  (signs table QR links;
 #               rotating it invalidates printed cards — reprint after)
 # Later, for Comgate, the merchant credentials go in the same way

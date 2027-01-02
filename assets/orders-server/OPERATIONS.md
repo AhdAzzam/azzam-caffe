@@ -5,27 +5,29 @@ The staff workspace (`#/orders` on the site) is now six tools in one:
 the owner's companion: what runs where, how backup and monitoring work,
 what still needs a human decision, and the domain shortlist.
 
-## Deploying the menu / reports / backup update (one command)
+## Deploying the Worker (one command)
 
-The dashboard, reports, legal pages and guide are already in the website.
-Publishing menu changes, full-history reports, server backup snapshots
-and system info need the updated Worker in this folder:
+The website half of every update ships with the repository. The Worker
+half — most recently the 2027-01-02 security audit (failed-sign-in rate
+limit, minimal public health, security headers, JSON-only bodies) —
+needs one deploy with the owner's Cloudflare login:
 
 ```bash
 cd assets/orders-server
 npx wrangler deploy
 curl https://azzam-orders.ahdazzam01.workers.dev/health
-# expect "version":"2027-01-02-menu-reports-backup"
+# expect {"ok":true,"service":"azzam-orders",...} — liveness only,
+# no version or key configuration (that is admin/owner data now)
 curl https://azzam-orders.ahdazzam01.workers.dev/menu
-# expect {"ok":true,"overrides":[]}
+# expect {"ok":true,"overrides":[...]}
 ```
 
-No schema step to remember: the Worker creates `menu_overrides` and
-`backups` tables itself on first use (`schema.sql` also carries them for
-fresh installs). Secrets are untouched by the deploy. Until this deploy
-happens, the Menu tab honestly shows "Server update not deployed yet"
-and previews changes on that screen only; reports compute from the
-orders loaded on the screen and say so.
+Then open the site's **System** tab with the admin or owner key: the
+server version there should read `2027-01-02-security-audit`. No schema
+step to remember: the Worker creates `menu_overrides` and `backups`
+tables itself on first use (`schema.sql` also carries them for fresh
+installs). Secrets are untouched by the deploy, and the site works
+with both Worker versions, so order of publishing does not matter.
 
 ## Who may do what
 

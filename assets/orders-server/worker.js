@@ -32,7 +32,9 @@
  *   GET    /admin/backup      Full JSON backup: orders + menu (admin/owner).
  *   POST   /admin/backup/run  Create a server snapshot now (admin).
  *   GET    /admin/system      Counts, last order, snapshots (admin/owner).
- *   GET    /health            Liveness + database check + version.
+ *   GET    /health            Liveness + database check only. Version
+ *                             and key configuration are admin/owner
+ *                             data (GET /admin/system), never public.
  *   POST   /payments/comgate  Stub for now: answers 501 until the Comgate
  *                             merchant account exists. See README.md.
  *
@@ -72,7 +74,7 @@ const MAX_BODY_BYTES = 32 * 1024;
 const MAX_ITEMS = 50;
 const MAX_TOTAL_QTY = 200;
 const TABLES = 20;
-const VERSION = "2027-01-02-menu-reports-backup";
+const VERSION = "2027-01-02-security-audit";
 /* The coming-soon item can be switched on/off from the dashboard but has
    no price until it launches and joins MENU. */
 const SOON_IDS = ["soon-coldbrew"];
@@ -254,10 +256,10 @@ async function signTableToken(env, n) {
 function requireTableSecret(env) {
   if (!env.TABLE_TOKEN_SECRET) {
     throw new HttpError(503, "server_not_configured",
-      "TABLE_TOKEN_SECRET is not set on the Worker; table links cannot be signed or verified.");
+      "Table ordering is not configured on the server yet.");
   }
 }
-async function requireTableToken(env, n, token) {
+async function requireTableToken(request, env, n, token) {
   requireTableSecret(env);
   const expected = await signTableToken(env, n);
   const given = typeof token === "string" ? token : "";
@@ -265,6 +267,7 @@ async function requireTableToken(env, n, token) {
   for (let i = 0; i < expected.length; i++)
     diff |= (given.charCodeAt(i) || 0) ^ expected.charCodeAt(i);
   if (diff !== 0) {
+    await limitFailedAuth(request, env);
     throw new HttpError(403, "invalid_table_link",
       "This table link is not valid. Scan the card on the table, or order for pickup.");
   }
@@ -391,6 +394,12 @@ function json(data, status, origin, extraHeaders) {
     "X-Content-Type-Options": "nosniff",
     "Referrer-Policy": "no-referrer",
     "X-Frame-Options": "DENY",
+    /* This API only ever answers JSON: nothing may render, frame or
+       sniff it as a page, and browsers must stay on HTTPS. */
+    "Content-Security-Policy": "default-src 'none'; sandbox",
+    "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
+    "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=()",
+    "Cross-Origin-Opener-Policy": "same-origin",
     "Vary": "Origin",
   }, extraHeaders || {});
   if (origin) headers["Access-Control-Allow-Origin"] = origin;
@@ -405,6 +414,8 @@ function preflight(origin) {
       "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS",
       "Access-Control-Allow-Headers": "Content-Type, Authorization",
       "Access-Control-Max-Age": "86400",
+      "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
+      "X-Content-Type-Options": "nosniff",
       "Vary": "Origin",
     },
   });
@@ -446,14 +457,35 @@ async function accessRole(request, env) {
    a valid key that may not do this — staff cancelling, or the read-only
    owner trying to change anything — gets 403 insufficient_role, never a
    misleading "wrong key". */
+/* Failed sign-in attempts are rate-limited per connection (the
+   AUTH_RATE_LIMITER binding in wrangler.toml), so access keys and
+   table tokens cannot be guessed at speed. Only failures count:
+   the board polling with a valid key is never throttled. A limiter
+   hiccup never blocks a real sign-in. */
+async function limitFailedAuth(request, env) {
+  if (!env.AUTH_RATE_LIMITER) return;
+  const ip = request.headers.get("CF-Connecting-IP") ||
+    (request.headers.get("X-Forwarded-For") || "").split(",")[0].trim() || "unknown";
+  try {
+    const { success } = await env.AUTH_RATE_LIMITER.limit({ key: ip });
+    if (!success) {
+      throw new HttpError(429, "rate_limited",
+        "Too many failed attempts from this connection. Please wait a minute.");
+    }
+  } catch (err) {
+    if (err instanceof HttpError) throw err;
+  }
+}
+
 async function requireRole(request, env, allowed, required) {
   const configured = keysConfigured(env);
   if (!configured.staff && !configured.admin && !configured.owner) {
     throw new HttpError(503, "server_not_configured",
-      "No access-key secret (STAFF_KEY / ADMIN_KEY / OWNER_KEY) is set on the Worker.");
+      "The orders server is not configured yet.");
   }
   const role = await accessRole(request, env);
   if (!role) {
+    await limitFailedAuth(request, env);
     throw new HttpError(401, "access_key_required", "A valid staff, admin or owner key is required.");
   }
   if (!allowed.includes(role)) {
@@ -466,11 +498,19 @@ async function requireRole(request, env, allowed, required) {
 }
 
 function requireDb(env) {
-  if (!env.DB) throw new HttpError(503, "server_not_configured", "D1 binding DB is missing.");
+  if (!env.DB) throw new HttpError(503, "server_not_configured", "The orders server is not configured yet.");
   return env.DB;
 }
 
 async function readJson(request) {
+  /* JSON only: a cross-site form post (text/plain, no preflight)
+     must never reach the order/status/menu handlers. The future
+     Comgate webhook is the one exception — it will parse Comgate's
+     own format and verify its signature, never this helper. */
+  const contentType = (request.headers.get("Content-Type") || "").toLowerCase();
+  if (!contentType.startsWith("application/json")) {
+    throw new HttpError(415, "unsupported_media_type", "Request body must be JSON.");
+  }
   const declared = Number(request.headers.get("Content-Length") || 0);
   if (declared > MAX_BODY_BYTES) throw new HttpError(413, "body_too_large", "Request body is too large.");
   const text = await request.text();
@@ -487,7 +527,10 @@ async function readJson(request) {
 function cleanString(value, max, field) {
   if (value == null) return "";
   if (typeof value !== "string") throw new HttpError(400, "invalid_order", field + " must be a string.");
-  const v = value.trim();
+  /* Control characters never belong in a name, note or variant:
+     they break receipts, invoices and logs, and can smuggle terminal
+     escapes into staff screens. Newlines/tabs in notes stay. */
+  const v = value.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "").trim();
   if (v.length > max) throw new HttpError(400, "invalid_order", field + " is too long.");
   return v;
 }
@@ -628,7 +671,7 @@ function validateItem(raw, lang, overrides) {
   }
   const basePrice = override && override.price != null ? override.price : product.price;
   const price = round2(basePrice + optionDelta(product, cleanOptions));
-  if (raw.price != null && (typeof raw.price !== "number" || Math.abs(raw.price - price) > 0.02)) {
+  if (raw.price != null && (typeof raw.price !== "number" || !isFinite(raw.price) || Math.abs(raw.price - price) > 0.02)) {
     throw new HttpError(400, "price_mismatch",
       "Price for " + raw.id + " does not match the menu. The site and server catalogues may be out of sync.");
   }
@@ -715,7 +758,7 @@ function validateOrder(input, staff, overrides) {
   const subtotal = round2(items.reduce((sum, it) => sum + it.price * it.qty, 0));
   const delivery = 0; /* pickup and table service are free */
   const total = round2(subtotal + delivery);
-  if (input.total != null && (typeof input.total !== "number" || Math.abs(input.total - total) > 0.02)) {
+  if (input.total != null && (typeof input.total !== "number" || !isFinite(input.total) || Math.abs(input.total - total) > 0.02)) {
     throw new HttpError(400, "total_mismatch",
       "Order total does not match the menu. The site and server catalogues may be out of sync.");
   }
@@ -755,7 +798,7 @@ async function createOrder(request, env, origin) {
     /* Fail closed: without any access key nobody could read the order
        back, so the site falls back to WhatsApp/email instead of losing it. */
     throw new HttpError(503, "server_not_configured",
-      "No access-key secret (STAFF_KEY / ADMIN_KEY / OWNER_KEY) is set on the Worker.");
+      "The orders server is not configured yet.");
   }
   /* A valid access key makes this a staff order from the order point.
      An order that claims to come from there (source "pos") without one
@@ -781,13 +824,14 @@ async function createOrder(request, env, origin) {
   }
   const input = await readJson(request);
   if (input && input.source === "pos" && !role) {
+    await limitFailedAuth(request, env);
     throw new HttpError(401, "access_key_required",
       "Orders from the order point need a valid staff or admin key.");
   }
   const order = validateOrder(input, !!role, await getMenuOverrides(env));
   /* Staff taking a table order at the counter need no QR token — the key
      is the proof. Guest table orders still need the signed token. */
-  if (order.table && !role) await requireTableToken(env, order.table, input.tableToken);
+  if (order.table && !role) await requireTableToken(request, env, order.table, input.tableToken);
   const result = await db.prepare(
     "INSERT INTO orders (id, no, ts, status, lang, table_no, name, email, phone, note, pickup, pickup_mode, items_json, subtotal, delivery, total, delivery_method, pay_method) " +
     "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(id) DO NOTHING"
@@ -893,7 +937,7 @@ async function verifyTable(request, env, origin) {
   if (!Number.isInteger(n) || n < 1 || n > TABLES) {
     throw new HttpError(400, "invalid_order", "Table must be between 1 and " + TABLES + ".");
   }
-  await requireTableToken(env, n, url.searchParams.get("t") || "");
+  await requireTableToken(request, env, n, url.searchParams.get("t") || "");
   return json({ ok: true, table: n }, 200, origin);
 }
 
@@ -1033,13 +1077,12 @@ async function systemInfo(request, env, origin) {
 async function health(env, origin) {
   const db = requireDb(env);
   await db.prepare("SELECT 1 AS ok").first();
-  const configured = keysConfigured(env);
+  /* Public liveness only. The version and which keys are configured
+     are operational detail for admin/owner (GET /admin/system) —
+     an unauthenticated caller learns nothing worth probing with. */
   return json({
     ok: true,
     service: "azzam-orders",
-    version: VERSION,
-    staffKeyConfigured: configured.staff,
-    keysConfigured: configured,
     time: new Date().toISOString(),
   }, 200, origin);
 }
@@ -1060,7 +1103,7 @@ export default {
         return preflight(origin);
       }
       if (path === "/" && method === "GET") {
-        return json({ ok: true, service: "azzam-orders", version: VERSION, endpoints: ["/health", "/menu", "/orders", "/orders/status", "/orders/finished", "/orders/delete", "/admin/menu", "/admin/reports", "/admin/backup", "/admin/backup/run", "/admin/system", "/admin/table-qr", "/table/verify", "/payments/comgate"] }, 200, origin);
+        return json({ ok: true, service: "azzam-orders" }, 200, origin);
       }
       if (path === "/health" && method === "GET") return await health(env, origin);
       if (path === "/menu" && method === "GET") return await publicMenu(env, origin);
@@ -1081,7 +1124,11 @@ export default {
            It will create the order as pending payment, create the Comgate
            payment with the merchant secret (Worker secret, never in the
            page), answer {"redirectUrl": ...}, and only mark the order
-           paid/new after verifying Comgate's webhook. Until then the site
+           paid/new only after verifying Comgate's webhook signature
+           with the merchant secret, matching the paid amount and
+           currency against the stored order, and treating a repeated
+           webhook as a no-op (idempotent). A webhook that fails any
+           of those checks changes nothing. Until then the site
            keeps PAYMENT.createPaymentEndpoint empty. */
         return json({ ok: false, error: "comgate_not_configured", message: "Card payment via Comgate is being activated." }, 501, origin);
       }
@@ -1092,7 +1139,8 @@ export default {
       if (err instanceof HttpError) {
         const body = { ok: false, error: err.code, message: err.message };
         if (err.required) body.required = err.required;
-        return json(body, err.status, origin || null);
+        return json(body, err.status, origin || null,
+          err.status === 429 ? { "Retry-After": "60" } : null);
       }
       console.error("azzam-orders error", err);
       return json({ ok: false, error: "internal_error", message: "Something went wrong on the orders server." }, 500, origin || null);
