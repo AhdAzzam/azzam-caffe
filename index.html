@@ -33,7 +33,7 @@
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"CafeOrCoffeeShop","name":"AZZAM Coffee","slogan":"Espresso discipline with an Arabic soul.","description":"Coffee brand from Bratislava — Italian espresso discipline, Arabic cardamom ritual. Small-batch roasted, order ahead for pickup or order at your table.","url":"https://ahdazzam.github.io/azzam-caffe/","image":"https://ahdazzam.github.io/azzam-caffe/assets/asset-03.svg","email":"hello@azzam.coffee","priceRange":"€","currenciesAccepted":"EUR","paymentAccepted":"Cash","servesCuisine":["Coffee","Desserts"],"address":{"@type":"PostalAddress","addressLocality":"Bratislava","addressCountry":"SK"}}
 </script>
-<link rel="preload" as="image" href="assets/asset-03.svg?v=7" fetchpriority="high">
+<link rel="preload" as="image" href="assets/asset-03.svg?v=8" fetchpriority="high" decoding="async">
 <link rel="dns-prefetch" href="https://azzam-orders.ahdazzam01.workers.dev">
 <link rel="icon" href="assets/asset-01.svg?v=5" type="image/svg+xml">
 <title>AZZAM — Coffee Brand, Bratislava</title>
@@ -181,6 +181,8 @@ section{padding:104px 0 10px}
 .hero-photo img{transform:scale(1.08)}
 /* living steam over the cup in the hero photo */
 .steam{position:absolute;left:54%;top:34%;width:28%;height:30%;pointer-events:none;mix-blend-mode:screen}
+.steam *{pointer-events:none}
+.hero-chip{z-index:3}
 .steam svg{width:100%;height:100%;overflow:visible;filter:blur(4px)}
 .steam path{fill:none;stroke:rgba(255,252,244,.9);stroke-linecap:round;opacity:0;transform-origin:50% 100%;animation:steamRise var(--sd,6s) ease-in-out var(--sdel,0s) infinite;will-change:transform,opacity}
 @keyframes steamRise{
@@ -1928,7 +1930,7 @@ body.pos-mode .toast,body.staff-mode .toast{background:#2c241c;color:var(--ink);
       </div>
       <div class="hero-visual reveal in">
         <span class="arch-ring" aria-hidden="true"></span>
-        <div class="arch"><div class="hero-photo" id="heroPhoto"><img id="heroImg" src="assets/asset-03.svg?v=7" alt="AZZAM Espresso Blend bag beside a brass cezve and a cup of coffee" fetchpriority="high"><div class="steam" aria-hidden="true"><svg viewBox="0 0 200 260" preserveAspectRatio="none">
+        <div class="arch"><div class="hero-photo" id="heroPhoto"><img id="heroImg" src="assets/asset-03.svg?v=8" alt="AZZAM Espresso Blend bag beside a brass cezve and a cup of coffee" fetchpriority="high" decoding="async"><div class="steam" aria-hidden="true"><svg viewBox="0 0 200 260" preserveAspectRatio="none">
           <path style="--sd:7.2s;--sdel:-1.2s;--so:.34" stroke-width="17" d="M104 258 C88 214 124 188 106 146 C90 108 118 78 104 34"/>
           <path style="--sd:5.8s;--sdel:-3.4s;--so:.5" stroke-width="9" d="M96 258 C112 220 82 196 98 156 C112 120 88 92 100 48"/>
           <path style="--sd:6.6s;--sdel:-5.1s;--so:.42" stroke-width="6" d="M116 258 C102 226 132 202 118 164 C106 130 128 102 116 62"/>
@@ -1939,7 +1941,7 @@ body.pos-mode .toast,body.staff-mode .toast{background:#2c241c;color:var(--ink);
           <text><textPath href="#badgeCircle">Azzam Coffee — Bratislava —</textPath></text>
         </svg>
         <div class="hero-chip">
-          <img src="assets/asset-04.svg?v=7" alt="">
+          <img src="assets/asset-04.svg?v=8" alt="" decoding="async">
           <div><b>Espresso Blend</b><span>12,90 €, 250 g</span></div>
           <button type="button" data-add="espresso" aria-label="Add Espresso Blend to cart">+</button>
         </div>
@@ -1967,11 +1969,11 @@ body.pos-mode .toast,body.staff-mode .toast{background:#2c241c;color:var(--ink);
         <p data-i18n="tilesNote">Order ahead, pick up at the shop. Everything is prepared when you arrive.</p>
       </div>
       <div class="tiles">
-        <a class="tile reveal" href="#/shop" data-shop-cat="drinks"><span class="tile-photo"><img src="assets/asset-05.svg?v=3" alt="" loading="lazy"></span><span class="tile-label"><b data-i18n="catDrinks">Coffee drinks</b><span data-i18n="tileShop">Shop now</span></span></a>
-        <a class="tile reveal" style="--d:.08s" href="#/shop" data-shop-cat="desserts"><span class="tile-photo"><img src="assets/asset-32.svg?v=1" alt="" loading="lazy"></span><span class="tile-label"><b data-i18n="catDesserts">Desserts</b><span data-i18n="tileShop">Shop now</span></span></a>
-        <a class="tile reveal" style="--d:.16s" href="#/shop" data-shop-cat="juices"><span class="tile-photo"><img src="assets/asset-06.svg?v=3" alt="" loading="lazy" style="object-position:50% 55%"></span><span class="tile-label"><b data-i18n="catJuices">Fresh juices</b><span data-i18n="tileShop">Shop now</span></span></a>
-        <a class="tile reveal" style="--d:.24s" href="#/shop" data-shop-cat="sodas"><span class="tile-photo"><img src="assets/asset-07.svg?v=3" alt="" loading="lazy"></span><span class="tile-label"><b data-i18n="catSodas">Sodas</b><span data-i18n="tileShop">Shop now</span></span></a>
-        <a class="tile reveal" style="--d:.32s" href="#/shop" data-shop-cat="soon"><span class="tile-photo"><img src="assets/asset-08.svg?v=6" alt="" loading="lazy"></span><span class="tile-label"><b data-i18n="catSoon">Coming soon</b><span data-i18n="tileSoon">The future</span></span></a>
+        <a class="tile reveal" href="#/shop" data-shop-cat="drinks"><span class="tile-photo"><img src="assets/asset-05.svg?v=8" alt="" loading="lazy" decoding="async"></span><span class="tile-label"><b data-i18n="catDrinks">Coffee drinks</b><span data-i18n="tileShop">Shop now</span></span></a>
+        <a class="tile reveal" style="--d:.08s" href="#/shop" data-shop-cat="desserts"><span class="tile-photo"><img src="assets/asset-32.svg?v=8" alt="" loading="lazy" decoding="async"></span><span class="tile-label"><b data-i18n="catDesserts">Desserts</b><span data-i18n="tileShop">Shop now</span></span></a>
+        <a class="tile reveal" style="--d:.16s" href="#/shop" data-shop-cat="juices"><span class="tile-photo"><img src="assets/asset-06.svg?v=8" alt="" loading="lazy" decoding="async" style="object-position:50% 55%"></span><span class="tile-label"><b data-i18n="catJuices">Fresh juices</b><span data-i18n="tileShop">Shop now</span></span></a>
+        <a class="tile reveal" style="--d:.24s" href="#/shop" data-shop-cat="sodas"><span class="tile-photo"><img src="assets/asset-07.svg?v=8" alt="" loading="lazy" decoding="async"></span><span class="tile-label"><b data-i18n="catSodas">Sodas</b><span data-i18n="tileShop">Shop now</span></span></a>
+        <a class="tile reveal" style="--d:.32s" href="#/shop" data-shop-cat="soon"><span class="tile-photo"><img src="assets/asset-08.svg?v=8" alt="" loading="lazy" decoding="async"></span><span class="tile-label"><b data-i18n="catSoon">Coming soon</b><span data-i18n="tileSoon">The future</span></span></a>
       </div>
     </div>
   </section>
@@ -1990,7 +1992,7 @@ body.pos-mode .toast,body.staff-mode .toast{background:#2c241c;color:var(--ink);
   <section>
     <div class="wrap">
       <div class="feature reveal">
-        <div class="feature-media"><img src="assets/asset-09.svg?v=3" alt="Arabic coffee being poured from a cezve" loading="lazy"></div>
+        <div class="feature-media"><img src="assets/asset-09.svg?v=8" alt="Arabic coffee being poured from a cezve" loading="lazy" decoding="async"></div>
         <div class="feature-copy">
           <h2 data-i18n-html="featTitle">Arabic coffee, ground with cardamom</h2>
           <p data-i18n="featText">Our defining blend. Coffee and green cardamom ground together, the Levantine way — simmered slowly in the cezve, poured small, shared slowly.</p>
@@ -2021,7 +2023,7 @@ body.pos-mode .toast,body.staff-mode .toast{background:#2c241c;color:var(--ink);
         </div>
         <div class="reveal" style="--d:.12s;position:relative">
           <span class="arch-ring" aria-hidden="true"></span>
-          <div class="arch"><img src="assets/asset-10.svg?v=3" alt="Freshly roasted coffee beans" loading="lazy" data-parallax></div>
+          <div class="arch"><img src="assets/asset-10.svg?v=8" alt="Freshly roasted coffee beans" loading="lazy" decoding="async" data-parallax></div>
         </div>
       </div>
 
@@ -2068,7 +2070,7 @@ body.pos-mode .toast,body.staff-mode .toast{background:#2c241c;color:var(--ink);
     <div class="wrap">
       <div class="brew-list">
         <article class="brew-row reveal">
-          <div class="b-photo"><img src="assets/asset-11.svg?v=3" alt="A cup of espresso with rich crema" loading="lazy"></div>
+          <div class="b-photo"><img src="assets/asset-11.svg?v=8" alt="A cup of espresso with rich crema" loading="lazy" decoding="async"></div>
           <div class="b-body">
             <h3 data-i18n="brew1T">The espresso</h3>
             <p data-i18n="brew1">18 g in, 36 g out, 25 seconds. Our Espresso Blend is built for a thick, sweet crema — pull it short and drink it standing.</p>
@@ -2076,7 +2078,7 @@ body.pos-mode .toast,body.staff-mode .toast{background:#2c241c;color:var(--ink);
           </div>
         </article>
         <article class="brew-row reveal" style="--d:.1s">
-          <div class="b-photo"><img src="assets/asset-09.svg?v=3" alt="Arabic coffee simmering in a cezve" loading="lazy"></div>
+          <div class="b-photo"><img src="assets/asset-09.svg?v=8" alt="Arabic coffee simmering in a cezve" loading="lazy" decoding="async"></div>
           <div class="b-body">
             <h3 data-i18n="brew2T">The cezve</h3>
             <p data-i18n="brew2">One heaped teaspoon per small cup, cold water, sugar to taste. Simmer until the foam rises — never let it boil. Rest, pour, share.</p>
@@ -2084,7 +2086,7 @@ body.pos-mode .toast,body.staff-mode .toast{background:#2c241c;color:var(--ink);
           </div>
         </article>
         <article class="brew-row reveal" style="--d:.2s">
-          <div class="b-photo"><img src="assets/asset-12.svg?v=3" alt="Tamping ground coffee before extraction" loading="lazy"></div>
+          <div class="b-photo"><img src="assets/asset-12.svg?v=8" alt="Tamping ground coffee before extraction" loading="lazy" decoding="async"></div>
           <div class="b-body">
             <h3 data-i18n="brew3T">The slow morning</h3>
             <p data-i18n="brew3">For filter and French press, reach for Ethiopia Yirgacheffe. Bloom 45 seconds, pour in slow circles, let the florals open.</p>
@@ -2122,7 +2124,7 @@ body.pos-mode .toast,body.staff-mode .toast{background:#2c241c;color:var(--ink);
       <div class="split">
         <div class="reveal" style="position:relative">
           <span class="arch-ring" aria-hidden="true"></span>
-          <div class="arch"><img src="assets/asset-03.svg?v=7" alt="AZZAM coffee bag with a brass cezve" loading="lazy" data-parallax></div>
+          <div class="arch"><img src="assets/asset-03.svg?v=8" alt="AZZAM coffee bag with a brass cezve" loading="lazy" decoding="async" data-parallax></div>
         </div>
         <div class="split-copy reveal" style="--d:.12s">
           <h2 data-i18n-html="story2Title">A name we sign on every bag</h2>
@@ -3127,88 +3129,88 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
   /* Menu. Prices and ids are mirrored in the orders Worker's catalogue
      (assets/orders-server/worker.js) — change both together. */
   var PRODUCTS = [
-    {id:"espresso",cat:"bags",kind:"bag",price:12.90,roast:5,badge:{en:"Bestseller",sk:"Najpredávanejšia"},img:"assets/asset-04.svg?v=7",
+    {id:"espresso",cat:"bags",kind:"bag",price:12.90,roast:5,badge:{en:"Bestseller",sk:"Najpredávanejšia"},img:"assets/asset-04.svg?v=8",
      name:{en:"Espresso Blend",sk:"Espresso Blend"},
      notes:{en:"Dark chocolate, toasted hazelnut, thick crema",sk:"Horká čokoláda, pražený lieskový orech, hustá crema"}},
-    {id:"arabic",cat:"bags",kind:"bag",price:13.90,roast:4,badge:{en:"Signature",sk:"Signatúra"},img:"assets/asset-13.svg?v=7",
+    {id:"arabic",cat:"bags",kind:"bag",price:13.90,roast:4,badge:{en:"Signature",sk:"Signatúra"},img:"assets/asset-13.svg?v=8",
      name:{en:"Arabic Cardamom",sk:"Arabská s kardamónom"},
      notes:{en:"Green cardamom, cocoa, dates",sk:"Zelený kardamón, kakao, datle"}},
-    {id:"levant",cat:"bags",kind:"bag",price:11.90,roast:3,img:"assets/asset-14.svg?v=7",
+    {id:"levant",cat:"bags",kind:"bag",price:11.90,roast:3,img:"assets/asset-14.svg?v=8",
      name:{en:"Levant House Blend",sk:"Levant House Blend"},
      notes:{en:"Caramel, orange blossom, soft spice",sk:"Karamel, pomarančový kvet, jemné korenie"}},
-    {id:"ethiopia",cat:"bags",kind:"bag",price:14.90,roast:2,img:"assets/asset-15.svg?v=7",
+    {id:"ethiopia",cat:"bags",kind:"bag",price:14.90,roast:2,img:"assets/asset-15.svg?v=8",
      name:{en:"Ethiopia Yirgacheffe",sk:"Etiópia Yirgacheffe"},
      notes:{en:"Jasmine, bergamot, peach",sk:"Jazmín, bergamot, broskyňa"}},
-    {id:"brazil",cat:"bags",kind:"bag",price:12.50,roast:4,img:"assets/asset-16.svg?v=7",
+    {id:"brazil",cat:"bags",kind:"bag",price:12.50,roast:4,img:"assets/asset-16.svg?v=8",
      name:{en:"Brazil Cerrado",sk:"Brazília Cerrado"},
      notes:{en:"Milk chocolate, almond, brown sugar",sk:"Mliečna čokoláda, mandle, hnedý cukor"}},
-    {id:"decaf",cat:"bags",kind:"bag",price:12.90,roast:3,img:"assets/asset-17.svg?v=7",
+    {id:"decaf",cat:"bags",kind:"bag",price:12.90,roast:3,img:"assets/asset-17.svg?v=8",
      name:{en:"Evening Decaf",sk:"Večerná bezkofeínová"},
      notes:{en:"Cocoa, plum, Swiss Water® process",sk:"Kakao, slivka, proces Swiss Water®"}},
-    {id:"d-espresso",cat:"drinks",kind:"drink",pos:"55% 50%",price:2.20,unit:"60 ml",img:"assets/asset-11.svg?v=3",
+    {id:"d-espresso",cat:"drinks",kind:"drink",pos:"55% 50%",price:2.20,unit:"60 ml",img:"assets/asset-11.svg?v=8",
      name:{en:"Espresso",sk:"Espresso"},
      notes:{en:"Double shot, pulled short — thick sweet crema",sk:"Dvojitá dávka ťahaná nakrátko — hustá sladká crema"}},
-    {id:"d-arabic",cat:"drinks",kind:"drink",pos:"80% 50%",price:3.50,unit:"90 ml",badge:{en:"Signature",sk:"Signatúra"},img:"assets/asset-09.svg?v=3",
+    {id:"d-arabic",cat:"drinks",kind:"drink",pos:"80% 50%",price:3.50,unit:"90 ml",badge:{en:"Signature",sk:"Signatúra"},img:"assets/asset-09.svg?v=8",
      name:{en:"Arabic Coffee",sk:"Arabská káva"},
      notes:{en:"Simmered in the cezve with cardamom, poured small",sk:"Varená v džezve s kardamónom, podávaná v malej šálke"}},
-    {id:"d-cappuccino",cat:"drinks",kind:"drink",price:3.40,unit:"180 ml",img:"assets/asset-05.svg?v=3",
+    {id:"d-cappuccino",cat:"drinks",kind:"drink",price:3.40,unit:"180 ml",img:"assets/asset-05.svg?v=8",
      name:{en:"Cappuccino",sk:"Cappuccino"},
      notes:{en:"Equal thirds, silk-steamed milk, cocoa dusting",sk:"Tri rovnaké tretiny, hodvábne mlieko, štipka kakaa"}},
-    {id:"d-latte",cat:"drinks",kind:"drink",price:3.90,unit:"300 ml",img:"assets/asset-18.svg?v=3",
+    {id:"d-latte",cat:"drinks",kind:"drink",price:3.90,unit:"300 ml",img:"assets/asset-18.svg?v=8",
      name:{en:"Caffè Latte",sk:"Caffè Latte"},
      notes:{en:"Gentle and milky, double shot underneath",sk:"Jemné a mliečne, s dvojitou dávkou naspodku"}},
-    {id:"d-icedlatte",cat:"drinks",kind:"drink",price:4.20,unit:"350 ml",img:"assets/asset-19.svg?v=3",
+    {id:"d-icedlatte",cat:"drinks",kind:"drink",price:4.20,unit:"350 ml",img:"assets/asset-19.svg?v=8",
      name:{en:"Iced Latte",sk:"Ľadové latte"},
      notes:{en:"Double shot over cold milk and ice",sk:"Dvojitá dávka na studenom mlieku a ľade"}},
-    {id:"d-coldbrew",cat:"drinks",kind:"drink",price:4.50,unit:"300 ml",img:"assets/asset-20.svg?v=3",
+    {id:"d-coldbrew",cat:"drinks",kind:"drink",price:4.50,unit:"300 ml",img:"assets/asset-20.svg?v=8",
      name:{en:"Cold Brew",sk:"Cold Brew"},
      notes:{en:"18-hour steep, chocolatey and smooth",sk:"18-hodinová macerácia, čokoládová a hladká"}},
-    {id:"d-affogato",cat:"drinks",kind:"drink",price:4.90,unit:"150 ml",img:"assets/asset-21.svg?v=3",
+    {id:"d-affogato",cat:"drinks",kind:"drink",price:4.90,unit:"150 ml",img:"assets/asset-21.svg?v=8",
      name:{en:"Affogato",sk:"Affogato"},
      notes:{en:"Vanilla gelato drowned in hot espresso",sk:"Vanilková zmrzlina zaliata horúcim espressom"}},
-    {id:"x-croissant",cat:"desserts",kind:"dessert",price:2.90,unit:{en:"1 piece",sk:"1 ks"},img:"assets/asset-28.svg?v=1",
+    {id:"x-croissant",cat:"desserts",kind:"dessert",price:2.90,unit:{en:"1 piece",sk:"1 ks"},img:"assets/asset-28.svg?v=8",
      name:{en:"Butter Croissant",sk:"Maslový croissant"},
      notes:{en:"Flaky and golden, baked fresh every morning",sk:"Lístkový a zlatistý, pečený čerstvý každé ráno"}},
-    {id:"x-tiramisu",cat:"desserts",kind:"dessert",price:4.90,unit:{en:"1 slice",sk:"1 porcia"},img:"assets/asset-29.svg?v=1",
+    {id:"x-tiramisu",cat:"desserts",kind:"dessert",price:4.90,unit:{en:"1 slice",sk:"1 porcia"},img:"assets/asset-29.svg?v=8",
      name:{en:"Tiramisu",sk:"Tiramisu"},
      notes:{en:"Espresso-soaked ladyfingers, mascarpone, cocoa",sk:"Piškóty namočené v espresse, mascarpone, kakao"}},
-    {id:"x-cheesecake",cat:"desserts",kind:"dessert",price:4.90,unit:{en:"1 slice",sk:"1 porcia"},img:"assets/asset-30.svg?v=1",
+    {id:"x-cheesecake",cat:"desserts",kind:"dessert",price:4.90,unit:{en:"1 slice",sk:"1 porcia"},img:"assets/asset-30.svg?v=8",
      name:{en:"Basque Cheesecake",sk:"Baskický cheesecake"},
      notes:{en:"Caramelised top, creamy centre, no crust",sk:"Skaramelizovaný vrch, krémový stred, bez korpusu"}},
-    {id:"x-strudel",cat:"desserts",kind:"dessert",price:3.90,unit:{en:"1 slice",sk:"1 porcia"},img:"assets/asset-31.svg?v=1",
+    {id:"x-strudel",cat:"desserts",kind:"dessert",price:3.90,unit:{en:"1 slice",sk:"1 porcia"},img:"assets/asset-31.svg?v=8",
      name:{en:"Viennese Apple Strudel",sk:"Viedenská jablková štrúdľa"},
      notes:{en:"Thin pastry, cinnamon apples, raisins, powdered sugar",sk:"Tenké cesto, škoricové jablká, hrozienka, práškový cukor"}},
-    {id:"x-baklava",cat:"desserts",kind:"dessert",price:4.50,unit:{en:"2 pieces",sk:"2 ks"},badge:{en:"Arabic classic",sk:"Arabská klasika"},img:"assets/asset-32.svg?v=1",
+    {id:"x-baklava",cat:"desserts",kind:"dessert",price:4.50,unit:{en:"2 pieces",sk:"2 ks"},badge:{en:"Arabic classic",sk:"Arabská klasika"},img:"assets/asset-32.svg?v=8",
      name:{en:"Pistachio Baklava",sk:"Pistáciová baklava"},
      notes:{en:"Crisp filo, pistachio, light syrup — made for Arabic coffee",sk:"Chrumkavé filo cesto, pistácie, ľahký sirup — ako stvorená k arabskej káve"}},
-    {id:"x-maamoul",cat:"desserts",kind:"dessert",price:3.50,unit:{en:"2 pieces",sk:"2 ks"},img:"assets/asset-33.svg?v=1",
+    {id:"x-maamoul",cat:"desserts",kind:"dessert",price:3.50,unit:{en:"2 pieces",sk:"2 ks"},img:"assets/asset-33.svg?v=8",
      name:{en:"Date Ma'amoul",sk:"Datľový ma'amoul"},
      notes:{en:"Semolina cookie, date filling, a dusting of sugar",sk:"Krupicová sušienka, datľová náplň, poprášená cukrom"}},
-    {id:"j-orange",cat:"juices",kind:"juice",pos:"50% 55%",price:3.90,unit:"300 ml",img:"assets/asset-06.svg?v=3",
+    {id:"j-orange",cat:"juices",kind:"juice",pos:"50% 55%",price:3.90,unit:"300 ml",img:"assets/asset-06.svg?v=8",
      name:{en:"Fresh Orange Juice",sk:"Čerstvá pomarančová šťava"},
      notes:{en:"Squeezed to order, nothing added",sk:"Lisovaná na objednávku, nič pridané"}},
-    {id:"j-lemonmint",cat:"juices",kind:"juice",price:3.90,unit:"300 ml",img:"assets/asset-22.svg?v=3",
+    {id:"j-lemonmint",cat:"juices",kind:"juice",price:3.90,unit:"300 ml",img:"assets/asset-22.svg?v=8",
      name:{en:"Lemon & Mint",sk:"Citrón a mäta"},
      notes:{en:"The Levantine cooler — bright and cold",sk:"Levantské osvieženie — jasné a studené"}},
-    {id:"j-pomegranate",cat:"juices",kind:"juice",price:4.50,unit:"300 ml",img:"assets/asset-23.svg?v=3",
+    {id:"j-pomegranate",cat:"juices",kind:"juice",price:4.50,unit:"300 ml",img:"assets/asset-23.svg?v=8",
      name:{en:"Pomegranate Juice",sk:"Granátová šťava"},
      notes:{en:"Deep red, tart, pressed fresh",sk:"Sýtočervená, kyselkavá, čerstvo lisovaná"}},
-    {id:"j-mango",cat:"juices",kind:"juice",price:4.50,unit:"300 ml",img:"assets/asset-24.svg?v=3",
+    {id:"j-mango",cat:"juices",kind:"juice",price:4.50,unit:"300 ml",img:"assets/asset-24.svg?v=8",
      name:{en:"Mango Juice",sk:"Mangová šťava"},
      notes:{en:"Thick, golden, naturally sweet",sk:"Hustá, zlatá, prirodzene sladká"}},
-    {id:"s-coke",cat:"sodas",kind:"soda",price:1.90,unit:"330 ml",img:"assets/asset-07.svg?v=3",
+    {id:"s-coke",cat:"sodas",kind:"soda",price:1.90,unit:"330 ml",img:"assets/asset-07.svg?v=8",
      name:{en:"Coca-Cola",sk:"Coca-Cola"},
      notes:{en:"Chilled can, served with ice and lemon",sk:"Vychladená plechovka, podávaná s ľadom a citrónom"}},
-    {id:"s-pepsi",cat:"sodas",kind:"soda",price:1.90,unit:"330 ml",img:"assets/asset-25.svg?v=3",
+    {id:"s-pepsi",cat:"sodas",kind:"soda",price:1.90,unit:"330 ml",img:"assets/asset-25.svg?v=8",
      name:{en:"Pepsi",sk:"Pepsi"},
      notes:{en:"Chilled can, served with ice and lemon",sk:"Vychladená plechovka, podávaná s ľadom a citrónom"}},
-    {id:"s-sprite",cat:"sodas",kind:"soda",price:1.90,unit:"330 ml",img:"assets/asset-26.svg?v=3",
+    {id:"s-sprite",cat:"sodas",kind:"soda",price:1.90,unit:"330 ml",img:"assets/asset-26.svg?v=8",
      name:{en:"Sprite",sk:"Sprite"},
      notes:{en:"Lemon-lime, ice cold",sk:"Citrón a limetka, ľadovo studená"}},
-    {id:"s-fanta",cat:"sodas",kind:"soda",price:1.90,unit:"330 ml",img:"assets/asset-27.svg?v=3",
+    {id:"s-fanta",cat:"sodas",kind:"soda",price:1.90,unit:"330 ml",img:"assets/asset-27.svg?v=8",
      name:{en:"Fanta Orange",sk:"Fanta pomaranč"},
      notes:{en:"Sparkling orange, ice cold",sk:"Perlivý pomaranč, ľadovo studený"}},
-    {id:"soon-coldbrew",cat:"soon",kind:"soon",price:0,unit:"500 ml",badge:{en:"Coming soon",sk:"Čoskoro"},img:"assets/asset-08.svg?v=6",
+    {id:"soon-coldbrew",cat:"soon",kind:"soon",price:0,unit:"500 ml",badge:{en:"Coming soon",sk:"Čoskoro"},img:"assets/asset-08.svg?v=8",
      name:{en:"AZZAM Cold Brew Concentrate",sk:"AZZAM Cold Brew koncentrát"},
      notes:{en:"Our future coffee — one bottle, a week of cold brew at home. Dilute, pour over ice, done.",sk:"Naša budúca káva — jedna fľaša, týždeň cold brew doma. Zriediť, naliať na ľad, hotovo."}}
 
@@ -3262,7 +3264,7 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
         en:(bundle.description && bundle.description.en) || bundleContentsText(bundle, "en"),
         sk:(bundle.description && bundle.description.sk) || bundleContentsText(bundle, "sk")
       };
-      pseudo.img = firstProduct ? firstProduct.img : "assets/asset-04.svg?v=7";
+      pseudo.img = firstProduct ? firstProduct.img : "assets/asset-04.svg?v=8";
       pseudo.bundle = bundle;
       delete pseudo.pending;
       KNOWN_BUNDLES[sellableId] = pseudo;
@@ -3623,7 +3625,7 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
     return '<span class="bundle-collage count-' + components.length + '" aria-hidden="true">' +
       components.map(function(component){
         var product = BY_ID[component.id];
-        return '<img src="' + (product ? product.img : p.img) + '" alt="" loading="lazy">';
+        return '<img src="' + (product ? product.img : p.img) + '" alt="" loading="lazy" decoding="async">';
       }).join("") + "</span>";
   }
   function stockNoteHtml(p){
@@ -3676,7 +3678,7 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
           : '<button type="button" class="add-btn" data-add="' + p.id + '"><svg aria-hidden="true"><use href="#bag-icon"/></svg><span>' + esc(s.addToCart) + "</span></button>") + "</div>";
     var photo = isBundle
       ? bundleCollage(p)
-      : '<img class="p-main" src="' + p.img + '" alt="' + esc(p.name[lang]) + '" loading="lazy"' +
+      : '<img class="p-main" src="' + p.img + '" alt="' + esc(p.name[lang]) + '" loading="lazy" decoding="async"' +
         (p.pos ? ' style="object-position:' + p.pos + '"' : "") + ">";
     return '<article class="product' + (p.kind === "soon" ? " soon" : "") +
       (isBundle ? " bundle-card" : "") + (p.available === false ? " soldout" : "") +
@@ -3872,7 +3874,7 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
     if (!keys.length){ box.innerHTML = ""; return; }
     box.innerHTML = keys.map(function(k){
       var line = parseKey(k), p = BY_ID[line.id], up = unitPrice(p, line.opts);
-      return '<div class="os-item"><img src="' + p.img + '" alt="">' +
+      return '<div class="os-item"><img src="' + p.img + '" alt="" decoding="async">' +
         '<div><div class="os-name">' + cart[k] + " × " + esc(p.name[lang]) + "</div>" +
         '<div class="os-meta">' + esc(variantLabels(p, line.grind, line.opts).join(", ")) + " — " + money(up) + "</div></div>" +
         '<span class="os-total">' + money(up * cart[k]) + "</span></div>";
@@ -3893,7 +3895,7 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
       var items = keys.map(function(k, i){
         var line = parseKey(k), p = BY_ID[line.id], up = unitPrice(p, line.opts);
         return '<div class="cart-item" style="animation-delay:' + (i*0.07) + 's">' +
-          '<img src="' + p.img + '" alt="">' +
+          '<img src="' + p.img + '" alt="" decoding="async">' +
           "<div><div class=\"ci-name\">" + esc(p.name[lang]) + "</div>" +
           '<div class="ci-meta">' + esc(variantLabels(p, line.grind, line.opts).join(", ")) + " — " + money(up) +
           (p.available === false ? " · " + esc(s.soldOut) : "")  + "</div>" +
@@ -3957,7 +3959,7 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
             active:false, available:false, stock:null, stockTracked:false,
             components:[], description:{en:"",sk:""},
             name:{en:"Bundle",sk:"Balíček"}, notes:{en:"",sk:""},
-            img:"assets/asset-04.svg?v=7", pending:true
+            img:"assets/asset-04.svg?v=8", pending:true
           };
           KNOWN_BUNDLES[line.id] = placeholder;
           BY_ID[line.id] = placeholder;
@@ -4069,7 +4071,7 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
           var regular = typeof component.regularPrice === "number"
             ? component.regularPrice : product ? product.price * component.qty : 0;
           return '<div class="pm-bundle-item"><img src="' + (product ? product.img : p.img) +
-            '" alt=""><div><b>' + component.qty + " × " + esc(name) + "</b>" +
+            '" alt="" decoding="async"><div><b>' + component.qty + " × " + esc(name) + "</b>" +
             (product ? "<span>" + esc(catLabelOf(product)) + "</span>" : "") +
             "</div><span>" + money(regular) + "</span></div>";
         }).join("") + "</div>"
@@ -4105,7 +4107,7 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
       '<div class="pm-grid"><div class="pm-photo">' +
         (isBundle ? bundleCollage(p)
           : '<img src="' + p.img + '" alt="' + esc(p.name[lang]) + '"' +
-            (p.pos ? ' style="object-position:' + p.pos + '"' : "") + ">") +
+            (p.pos ? ' style="object-position:' + p.pos + '"' : "") + ' decoding="async">') +
         badge + "</div>" +
       '<div class="pm-body"><span class="p-cat">' + esc(catLabelOf(p)) + "</span>" +
         '<h3 id="pmTitle">' + esc(p.name[lang]) + "</h3>" +
@@ -6502,7 +6504,7 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
     }).map(function(p){
       var qty = bundleForm.items[p.id] || 0;
       return '<div class="bundle-pick' + (qty ? " selected" : "") + '">' +
-        '<img src="' + p.img + '" alt=""><div><b>' + esc(p.name[lang]) + "</b><span>" +
+        '<img src="' + p.img + '" alt="" decoding="async"><div><b>' + esc(p.name[lang]) + "</b><span>" +
         esc(catLabelOf(p)) + " · " + money(menuPublished[p.id].price) + "</span></div>" +
         '<span class="bundle-qty"><button type="button" data-bundle-dec="' + p.id +
         '" aria-label="−">−</button><input type="number" min="0" max="20" step="1" inputmode="numeric" ' +
@@ -7516,16 +7518,43 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
   /* ---------- reveal + parallax + header ---------- */
   var io = ("IntersectionObserver" in window) ? new IntersectionObserver(function(entries){
     entries.forEach(function(e){ if (e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); } });
-  }, {threshold:.1, rootMargin:"0px 0px -40px 0px"}) : null;
+  }, {threshold:0, rootMargin:"0px 0px 80px 0px"}) : null;
+  /* Failsafe: a reveal must never stay invisible because the observer
+     missed it (some phone browsers drop entries while the address bar
+     collapses). Anything in or near the viewport is shown outright;
+     the sweep runs on route change, on scroll and a few times after. */
+  function sweepReveals(){
+    var vh = window.innerHeight || 800;
+    $$(".page.active .reveal:not(.in)").forEach(function(el){
+      var r = el.getBoundingClientRect();
+      if (r.top < vh + 80 && r.bottom > -80) el.classList.add("in");
+    });
+  }
   function observeReveals(){
     $$(".page.active .reveal:not(.in)").forEach(function(el){
       if (io && !reduced) io.observe(el); else el.classList.add("in");
     });
+    sweepReveals();
+    setTimeout(sweepReveals, 600);
+    setTimeout(sweepReveals, 1600);
   }
+  /* A photo that fails once on a shaky phone connection gets one quiet
+     retry with a cache-busting suffix instead of staying a blank disc. */
+  document.addEventListener("error", function(e){
+    var t = e.target;
+    if (!t || t.tagName !== "IMG" || t.dataset.retried) return;
+    t.dataset.retried = "1";
+    var src = t.getAttribute("src") || "";
+    if (!src) return;
+    setTimeout(function(){
+      t.src = src + (src.indexOf("?") > -1 ? "&" : "?") + "retry=1";
+    }, 700);
+  }, true);
   var ticking = false;
   var bgMotion = $(".bg-motion");
   var lastScrollY = window.scrollY;
   function onScroll(){
+    sweepReveals();
     $("#header").classList.toggle("scrolled", window.scrollY > 12);
     /* phones: the View Cart pill tucks away while scrolling down so
        it never sits on the content being read, and returns the

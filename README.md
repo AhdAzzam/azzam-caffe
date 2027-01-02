@@ -135,7 +135,18 @@ files, not in this public repository.
   fits the screen, tap targets kept generous (bottom navigation, sticky
   cart pill, full-width cart drawer, bottom-sheet product details), and
   motion a touch shorter so it settles quickly under the thumb.
-  Decluttered 2027-01-02 (phones only, desktop unchanged): the
+- **Phone photos (2027-01-02):** photos were not appearing on the
+  owner's phone — each served photo was a large SVG wrapper (up to
+  385 KB, ~4.2 MB for the set) that phone browsers struggled to fetch
+  and decode. The embedded photos are now re-encoded at display size
+  (product circles 720 px, hero 880 px, quality 76–80; the set is
+  ~1.9 MB, largest file ~118 KB), every photo reference moved to
+  `?v=8` so phones drop the old cached copies, images decode async,
+  a failed photo retries once quietly, and scroll-reveal sections
+  have a failsafe sweep so nothing can stay invisible if the
+  intersection observer misses an entry. Desktop composition is
+  unchanged.
+- **Phone declutter (2027-01-02, phones only, desktop unchanged):** the
   announcement bar steps aside on phones (table mode still shows it),
   the header is solid so copy never clips half-visible underneath it,
   hero actions share one row, the arch and cards sit smaller with air
