@@ -2004,6 +2004,7 @@ staffMenu:"Menu", staffReports:"Reports", staffGuide:"Guide", staffSystem:"Syste
       menuPreview:"Preview applied on this screen only — not published yet.",
       menuExport:"Export JSON", menuImport:"Import JSON", menuReset:"Reset all",
       menuChanged:"{n} unsaved change(s)", menuNoChanges:"No unsaved changes",
+      menuUnsavedWarn:"Unsaved menu changes — press Save & publish in Menu, then the order point uses them.",
       menuOwnerNote:"Owner key: read-only — sign in with the admin key to change prices, or the staff key to switch availability.",
       menuStaffNote:"Staff key: you can switch availability. Prices need the admin key.",
       menuImported:"Menu file loaded as a preview — review it, then Save & publish.",
@@ -2245,6 +2246,7 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
       menuPreview:"Náhľad platí len na tejto obrazovke — ešte nie je zverejnený.",
       menuExport:"Export JSON", menuImport:"Import JSON", menuReset:"Resetovať všetko",
       menuChanged:"{n} neuložených zmien", menuNoChanges:"Žiadne neuložené zmeny",
+      menuUnsavedWarn:"Neuložené zmeny menu — v Menu stlačte Uložiť a zverejniť a pokladňa ich použije.",
       menuOwnerNote:"Kľúč majiteľa: len na čítanie — na zmenu cien sa prihláste admin kľúčom, na dostupnosť kľúčom personálu.",
       menuStaffNote:"Kľúč personálu: môžete prepínať dostupnosť. Ceny potrebujú admin kľúč.",
       menuImported:"Súbor menu je načítaný ako náhľad — skontrolujte ho a potom Uložiť a zverejniť.",
@@ -3987,14 +3989,19 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
     badge.hidden = !n;
   }
   function setStaffView(view){
+    var leavingMenu = staffView === "menu" && view !== "menu";
     staffView = view;
     renderOrders();
-    if (view === "pos") renderPos();
+    /* The order point always opens on the latest published menu, so a
+       price or sold-out switch published from another screen is already
+       on the tiles — not up to five minutes later. */
+    if (view === "pos"){ renderPos(); fetchMenuOverrides(); }
     if (view === "menu"){ renderMenuAdmin(); fetchMenuOverrides(); }
     if (view === "reports"){ renderReports(); fetchServerReport(); }
     if (view === "guide") renderGuide();
     if (view === "system"){ renderSystem(); checkHealth(); fetchSystem(); }
     window.scrollTo({top:0, behavior:"auto"});
+    if (leavingMenu && menuDirtyIds().length) toast(STR[lang].menuUnsavedWarn);
   }
   function renderPos(){
     var s = STR[lang];
@@ -4816,34 +4823,65 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
       p.price = o && typeof o.price === "number" ? o.price : p.basePrice;
       p.available = !(o && o.available === false);
     });
-    renderBest(); renderDesserts(); renderShop(); renderCart(); renderPos();
+    renderBest(); renderDesserts(); renderShop(); renderCart();
+    /* A menu refresh must not rebuild the ticket under the cashier's
+       fingers: while a ticket field has focus, only the tiles update. */
+    var ae = document.activeElement;
+    if (ae && (ae.id === "posName" || ae.id === "posNote" || ae.id === "posTender")){
+      renderPosGrid(); syncPosBadge();
+    } else renderPos();
     if (modalId) renderModal();
   }
   function fetchMenuOverrides(){
-    if (!ORDERS.endpoint || menuPreview) return;
+    if (!ORDERS.endpoint) return;
     fetchWithTimeout(ordersBase() + "/menu", {method:"GET"}, 10000).then(function(r){
       if (r.status === 404){ menuServer = "pending"; if (staffView === "menu") renderMenuAdmin(); return null; }
       if (!r.ok) throw new Error("menu " + r.status);
       return r.json();
     }).then(function(data){
       if (!data) return;
+      var wasLive = menuServer === "live";
       menuServer = "live";
       var map = {};
       (data.overrides || []).forEach(function(o){
         if (BY_ID[o.id]) map[o.id] = {price:(typeof o.price === "number" ? o.price : BY_ID[o.id].basePrice),
                                       available:o.available !== false};
       });
+      var changed = false;
       PRODUCTS.forEach(function(p){
         var o = map[p.id] || {price:p.basePrice, available:true};
+        if (Math.abs(menuPublished[p.id].price - o.price) > 0.0001 ||
+            menuPublished[p.id].available !== o.available) changed = true;
         menuPublished[p.id] = {price:o.price, available:o.available};
-        menuDraft[p.id] = {price:o.price, available:o.available};
       });
-      applyMenuMap(map);
-      if (staffView === "menu") renderMenuAdmin();
+      /* Unsaved edits and an unpublished preview are never overwritten
+         by a refresh — the draft stays until Save & publish. */
+      if (!menuPreview && !menuDirtyIds().length){
+        PRODUCTS.forEach(function(p){
+          menuDraft[p.id] = {price:menuPublished[p.id].price,
+                             available:menuPublished[p.id].available};
+        });
+      }
+      if (!menuPreview && (changed || !wasLive)) applyMenuMap(map);
+      if (staffView === "menu"){
+        var ae = document.activeElement;
+        var editing = ae && ae.tagName === "INPUT" && ae.closest && ae.closest("#menuAdmin");
+        if (!editing && (changed || !wasLive)) renderMenuAdmin();
+        else refreshMenuDirtyUi();
+      }
     }).catch(function(){
-      if (menuServer === "unknown") menuServer = "offline";
-      if (staffView === "menu") renderMenuAdmin();
+      if (menuServer === "unknown"){
+        menuServer = "offline";
+        if (staffView === "menu") renderMenuAdmin();
+      }
     });
+  }
+  function refreshMenuDirtyUi(){
+    var s = STR[lang], dirty = menuDirtyIds();
+    var btn = $("#menuSave"), note = $("#menuDirtyNote");
+    if (btn) btn.disabled = menuBusy || !dirty.length || isOwner();
+    if (note) note.textContent = dirty.length
+      ? s.menuChanged.replace("{n}", dirty.length) : s.menuNoChanges;
   }
   function menuDirtyIds(){
     return PRODUCTS.filter(function(p){
@@ -4895,7 +4933,7 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
       '<div class="admin-actions">' +
       '<button type="button" class="admin-btn primary" id="menuSave"' + (menuBusy || !dirty.length || isOwner() ? " disabled" : "") + ">" +
       esc(menuBusy ? s.menuSaving : s.menuSave) + "</button>" +
-      '<span style="color:var(--muted);font-size:14px">' +
+      '<span id="menuDirtyNote" style="color:var(--muted);font-size:14px">' +
       esc(dirty.length ? s.menuChanged.replace("{n}", dirty.length) : s.menuNoChanges) + "</span>" +
       '<button type="button" class="admin-btn" id="menuExport">' + esc(s.menuExport) + "</button>" +
       '<label class="admin-btn" for="menuImportFile" style="cursor:pointer">' + esc(s.menuImport) + "</label>" +
@@ -4909,10 +4947,22 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
       try { input.setSelectionRange(pos, pos); } catch (err) {}
     });
     $$("[data-menu-price]", box).forEach(function(input){
-      input.addEventListener("change", function(){
+      var id = input.getAttribute("data-menu-price");
+      /* Update the draft as the price is typed, in place. Re-rendering
+         the dashboard on blur would replace the Save button (and the
+         availability switches) between mousedown and mouseup, eating
+         the very click meant to publish — the edit then never reaches
+         the server and the order point keeps the old price. */
+      input.addEventListener("input", function(){
         var v = parseFloat(String(input.value).replace(",", "."));
-        if (isFinite(v) && v >= 0) menuDraft[input.getAttribute("data-menu-price")].price = Math.round(v * 100) / 100;
-        renderMenuAdmin();
+        if (isFinite(v) && v >= 0) menuDraft[id].price = Math.round(v * 100) / 100;
+        var row = input.closest ? input.closest("tr") : null;
+        if (row) row.classList.toggle("changed", menuDirtyIds().indexOf(id) >= 0);
+        refreshMenuDirtyUi();
+      });
+      input.addEventListener("change", function(){
+        input.value = menuDraft[id].price.toFixed(2);
+        refreshMenuDirtyUi();
       });
     });
     $$("[data-menu-avail]", box).forEach(function(b){
@@ -4961,7 +5011,11 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
       if (canAdmin() && BY_ID[id].kind !== "soon") item.price = menuDraft[id].price;
       return item;
     });
-    if (menuServer !== "live"){
+    /* Only a confirmed 404 (old Worker) means preview-only. If the menu
+       state is merely unknown or was offline at load, still try to
+       publish — otherwise one failed check at page load would block
+       every save for the whole session. */
+    if (menuServer === "pending"){
       menuPreview = true;
       applyMenuMap(menuDraft);
       toast(s.menuPreview);
@@ -4974,6 +5028,7 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
       return r.json();
     }).then(function(data){
       menuPreview = false;
+      menuServer = "live";
       var map = {};
       (data.overrides || []).forEach(function(o){
         if (BY_ID[o.id]) map[o.id] = {price:(typeof o.price === "number" ? o.price : BY_ID[o.id].basePrice),
@@ -4988,6 +5043,12 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
       toast(s.menuSaved);
     }).catch(function(e){
       if (e && e.status === 404){ menuServer = "pending"; menuPreview = true; applyMenuMap(menuDraft); toast(s.menuPreview); }
+      else if (!e || !e.status){
+        /* Server unreachable: preview on this screen (order point
+           included) and say plainly that it is not published. */
+        menuServer = "offline"; menuPreview = true;
+        applyMenuMap(menuDraft); toast(s.menuPreview);
+      }
       else toast(noteStaffError(e) || s.menuSaveFail);
     }).then(function(){ menuBusy = false; renderMenuAdmin(); });
   }
@@ -5418,7 +5479,7 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
     $$("[data-nav]").forEach(function(a){ a.classList.toggle("active", a.getAttribute("data-nav") === r); });
     document.title = STR[lang].titles[r];
     document.body.classList.toggle("staff-mode", r === "orders");
-    if (r === "orders"){ renderOrders(); renderPos(); fetchRemoteOrders(true); requestWakeLock(); }
+    if (r === "orders"){ renderOrders(); renderPos(); fetchRemoteOrders(true); fetchMenuOverrides(); requestWakeLock(); }
     else releaseWakeLock();
     if (r === "tables"){ renderTables(); fetchTableQr(); }
     window.scrollTo({top:0, behavior:"auto"});
@@ -5477,7 +5538,12 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
   setInterval(renderPickup, 60000);
   /* keep the staff board fresh: remote orders + "x min ago" labels */
   setInterval(function(){
-    if (route === "orders"){ fetchRemoteOrders(); renderOrders(); }
+    if (route === "orders"){
+      fetchRemoteOrders(); renderOrders();
+      /* Published menu changes land on the open order point within
+         seconds; fetchMenuOverrides only re-renders on a real change. */
+      if (staffView === "pos" && !document.hidden) fetchMenuOverrides();
+    }
   }, 10000);
   /* published menu changes reach open guest tabs within a few minutes;
      an unpublished preview on the manager's screen is never overwritten */
@@ -5486,7 +5552,7 @@ staffMenu:"Menu", staffReports:"Reporty", staffGuide:"Príručka", staffSystem:"
     if (route === "orders" && staffView === "system" && !document.hidden) checkHealth();
   }, 60000);
   document.addEventListener("visibilitychange", function(){
-    if (!document.hidden && route === "orders"){ fetchRemoteOrders(true); renderOrders(); requestWakeLock(); }
+    if (!document.hidden && route === "orders"){ fetchRemoteOrders(true); renderOrders(); fetchMenuOverrides(); requestWakeLock(); }
   });
 })();
 </script>
